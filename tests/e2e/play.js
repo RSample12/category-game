@@ -9,8 +9,8 @@ const card = (page, name) => page.locator('.board').getByRole('button', { name, 
 /** Setup to first handoff. Returns everyone's secret, read off their own reveal screen. */
 export async function deal(page, { players = 2, rules = 'last', snap = async () => {} } = {}) {
   await snap('home');
-  await button(page, /^Play ·/).click();
-  await page.getByRole('radio', { name: new RegExp(`^${players} players`) }).click();
+  await button(page, /^Play /).click();
+  await page.getByRole('radio', { name: `${players} players` }).click();
   if (players > 2) await page.getByRole('radio', { name: rules === 'last' ? /^Last one standing/ : /^First to solve/ }).click();
   await snap('players');
   await button(page, /^Deal \d cards/).click();
@@ -19,8 +19,8 @@ export async function deal(page, { players = 2, rules = 'last', snap = async () 
     await button(page, 'Show my secret').waitFor();
     if (p === 0) await snap('reveal-hidden');
     await button(page, 'Show my secret').click();
-    const label = await page.getByRole('img', { name: /^Your pick is / }).getAttribute('aria-label');
-    secrets.push(label.replace('Your pick is ', ''));
+    const label = await page.getByRole('img', { name: /^Your secret is / }).getAttribute('aria-label');
+    secrets.push(label.replace('Your secret is ', ''));
     if (p === 0) await snap('reveal-shown');
     await button(page, /^Hide it/).click();
   }
@@ -28,7 +28,7 @@ export async function deal(page, { players = 2, rules = 'last', snap = async () 
 }
 
 export async function startTurn(page) {
-  await button(page, /Start my turn/).click();
+  await button(page, /start my turn/).click();
 }
 
 /** Rule out the first `count` cards that are still open, never the `keep` one. */
@@ -42,10 +42,10 @@ export async function endTurn(page) {
 }
 
 export async function guess(page, name, { snap = async () => {} } = {}) {
-  await button(page, 'Guess').click();
+  await page.getByRole('button', { name: 'Guess', exact: true }).click();
   await card(page, name).click();
   await snap('guess-prompt');
-  await page.getByRole('dialog').getByRole('button', { name: 'Guess' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: /guess/i }).click();
 }
 
 /** One full two-player round: a rule-out turn, a wrong guess, then a right one. */

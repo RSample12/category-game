@@ -1,125 +1,116 @@
 import { useEffect } from 'react';
-import { RotateCcw, LayoutGrid } from 'lucide-react';
+import { ArrowCounterClockwise, SquaresFour } from '@phosphor-icons/react';
 import { getCategory, getItem } from '../data/categories.js';
-import { nameOf, playersOf } from './shared.jsx';
-import FitName from './FitName.jsx';
-import ShareButton from './ShareButton.jsx';
+import { cx, nameOf, playersOf } from './shared.jsx';
 import { play } from '../lib/sound.js';
+import Critter from './Critter.jsx';
+import FitName from './FitName.jsx';
+import Icon from './Icon.jsx';
+import ShareButton from './ShareButton.jsx';
 
-const FLIP_START = 0.55; // seconds after the screen lands
-const FLIP_GAP = 0.22;
-const FLIP_LEN = 0.62; // the flip, plus a beat before the stamp lands
+const FLIP_START = 0.5; // seconds after the screen lands
+const FLIP_GAP = 0.2;
 
-/** A few numbers from the game: how long it took, how many misses, the quickest turn. */
+/** x and y in % of the burst area, turn in degrees, colour, and round or not. */
+const CONFETTI = [
+  [11, 48, 28, 'mint'], [23, 24, -20, 'orange'], [17, 76, 0, 'coral', 1], [6, 90, -35, 'pink'], [30, 56, 50, 'white'], [41, 17, 0, 'pink', 1],
+  [59, 13, -30, 'mint'], [76, 55, 24, 'orange'], [85, 76, 0, 'mint', 1], [94, 51, -24, 'coral'], [95, 87, 38, 'white'], [68, 32, 0, 'coral', 1],
+];
+
 function Stats({ s }) {
   const turns = Math.max(1, Math.ceil(s.turn / s.count));
   const wrong = s.misses ?? 0;
-  const fast = s.timer > 0 && s.fastest;
+  const items = [
+    [turns, turns === 1 ? 'turn each' : 'turns each'],
+    [wrong, wrong === 1 ? 'wrong guess' : 'wrong guesses'],
+  ];
+  if (s.timer > 0 && s.fastest) items.push([`${Math.max(1, Math.round(s.fastest.ms / 1000))}s`, `fastest, ${nameOf(s, s.fastest.p)}`]);
   return (
-    <dl className="stats">
-      <div>
-        <dt>Turn{turns === 1 ? '' : 's'} each</dt>
-        <dd>{turns}</dd>
-      </div>
-      <div>
-        <dt>Wrong guess{wrong === 1 ? '' : 'es'}</dt>
-        <dd>{wrong}</dd>
-      </div>
-      {fast && (
-        <div className={`p${s.fastest.p}`}>
-          <dt>
-            Fastest <span className="by">{nameOf(s, s.fastest.p)}</span>
-          </dt>
-          <dd>
-            {Math.max(1, Math.round(s.fastest.ms / 1000))}
-            <small>s</small>
-          </dd>
-        </div>
-      )}
-    </dl>
-  );
-}
-
-/** One line per knockout, in order: how the case unfolded. */
-function Story({ s }) {
-  if (s.count <= 2 || s.knockouts.length === 0) return null;
-  return (
-    <ol className="story" aria-label="How it unfolded">
-      {s.knockouts.map((k, i) => (
-        <li key={i}>
-          <span className="t">Turn {k.turn}</span>
-          {k.how === 'cracked' ? (
-            <span>
-              <b className={`p${k.by}`}>{nameOf(s, k.by)}</b> knocked out <b className={`p${k.out}`}>{nameOf(s, k.out)}</b>
-            </span>
-          ) : (
-            <span>
-              <b className={`p${k.out}`}>{nameOf(s, k.out)}</b> ran out of cards
-            </span>
-          )}
+    <ul className="stats">
+      {items.map(([n, label]) => (
+        <li key={label}>
+          <b>{n}</b> <span>{label}</span>
         </li>
       ))}
-    </ol>
+    </ul>
   );
 }
 
-export default function Over({ s, send, onRematch }) {
+export default function Over({ s, send, onRematch, tools }) {
   const w = s.winner;
   const solved = s.reason === 'solved';
-  const accused = getItem(s.categoryId, s.lastAccused)?.name ?? '';
-  const loser = s.knockouts.length ? s.knockouts[s.knockouts.length - 1].out : 1 - w;
+  const players = playersOf(s);
+  const guessed = solved ? s.secrets.indexOf(s.lastAccused) : -1; // whose card was guessed to win
+  const outs = players.filter((p) => !s.alive[p]).map((p) => nameOf(s, p));
+  const winner = nameOf(s, w);
+
   let line;
   if (solved) {
-    line = `${nameOf(s, w)} guessed ${accused}.`;
-    if (s.count > 2 && s.rules === 'last') line = `${nameOf(s, w)} guessed ${accused} and is the last one standing.`;
-  } else if (s.count > 2) {
-    line = `${nameOf(s, loser)} guessed ${accused}, their last card, and it was wrong. ${nameOf(s, w)} is the last one left.`;
+    const item = getItem(s.categoryId, s.lastAccused)?.name ?? '';
+    line = `${winner} guessed ${item}${s.count > 2 && s.rules === 'last' ? '\nand is the last one standing.' : '.'}`;
   } else {
-    line = `${nameOf(s, loser)} guessed ${accused}, their last card, and it was wrong. ${nameOf(s, w)} wins by default.`;
+    const loser = s.knockouts.length ? s.knockouts[s.knockouts.length - 1].out : 1 - w;
+    line = `Out of cards! ${nameOf(s, loser)} had none left to guess${outs.length > 1 ? `,\nso ${winner} is the last one standing.` : '.'}`;
   }
 
-  // The cards turn over one by one; the one that decided it goes last and gets stamped.
-  const players = playersOf(s);
-  const key = solved ? s.secrets.indexOf(s.lastAccused) : loser;
-  const order = [...players.filter((p) => p !== key), ...(key >= 0 ? [key] : [])];
+  // The cards turn over one by one, the guessed one last, with a soft flap for each.
+  const order = [...players.filter((p) => p !== guessed), ...(solved ? [guessed] : [])];
   const delay = (p) => FLIP_START + order.indexOf(p) * FLIP_GAP;
   useEffect(() => {
-    // A soft flap as each card turns (at the edge-on midpoint), then the stamp on the last.
-    const ts = order.map((p) => setTimeout(() => play('cardflip'), (delay(p) + 0.2) * 1000));
-    if (key >= 0) ts.push(setTimeout(() => play('stamp'), (delay(key) + FLIP_LEN) * 1000));
+    const ts = order.map((p) => setTimeout(() => play('cardflip'), (delay(p) + 0.15) * 1000));
     return () => ts.forEach(clearTimeout);
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
-    <div className={`stage p${w} shake`}>
-      <span className={`slam${solved ? '' : ' loss'}`}>{solved ? 'Got it!' : 'Out of cards'}</span>
-      <h1>
-        <span className="who-big" style={{ '--fit': Math.min(1, 9 / Math.max(nameOf(s, w).length, 1)) }}>{nameOf(s, w)}</span> wins
-      </h1>
-      <p className="lede">{line}</p>
-      <Story s={s} />
-      <div className="secrets">
-        {players.map((p) => (
-          <div className={`mini p${p}`} key={p} style={{ '--d': `${delay(p)}s` }}>
-            <span className="k">{nameOf(s, p)} picked</span>
-            <FitName text={getItem(s.categoryId, s.secrets[p])?.name ?? ''} maxLines={2} min={14} />
-            {p === key && (
-              <span className="st" aria-hidden="true">
-                <span>{solved ? 'Guessed' : 'Out'}</span>
-              </span>
-            )}
-          </div>
-        ))}
+    <div className="screen rays over">
+      <div className="topbar">
+        <span className="grow" />
+        {tools}
       </div>
-      <Stats s={s} />
-      <div className="stack">
-        <button className="btn btn-primary" onClick={onRematch}>
-          <RotateCcw className="ico" aria-hidden="true" /> Rematch · {getCategory(s.categoryId).name}
+      <div className="fill">
+        <div className="confetti" aria-hidden="true">
+          {CONFETTI.map(([x, y, r, color, round], i) => (
+            <i key={i} className={cx(color, round && 'round')} style={{ left: `${x}%`, top: `${y}%`, '--r': `${r}deg`, '--dx': `${(50 - x) * 3}px`, '--dy': `${(70 - y) * 1.6}px` }} />
+          ))}
+        </div>
+        <Critter p={w} />
+        <h1>
+          <FitName className="fit" text={`${winner} wins!`} maxLines={2} min={24} oneLineFloor={0.55} />
+        </h1>
+        <p className="line">{line}</p>
+        <ul className="secrets" aria-label="Everyone’s secrets">
+          {players.map((p) => (
+            <li key={p} className={p === guessed ? 'hot' : ''} style={{ '--d': `${delay(p)}s` }}>
+              <Critter p={p} />
+              <span className="two">
+                <FitName text={`${nameOf(s, p)}${p === guessed ? ', guessed!' : ''}`} maxLines={2} min={11} oneLineFloor={0.78} />
+                <b>{getItem(s.categoryId, s.secrets[p])?.name}</b>
+              </span>
+            </li>
+          ))}
+        </ul>
+        {s.count > 2 && s.knockouts.length > 0 && (
+          <ol className="story" aria-label="How it went">
+            {s.knockouts.map((k) => (
+              <li key={k.out}>
+                <b>Turn {k.turn}</b>
+                <span>{k.how === 'cracked' ? `${nameOf(s, k.by)} knocked out ${nameOf(s, k.out)}` : `${nameOf(s, k.out)} ran out of cards`}</span>
+              </li>
+            ))}
+          </ol>
+        )}
+        <Stats s={s} />
+      </div>
+      <div className="foot">
+        <button type="button" className="btn big" aria-label={`Rematch, ${getCategory(s.categoryId).name}`} onClick={onRematch}>
+          <Icon of={ArrowCounterClockwise} /> Rematch
         </button>
-        <button className="btn btn-ghost" onClick={() => send({ type: 'NEW_CATEGORY' })}>
-          <LayoutGrid className="ico" aria-hidden="true" /> New category
-        </button>
-        <ShareButton where="over" />
+        <div className="pair">
+          <button type="button" className="btn" onClick={() => send({ type: 'NEW_CATEGORY' })}>
+            <Icon of={SquaresFour} /> New category
+          </button>
+          <ShareButton where="over">Share</ShareButton>
+        </div>
       </div>
     </div>
   );

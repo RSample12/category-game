@@ -1,77 +1,61 @@
-import { Eye, EyeOff } from 'lucide-react';
+import { Eye, EyeSlash } from '@phosphor-icons/react';
 import { getCategory, getItem } from '../data/categories.js';
 import { hunterOf } from '../game/engine.js';
-import { nameOf, pad } from './shared.jsx';
+import { nameOf, useSettled } from './shared.jsx';
+import Critter from './Critter.jsx';
 import FitName from './FitName.jsx';
+import Icon from './Icon.jsx';
 
 /**
- * Two private reveals: each player hides their secret before the phone moves on.
- *
- * "Hand it over" and "here's your secret" share ONE layout (badge, headline,
- * card, note, button), so the card and the button sit in exactly the same place
- * on both steps. Only the card's face and the words change, so the player never
- * has to scroll or re-find anything between taps. The layout is sized to fit a
- * single screen (see .reveal-stage in extras.css).
+ * Two private steps per player: "Hand it to" with a hidden card, then the secret itself.
+ * Both share one layout, sized by screen height and never by the words, so nothing moves between taps.
  */
-export default function Reveal({ s, send }) {
+export default function Reveal({ s, send, tools }) {
   const p = Math.floor(s.revealStep / 2);
   const last = p === s.count - 1;
   const showing = s.revealStep % 2 === 1;
-  const next = () => send({ type: 'REVEAL_NEXT' });
   const name = nameOf(s, p);
+  const ready = useSettled(s.revealStep);
 
-  let card;
-  if (showing) {
-    const item = getItem(s.categoryId, s.secrets[p]);
-    const cat = getCategory(s.categoryId);
-    const idx = cat.items.findIndex((i) => i.id === item.id);
-    card = (
-      <div className="bigtag" key="face" role="img" aria-label={`Your pick is ${item.name}`}>
-        <span className="k">Your pick</span>
-        <FitName text={item.name} maxLines={2} min={22} />
-        <span className="f">
-          <span>{cat.name}</span>
-          <span>Nº {pad(idx + 1)}</span>
-        </span>
-      </div>
-    );
+  let note;
+  if (!showing) {
+    note = `${s.count > 2 ? `Everyone except ${name}` : nameOf(s, 1 - p)}, look away. ${name} is about to see their secret.`;
+  } else if (s.count > 2) {
+    note = `Remember it. ${nameOf(s, hunterOf(s, p))} will ask you about it, and you’ll question ${nameOf(s, s.targets[p])}. You can peek again later.`;
   } else {
-    card = (
-      <div className="cover" key="back" aria-hidden="true">
-        <span>Top secret</span>
-      </div>
-    );
+    note = `Remember it. ${nameOf(s, 1 - p)} will ask you about it. You can peek again later.`;
   }
 
   return (
-    <div className={`stage reveal-stage p${p}`}>
-      <span className="badge">Secret {p + 1} of {s.count}</span>
-      {/* Always two lines: a small label, then the name. Long names shrink to fit (--fit). */}
-      <h1 style={{ '--fit': Math.min(1, 9 / Math.max(name.length, 1)) }}>
-        <span className="lead">{showing ? 'Secret for' : 'Hand it to'}</span>
-        <span className="who-big name">{name}</span>
-      </h1>
-      {card}
-      <p className="lede reveal-note">
-        {showing
-          ? s.count > 2
-            ? `Memorize it. ${nameOf(s, hunterOf(s, p))} will ask you yes/no questions about it, and you’ll question ${nameOf(s, s.targets[p])}. You can peek again before your turn or while you’re answering.`
-            : 'Memorize it. Your opponent will ask you yes/no questions about it. You can peek again before your turn or while you’re answering.'
-          : s.count > 2
-            ? `Everyone except ${name}, look away. ${name} is about to see their pick.`
-            : `${nameOf(s, 1 - p)}, look away. ${name} is about to see their pick.`}
-      </p>
-      <div className="stack">
-        <button className="btn btn-primary" onClick={next}>
-          {showing ? (
-            <>
-              <EyeOff className="ico" aria-hidden="true" /> Hide it{last ? '' : ' and pass'}
-            </>
-          ) : (
-            <>
-              <Eye className="ico" aria-hidden="true" /> Show my secret
-            </>
-          )}
+    <div className="screen rays reveal">
+      <div className="topbar">
+        <span className="grow">
+          Secret {p + 1} of {s.count}
+        </span>
+        {tools}
+      </div>
+      <div className="fill">
+        <h1>
+          <span>{showing ? 'Secret for' : 'Hand it to'}</span> <FitName className="name" text={name} maxLines={1} min={18} oneLineFloor={0.4} />
+        </h1>
+        <Critter p={p} />
+        {showing ? (
+          <div className="secret" key="face" role="img" aria-label={`Your secret is ${getItem(s.categoryId, s.secrets[p]).name}`}>
+            <span>Your secret</span>
+            <FitName text={getItem(s.categoryId, s.secrets[p]).name} maxLines={3} min={16} />
+            <span>{getCategory(s.categoryId).name}</span>
+          </div>
+        ) : (
+          <div className="secret back" key={`back-${p}`} aria-hidden="true">
+            ?
+          </div>
+        )}
+        <p>{note}</p>
+      </div>
+      <div className="foot">
+        <button type="button" className="btn big" disabled={!ready} onClick={() => send({ type: 'REVEAL_NEXT' })}>
+          <Icon of={showing ? EyeSlash : Eye} />
+          {showing ? `Hide it${last ? '' : ' and pass'}` : 'Show my secret'}
         </button>
       </div>
     </div>

@@ -1,8 +1,9 @@
 /**
  * Category data
  * -------------
- * Shape:  { id, name, blurb, group, items: [{ id, name }] }
- *         Categories are listed by theme group (GROUPS); the setup screen shows them that way.
+ * Shape:  { id, name, blurb, themes: [group id], items: [{ id, name }] }
+ *         Themes are the filters on the "Pick the lineup" screen. A category is written under its
+ *         main theme; ALSO_IN lists any others it belongs to. Keep to 7 themes, each with at least 4 categories.
  *
  * - To add a category, add one `define(...)` call below.
  * - To grow a pool, add names to its list. Item ids are slugs of the name, so
@@ -27,7 +28,7 @@ const define = (id, name, blurb, names) => ({
   items: names.map((n) => ({ id: `${id}-${slug(n)}`, name: n })),
 });
 
-/** Theme groups, in the order the setup screen shows them. */
+/** Themes, each with the categories that mainly belong to it. */
 export const GROUPS = [
   {
     id: 'characters',
@@ -201,7 +202,12 @@ export const GROUPS = [
   },
 ];
 
-export const CATEGORIES = GROUPS.flatMap((g) => g.categories.map((c) => ({ ...c, group: g.id })));
+/** Extra themes for a category, e.g. { farm: ['nature'] }. */
+const ALSO_IN = {};
+
+export const CATEGORIES = GROUPS.flatMap((g) =>
+  g.categories.map((c) => ({ ...c, themes: [g.id, ...(ALSO_IN[c.id] ?? [])] })),
+);
 
 /** Selected on a first visit. */
 export const DEFAULT_CATEGORY_ID = 'dogs';

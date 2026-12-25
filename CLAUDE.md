@@ -36,11 +36,12 @@ Before every push: `npm run build`, `npm run test:all`.
 
 ```
 src/game/engine.js        every rule, as a pure reducer. No React, no randomness.
-src/data/categories.js    all category content; categoryIcons.js holds one icon path per category
-src/components/           one component per screen, plus sheets and buttons
-src/lib/                  sound, haptics, sharing, analytics
-src/styles/               app.css, then extras.css on top
-public/                   about and privacy pages, share image, title font
+src/data/categories.js    all category content; categoryIcons.js holds one Phosphor icon per category
+src/components/           one component per screen, plus shared buttons
+src/lib/                  sound, haptics, sharing, analytics, category search, played lately
+src/styles/app.css        all styles
+src/assets/               the game's Critters, sun rays and recorded sounds
+public/                   about and privacy pages, licenses, share image
 asset-lab.html, asset-lab/  the asset library page. Dev and Vercel previews only.
 tests/e2e/play.js         plays the game by its buttons. Update it when button labels change.
 scripts/                  playtest, category checks, lab icons

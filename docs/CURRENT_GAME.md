@@ -1,6 +1,6 @@
 # The game today
 
-What Guesswork does as of `main` at `3cbe583`. Behavior only, not looks. Source of truth: `src/game/engine.js`.
+What Guesswork does on `redesign-v2`. The rules are the same as the live game (`main` at `3cbe583`); the screens are new. Behavior only, not looks. Source of truth: `src/game/engine.js`.
 
 ## A game in short
 
@@ -50,11 +50,11 @@ Each player hunts the next one in the list, and the last hunts the first. With t
 
 ## Starting again
 
-Rematch keeps the category, players and points, and deals new cards. Every game starts with player 1. The home screen remembers the last finished game.
+Rematch keeps the category, players and points, and deals new cards. Every game starts with player 1. The home screen offers up to three categories played lately on this phone.
 
 ## Category format
 
-In `src/data/categories.js`, inside one of five groups (Characters, Animals, Food, People, Places):
+In `src/data/categories.js`, inside its main theme (Characters, Animals, Food, People, Places). `ALSO_IN` adds it to more themes:
 
 ```js
 define('birds', 'Birds', 'Wings, beaks and feathers.', ['Bald Eagle', 'Hawk', /* 20 names */]),
@@ -63,23 +63,20 @@ define('birds', 'Birds', 'Wings, beaks and feathers.', ['Bald Eagle', 'Hawk', /*
 - `id` is permanent: lowercase, unique. Saved games use it.
 - Card ids are made from the category id and name (`birds-bald-eagle`), so names must differ by more than case, accents or punctuation.
 - Exactly 20 names. Up to 22 characters each, no word over 13 letters.
-- One icon in `src/data/categoryIcons.js`: 24×24 SVG path data.
+- One icon in `src/data/categoryIcons.js`: a Phosphor icon.
 - `npm run check:categories` checks all of this.
 
 ## Known bugs
 
-Not fixed: this branch is setup only.
-
 | # | Bug | How to see it |
 | --- | --- | --- |
 | 1 | **Refreshing lets you skip the wait before a final guess.** | Rule out all but one card, do not end the turn, refresh, start the turn. It offers the guess at once, so the other player loses their turn. |
-| 2 | **The feedback address is a placeholder** (`feedback@example.com`), so feedback goes nowhere. | Home, Feedback. |
-| 3 | The turn timer keeps running behind "Leave this game?" and can end your turn. | Timer 30, start a turn, tap Home, wait. |
-| 4 | Refreshing mid-turn restarts the timer from full. | Timer on, start a turn, refresh, start again. |
-| 5 | Points are counted but never shown, though the leave message promises "Scores from earlier rounds are kept". | Win two games and look for a score. |
-| 6 | Refreshing on the winner screen counts the same game again in analytics. | By reading `App.jsx`; not observed live. |
-| 7 | "Full table" is cut off at 360 px wide. | Player choices on a small phone. |
-| 8 | The peek button on the turn screen and the name boxes are 40 px tall, under the 44 px target. | `npm run playtest`. |
+| 2 | **The feedback address is a placeholder** (`feedback@example.com`), so feedback goes nowhere. | How to play, Feedback. |
+| 3 | Refreshing mid-turn restarts the timer from full. | Timer on, start a turn, refresh, start again. |
+| 4 | Points are counted but never shown. Nothing on screen promises them any more. | Win two games and look for a score. |
+| 5 | Refreshing on the winner screen counts the same game again in analytics. | By reading `App.jsx`; not observed live. |
+
+Fixed by the redesign: the timer running behind "Leave this game?", the cut-off "Full table" label, and tap targets under 44 px. The live game still has all three.
 
 Out-of-date text: the README has the old name, says two players and says the starter alternates. A comment in `engine.js` also says rematch moves the first turn on. It does not.
 

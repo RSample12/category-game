@@ -1,5 +1,6 @@
 /**
- * Synthesized sound effects (Web Audio). No audio files to load or license.
+ * Sound effects (Web Audio): a few recordings, listed in FILES, and the rest made in code.
+ * Until a recording has loaded, the made-in-code version of the same sound plays instead.
  *
  * Each sound is plain data: a list of voices ("tone" oscillators or filtered
  * "noise" bursts) scheduled relative to now. `play(name)` renders them.
@@ -80,11 +81,23 @@ export const SOUNDS = {
   timeup: [tone(330, 0, 0.16, 0.13, { wave: 'triangle', lowpass: 900 }), tone(220, 0.14, 0.32, 0.14, { wave: 'triangle', lowpass: 900 })],
 };
 
+/** Recordings by Kenney (CC0), see docs/ASSETS.md. `gain` brings each to the level of the sounds above. */
+const FILES = {
+  shuffle: { url: new URL('../assets/sfx/fan.mp3', import.meta.url).href, gain: 1.1 },
+  flip: { url: new URL('../assets/sfx/place.mp3', import.meta.url).href, gain: 0.8 },
+  stamp: { url: new URL('../assets/sfx/stamp-soft.mp3', import.meta.url).href, gain: 0.4 },
+  timeup: { url: new URL('../assets/sfx/bong.mp3', import.meta.url).href, gain: 0.35 },
+  win: { url: new URL('../assets/sfx/jingle-steel.mp3', import.meta.url).href, gain: 0.35 },
+  wrong: { url: new URL('../assets/sfx/wrong.mp3', import.meta.url).href, gain: 0.3 },
+};
+
 // Small pitch drift so sounds that repeat a lot don't sound robotic.
 const VARY = new Set(['stamp', 'undo', 'tap', 'select', 'tick', 'cardflip']);
 
 let ctx = null;
 let master = null;
+let recordings = null; // output for FILES: skips the low-pass that softens the made-in-code sounds
+const buffers = {};
 let noiseBuffer = null;
 let muted = false;
 try {
@@ -122,11 +135,39 @@ export function unlock() {
       master.connect(soften);
       soften.connect(limiter);
       limiter.connect(ctx.destination);
+      recordings = ctx.createGain();
+      recordings.connect(limiter);
+      loadFiles();
     }
     if (ctx.state === 'suspended') ctx.resume();
   } catch {
     /* audio unavailable */
   }
+}
+
+function loadFiles() {
+  for (const [name, { url }] of Object.entries(FILES)) {
+    fetch(url)
+      .then((r) => r.arrayBuffer())
+      .then((data) => ctx.decodeAudioData(data))
+      .then((buffer) => {
+        buffers[name] = buffer;
+      })
+      .catch(() => {
+        /* offline or unsupported: the made-in-code sound stays */
+      });
+  }
+}
+
+function playFile(name, rate) {
+  const src = ctx.createBufferSource();
+  src.buffer = buffers[name];
+  src.playbackRate.value = rate;
+  const level = ctx.createGain();
+  level.gain.value = FILES[name].gain;
+  src.connect(level);
+  level.connect(recordings);
+  src.start();
 }
 
 function getNoise() {
@@ -185,7 +226,8 @@ export function play(name) {
   try {
     const t0 = ctx.currentTime + 0.01;
     const k = VARY.has(name) ? 1 + (Math.random() - 0.5) * 0.06 : 1;
-    for (const v of SOUNDS[name]) renderVoice(v, t0, k);
+    if (buffers[name]) playFile(name, k);
+    else for (const v of SOUNDS[name]) renderVoice(v, t0, k);
   } catch {
     /* never let audio break the game */
   }

@@ -1,5 +1,7 @@
 import { expect, test } from '@playwright/test';
-import { playRound } from './play.js';
+import { deal, endTurn, guess, playRound, ruleOut, startTurn } from './play.js';
+
+const stored = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('category-detectives:v2')));
 
 test('two players can finish a round', async ({ page }) => {
   const errors = [];
@@ -9,6 +11,135 @@ test('two players can finish a round', async ({ page }) => {
   await expect(page.getByText(`Player 1 guessed ${theirs}.`)).toBeVisible();
   await expect(page.getByRole('button', { name: /^Rematch/ })).toBeVisible();
   expect(errors).toEqual([]);
+});
+
+test('the last card: guessing it waits a turn, and a miss loses a duel', async ({ page }) => {
+  await page.goto('/');
+  const [, theirs] = await deal(page);
+  await startTurn(page);
+  const names = await page.locator('.board .nm').allTextContents();
+  const keep = names.find((n) => n !== theirs);
+  await ruleOut(page, names.length - 1, keep);
+  await expect(page.getByText('One card left. End your turn')).toBeVisible();
+  await endTurn(page);
+  await startTurn(page);
+  await endTurn(page);
+  await startTurn(page);
+  await expect(page.getByText('Wrong, and you lose.')).toBeVisible();
+  await page.getByRole('button', { name: 'Not yet' }).click();
+  await guess(page, keep, { snap: () => expect(page.getByText('It’s your last card.')).toBeVisible() });
+  await expect(page.getByRole('heading', { name: 'Player 2 wins!' })).toBeVisible();
+  await expect(page.getByText('Out of cards! Player 1 had none left to guess.')).toBeVisible();
+});
+
+test('last one standing: a knockout asks which board to use', async ({ page }) => {
+  await page.goto('/');
+  const secrets = await deal(page, { players: 3 });
+  await startTurn(page);
+  await guess(page, secrets[1]);
+  await expect(page.getByRole('heading', { name: 'Player 2 is out!' })).toBeVisible();
+  await page.getByRole('button', { name: /^Start fresh/ }).click();
+  await expect(page.getByText('You’re questioning Player 1.')).toBeVisible();
+});
+
+test('leaving asks first, stops the clock and can be called off', async ({ page }) => {
+  await page.clock.install();
+  await page.goto('/');
+  await page.getByRole('button', { name: /^Play / }).click();
+  await page.getByRole('radio', { name: '30 seconds' }).click();
+  await page.getByRole('button', { name: /^Deal/ }).click();
+  await page.clock.runFor(2000);
+  for (let i = 0; i < 2; i += 1) {
+    await page.getByRole('button', { name: 'Show my secret' }).click();
+    await page.clock.runFor(1000);
+    await page.getByRole('button', { name: /^Hide it/ }).click();
+    await page.clock.runFor(1000);
+  }
+  await startTurn(page);
+  await page.clock.runFor(5000);
+  await page.getByRole('button', { name: /^Home/ }).click();
+  await expect(page.getByRole('alertdialog')).toBeVisible();
+  await page.clock.runFor(60000);
+  await page.getByRole('button', { name: 'Keep playing' }).click();
+  await page.clock.runFor(200);
+  await expect(page.locator('.clock b')).toHaveText(/^2[45]$/);
+  await page.clock.runFor(26000);
+  await expect(page.getByText('Time’s up! Player 1 ruled nothing out.')).toBeVisible();
+  await page.getByRole('button', { name: /^Home/ }).click();
+  await page.getByRole('button', { name: 'Leave and go home' }).click();
+  await expect(page.getByRole('heading', { name: 'Guesswork' })).toBeVisible();
+});
+
+test('a secret never shows to the wrong player', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: /^Play / }).click();
+  await page.getByRole('button', { name: /^Deal/ }).click();
+  const show = page.getByRole('button', { name: 'Show my secret' });
+  const hide = page.getByRole('button', { name: /^Hide it/ });
+  await show.click();
+  await expect(page.locator('.secret')).toHaveAttribute('aria-label', /^Your secret is/);
+
+  // A refresh comes back hidden.
+  await page.reload();
+  await expect(show).toBeVisible();
+  await expect(page.getByText('Your secret', { exact: true })).toHaveCount(0);
+
+  // A double tap on "Hide it and pass" must not open the next player's card.
+  await show.click();
+  await expect(hide).toBeEnabled();
+  await hide.dblclick();
+  await expect(page.getByText('Secret 2 of 2')).toBeVisible();
+  await expect(show).toBeVisible();
+  await show.click();
+  await hide.click();
+
+  // Peeking: hidden, shown while held, hidden on release, and never in the button's spoken name.
+  const { secrets } = await stored(page).then((x) => x.state ?? x);
+  const word = new RegExp(secrets[0].split('-').pop(), 'i');
+  const peek = page.getByRole('button', { name: 'Hold to peek at your secret' });
+  await expect(peek).not.toContainText(word);
+  const box = await peek.boundingBox();
+  await page.mouse.move(box.x + 50, box.y + 20);
+  await page.mouse.down();
+  await expect(peek).toContainText(word);
+  expect(await peek.getAttribute('aria-label')).not.toMatch(word);
+  await page.mouse.up();
+  await expect(peek).not.toContainText(word);
+});
+
+test('picking a category: filters, search, nothing found, played lately', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.getByText('Played lately')).toHaveCount(0);
+  await page.getByRole('button', { name: /^See all/ }).click();
+  await page.getByRole('button', { name: 'Food' }).click();
+  await expect(page.getByRole('radio')).toHaveCount(4);
+  const search = page.getByRole('textbox');
+  await search.fill('robots');
+  await expect(page.getByRole('heading', { name: 'No robots here yet' })).toBeVisible();
+  await search.fill('poodle');
+  await expect(page.getByText('1 category has a match')).toBeVisible();
+  await search.fill('sea');
+  await page.getByRole('button', { name: /^Sea Creatures/ }).click();
+  await expect(page.getByRole('radio', { name: 'Sea Creatures' })).toBeChecked();
+  await deal(page);
+  await page.goto('/');
+  await page.evaluate(() => localStorage.removeItem('category-detectives:v2'));
+  await page.reload();
+  await expect(page.getByRole('group', { name: 'Played lately' }).getByRole('button', { name: 'Sea Creatures' })).toBeVisible();
+});
+
+test('main buttons stay on screen and nothing scrolls sideways', async ({ page }) => {
+  await page.goto('/');
+  const check = async (where) => {
+    const bad = await page.evaluate(() => ({
+      off: [...document.querySelectorAll('.foot button')].filter((b) => b.getBoundingClientRect().bottom > window.innerHeight).length,
+      sideways: document.documentElement.scrollWidth - window.innerWidth,
+      small: [...document.querySelectorAll('button')].filter((b) => b.offsetHeight < 44 || b.offsetWidth < 44).map((b) => b.innerText),
+    }));
+    expect(bad, where).toEqual({ off: 0, sideways: 0, small: [] });
+  };
+  await playRound(page, { snap: check });
+  await check('winner');
 });
 
 test('the asset lab opens and every tab renders', async ({ page }) => {

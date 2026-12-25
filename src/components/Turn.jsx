@@ -1,313 +1,285 @@
-import { useEffect, useRef, useState } from 'react';
-import { Stamp, Crosshair, Lock } from 'lucide-react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { Cards, Crosshair, Lock, Stamp } from '@phosphor-icons/react';
 import { getCategory, getItem } from '../data/categories.js';
-import { remainingIds } from '../game/engine.js';
-import { cx, nameOf, pad } from './shared.jsx';
-import PeekButton from './PeekButton.jsx';
+import { aliveCount, remainingIds } from '../game/engine.js';
+import { cx, nameOf, plural } from './shared.jsx';
 import { play } from '../lib/sound.js';
 import { buzz } from '../lib/haptics.js';
+import Critter from './Critter.jsx';
+import FitName from './FitName.jsx';
+import Icon from './Icon.jsx';
+import PeekButton from './PeekButton.jsx';
 
-const clock = (sec) => `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`;
+/** Milliseconds since this turn started, not counting time spent paused. */
+function useStopwatch(paused) {
+  const banked = useRef(0);
+  const since = useRef(null);
+  if (since.current === null) since.current = Date.now();
+  const stopped = useRef(false);
+  useEffect(() => {
+    if (!paused) return undefined;
+    banked.current += Date.now() - since.current;
+    stopped.current = true;
+    return () => {
+      since.current = Date.now();
+      stopped.current = false;
+    };
+  }, [paused]);
+  return useCallback(() => banked.current + (stopped.current ? 0 : Date.now() - since.current), []);
+}
 
 /**
- * The turn timer: a bar in the player's colour that drains from the moment they start
- * their turn. Red for the last ten seconds, a soft tick and buzz for the last five; at
- * zero it calls onUp (the turn ends, anything ruled out is kept). No pause.
+ * The player's Critter inside a ring that empties. Coral for the last ten seconds, a tick and
+ * buzz for the last five. At zero it calls onUp: the turn ends and anything ruled out is kept.
  */
-function TurnTimer({ seconds, started, onUp }) {
+function TimerRing({ p, seconds, elapsed, onUp }) {
   const total = seconds * 1000;
-  const [now, setNow] = useState(() => Date.now());
+  const [ms, setMs] = useState(elapsed);
   const ticked = useRef(null);
   const done = useRef(false);
   useEffect(() => {
-    const id = setInterval(() => setNow(Date.now()), 100);
+    const id = setInterval(() => setMs(elapsed()), 100);
     return () => clearInterval(id);
-  }, []);
-  const leftMs = Math.max(0, total - (now - started));
-  const secs = Math.ceil(leftMs / 1000);
+  }, [elapsed]);
+  const left = Math.max(0, total - ms);
+  const secs = Math.ceil(left / 1000);
   useEffect(() => {
     if (secs > 0 && secs <= 5 && ticked.current !== secs) {
       ticked.current = secs;
       play('tick');
       buzz(10);
     }
-    if (leftMs === 0 && !done.current) {
+    if (left === 0 && !done.current) {
       done.current = true;
       buzz([20, 40, 20]);
       onUp();
     }
-  }, [secs, leftMs, onUp]);
-  const low = secs <= 10;
+  }, [secs, left, onUp]);
   return (
-    <div className={cx('timer', low && 'low', secs <= 5 && 'last')}>
-      <div className="timer-track" aria-hidden="true">
-        <div className="timer-fill" style={{ transform: `scaleX(${leftMs / total})` }} />
-      </div>
-      <span className="timer-s" key={low ? secs : 'calm'} aria-hidden="true">
-        {clock(secs)}
-      </span>
-      {/* Screen readers hear the time only at the moments that matter, not every second. */}
+    <div className={cx('clock', secs <= 10 && 'low')}>
+      <svg viewBox="0 0 76 76" aria-hidden="true">
+        <circle cx="38" cy="38" r="34" />
+        <circle className="hand" cx="38" cy="38" r="34" pathLength="1" strokeDasharray={`${left / total} 2`} transform="rotate(-90 38 38)" />
+      </svg>
+      <Critter p={p} />
+      <b aria-hidden="true">{secs}</b>
+      {/* Screen readers hear the time only when it matters, not every second. */}
       <span className="sr-only" role="status">
-        {secs === 10 ? '10 seconds left' : secs === 0 ? "Time's up" : ''}
+        {secs === 10 ? '10 seconds left' : ''}
       </span>
     </div>
   );
 }
 
-/**
- * Last one standing, after a knockout: keep the knocked-out player's board (their rule-outs
- * against the same target) or start fresh. Nothing else can happen until they choose.
- */
-function TakeoverSheet({ s, send }) {
+/** Full screen: is that your guess? The clock above keeps running. */
+function Confirm({ s, send }) {
   const ref = useRef(null);
-  const keepRef = useRef(null);
-  const { out } = s.sheet;
-  const theirLeft = remainingIds(s, out).length;
-  const outName = nameOf(s, out);
-
-  // Focus the main choice and keep Tab inside. Escape does nothing: one of the two must be picked.
-  useEffect(() => {
-    const previous = document.activeElement;
-    keepRef.current?.focus({ preventScroll: true });
-    const onKey = (e) => {
-      if (e.key !== 'Tab') return;
-      const buttons = ref.current?.querySelectorAll('button');
-      if (!buttons?.length) return;
-      const first = buttons[0];
-      const last = buttons[buttons.length - 1];
-      if (e.shiftKey && document.activeElement === first) {
-        e.preventDefault();
-        last.focus();
-      } else if (!e.shiftKey && document.activeElement === last) {
-        e.preventDefault();
-        first.focus();
-      }
-    };
-    document.addEventListener('keydown', onKey);
-    return () => {
-      document.removeEventListener('keydown', onKey);
-      previous?.focus?.({ preventScroll: true });
-    };
-  }, []);
-
-  return (
-    <div className={`scrim p${s.current}`}>
-      <div className="sheet takeover" role="dialog" aria-modal="true" aria-labelledby="takeover-title" ref={ref}>
-        <span className="eyebrow">Got it!</span>
-        <h3 id="takeover-title">
-          <em className={`p${out}`}>{outName}</em> is out
-        </h3>
-        <p>
-          Take {outName}’s board ({theirLeft} left) or start fresh?
-        </p>
-        <div className="row">
-          <button className="btn btn-ghost" onClick={() => send({ type: 'TAKEOVER', keep: false })}>
-            Start fresh
-          </button>
-          <button className="btn btn-primary" ref={keepRef} onClick={() => send({ type: 'TAKEOVER', keep: true })}>
-            Take over
-          </button>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function Sheet({ s, send }) {
-  const ref = useRef(null);
-  const confirmRef = useRef(null);
   const item = getItem(s.categoryId, s.sheet.itemId);
-  const opp = nameOf(s, s.targets[s.current]);
-  const isLast = s.sheet.type === 'last';
-  const multi = s.count > 2;
-  // What a correct accusation does depends on the rules and how many are still in.
-  const right =
-    multi && s.rules === 'last' && s.alive.filter(Boolean).length > 2
-      ? `Right and ${opp} is out, and you can take over their board.`
-      : 'Right and you win.';
-
-  // Focus the primary action, trap Tab inside, close on Escape, restore focus after.
+  const target = s.targets[s.current];
+  const opp = nameOf(s, target);
+  const last = remainingIds(s, s.current).length === 1;
+  const knocksOut = s.count > 2 && s.rules === 'last' && aliveCount(s) > 2;
   useEffect(() => {
-    const previous = document.activeElement;
-    confirmRef.current?.focus({ preventScroll: true });
-    const onKey = (e) => {
-      if (e.key === 'Escape') {
-        send({ type: 'SHEET_CANCEL' });
-      } else if (e.key === 'Tab') {
-        const buttons = ref.current?.querySelectorAll('button');
-        if (!buttons?.length) return;
-        const first = buttons[0];
-        const last = buttons[buttons.length - 1];
-        if (e.shiftKey && document.activeElement === first) {
-          e.preventDefault();
-          last.focus();
-        } else if (!e.shiftKey && document.activeElement === last) {
-          e.preventDefault();
-          first.focus();
-        }
-      }
-    };
+    ref.current?.focus({ preventScroll: true });
+    const onKey = (e) => e.key === 'Escape' && send({ type: 'SHEET_CANCEL' });
     document.addEventListener('keydown', onKey);
-    return () => {
-      document.removeEventListener('keydown', onKey);
-      previous?.focus?.({ preventScroll: true });
-    };
+    return () => document.removeEventListener('keydown', onKey);
   }, [send]);
-
   return (
-    <div className={`scrim p${s.current}`}>
-      <div className="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title" ref={ref}>
-        <span className="eyebrow">{isLast ? 'One card left' : 'Final answer'}</span>
-        <h3 id="sheet-title">
-          Guess <em>{item.name}</em>?
-        </h3>
-        <p>
-          {isLast
-            ? `That's the only one you haven't ruled out, so it's your guess. If ${opp} isn't holding it, you ${multi ? 'are out' : 'lose'}.`
-            : `${right} Wrong and it’s ruled out and your turn ends.`}
-        </p>
-        <div className="row">
-          <button className="btn btn-ghost" onClick={() => send({ type: 'SHEET_CANCEL' })}>
-            {isLast ? (s.sheet.undo ? 'Undo last' : 'Not yet') : 'Cancel'}
-          </button>
-          <button className="btn btn-danger" ref={confirmRef} onClick={() => send({ type: 'SHEET_CONFIRM' })}>
-            Guess
-          </button>
+    <div className="confirm" role="dialog" aria-labelledby="sure" aria-describedby="sure-then" tabIndex={-1} ref={ref}>
+      <div className="fill">
+        <h2 id="sure">
+          <FitName className="fit" text={`Does ${opp} have it?`} maxLines={2} min={18} oneLineFloor={0.7} />
+        </h2>
+        <Critter p={target} />
+        <div className="guess-card">
+          <FitName text={item.name} maxLines={3} min={16} oneLineFloor={0.6} />
         </div>
+        <div className="then" id="sure-then">
+          <p>{last ? 'It’s your last card.' : knocksOut ? `Right, and ${opp} is out.` : 'Right, and you win.'}</p>
+          <p>{last ? `Wrong, and you ${s.count > 2 ? 'are out' : 'lose'}.` : 'Wrong, and your turn ends.'}</p>
+        </div>
+      </div>
+      <div className="foot">
+        <button type="button" className="btn" onClick={() => send({ type: 'SHEET_CANCEL' })}>
+          {last ? 'Not yet' : 'Cancel'}
+        </button>
+        <button type="button" className="btn big" onClick={() => send({ type: 'SHEET_CONFIRM' })}>
+          <Icon of={Crosshair} /> {item.name.length <= 12 ? `Guess ${item.name}` : 'Make this guess'}
+        </button>
       </div>
     </div>
   );
 }
 
-export default function Turn({ s, send }) {
-  const barRef = useRef(null);
-  // Each turn mounts this screen fresh, so this is when "Start my turn" was tapped.
-  const [started] = useState(() => Date.now());
-  const endTurn = () => send({ type: 'END_TURN', ms: Date.now() - started });
-  const timeUp = useRef(() => send({ type: 'TIME_UP' })).current;
-  // Keep keyboard focus out from under the sticky turn bar: publish its height so
-  // cards scroll into view below it (WCAG 2.4.11). Changes scrolling only, not appearance.
-  useEffect(() => {
-    const el = barRef.current;
-    if (!el) return undefined;
-    const root = document.documentElement;
-    const set = () => {
-      root.style.scrollPaddingTop = `${el.offsetHeight + 12}px`;
-      root.style.scrollPaddingBottom = '104px'; // sticky End turn button
-    };
-    set();
-    const ro = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(set);
-    ro?.observe(el);
-    return () => {
-      ro?.disconnect();
-      root.style.scrollPaddingTop = '';
-      root.style.scrollPaddingBottom = '';
-    };
-  }, []);
+/** Last one standing, after a knockout: one of the two boards must be chosen. No clock here. */
+function KnockedOut({ s, send, tools }) {
+  const ref = useRef(null);
+  const { out, itemId } = s.sheet;
+  const name = nameOf(s, out);
+  const left = remainingIds(s, out).length;
+  const total = getCategory(s.categoryId).items.length;
+  useEffect(() => ref.current?.focus({ preventScroll: true }), []);
+  return (
+    <div className="screen rays knocked" role="dialog" aria-labelledby="out-title" tabIndex={-1} ref={ref}>
+      <div className="topbar">
+        <span className="grow">Turn {s.turn}</span>
+        {tools}
+      </div>
+      <div className="fill">
+        <h1 id="out-title">
+          <FitName className="fit" text={`${name} is out!`} maxLines={2} min={22} oneLineFloor={0.6} />
+        </h1>
+        <Critter p={out} />
+        <div className="guess-card">
+          <FitName text={getItem(s.categoryId, itemId).name} maxLines={2} min={16} oneLineFloor={0.6} />
+          <span className="stamp">Got it!</span>
+        </div>
+      </div>
+      <div className="foot">
+        <p className="say">Next you question {nameOf(s, s.targets[s.current])}. Which board do you want?</p>
+        <button type="button" className="btn choice hot" onClick={() => send({ type: 'TAKEOVER', keep: true })}>
+          <Icon of={Stamp} />
+          <span className="two">
+            <b>Take {name}’s board</b>
+            <span>{left === total ? `${name} ruled nothing out.` : `${plural(left, 'card')} left. ${name} ruled out the rest.`}</span>
+          </span>
+        </button>
+        <button type="button" className="btn choice" onClick={() => send({ type: 'TAKEOVER', keep: false })}>
+          <Icon of={Cards} />
+          <span className="two">
+            <b>Start fresh</b>
+            <span>All {total} cards, no stamps.</span>
+          </span>
+        </button>
+      </div>
+    </div>
+  );
+}
+
+/** Long words get a smaller size, so every name fits its card without splitting. */
+const wordSize = (name) => {
+  const longest = Math.max(...name.split(/[\s-]+/).map((w) => w.length));
+  if (longest > 11) return 'xs';
+  return longest > 9 || name.length > 18 ? 'sm' : '';
+};
+
+/** `paused` stops the clock while "Leave this game?" covers the screen. */
+export default function Turn({ s, send, tools, paused }) {
+  const elapsed = useStopwatch(paused); // each turn mounts this screen fresh
+  const timeUp = useCallback(() => send({ type: 'TIME_UP' }), [send]);
+  const board = useRef(null);
+  const scrolled = useRef(0);
+  const asked = useRef(null); // the card being confirmed, to come back to
+  const sheet = s.sheet?.type ?? null;
+
+  // The board goes away while a guess is confirmed: put its scroll and the focus back after.
+  if (s.sheet) asked.current = s.sheet.itemId;
+  useLayoutEffect(() => {
+    if (sheet || !board.current || !asked.current) return;
+    board.current.scrollTop = scrolled.current;
+    board.current.querySelector(`[data-id="${asked.current}"]`)?.focus({ preventScroll: true });
+    asked.current = null;
+  }, [sheet]);
+
+  if (sheet === 'takeover') return <KnockedOut s={s} send={send} tools={tools} />;
 
   const p = s.current;
   const b = s.boards[p];
-  const cat = getCategory(s.categoryId);
   const guessing = s.mode === 'guess';
-  const pend = b.pending.length;
+  const pending = b.pending.length;
   const left = remainingIds(s, p).length;
-  const tgt = s.targets[p];
-  const opp = nameOf(s, tgt);
+  const target = s.targets[p];
+  const opp = nameOf(s, target);
 
   let tip;
   if (guessing) {
-    tip = <>Tap the card you think <b>{opp}</b> picked.</>;
-  } else if (pend && left === 1) {
-    tip = <>One card left. End your turn, then you can guess it next turn.</>;
-  } else if (pend) {
-    tip = <>Tap a stamped card again to undo. Locks when you end your turn. <b>Guess unlocks next turn.</b></>;
+    tip = (
+      <>
+        <Critter p={target} />
+        <p>Tap the card you think {opp} has.</p>
+      </>
+    );
+  } else if (pending) {
+    tip = <p>{left === 1 ? 'One card left. End your turn, then guess it on your next one.' : 'Tap a stamped card to undo it before you lock.'}</p>;
   } else {
-    // Before anything is ruled out, the tip line becomes the answerer's peek button,
-    // so the player being questioned can re-check their suspect before answering.
-    tip = null;
+    tip = (
+      <>
+        <p>Ask {opp} a yes/no question.</p>
+        <PeekButton
+          className={`answerer p${target}`}
+          secretName={getItem(s.categoryId, s.secrets[target]).name}
+          label={`${opp}: hold to peek`}
+          owner={`${opp}’s secret`}
+          ariaLabel={`${opp}: hold to peek at your secret. ${s.count > 2 ? 'Everyone else' : nameOf(s, p)}, look away.`}
+        />
+      </>
+    );
   }
 
   return (
-    <div className={`p${p} ${guessing ? 'mode-guess' : ''}`}>
-      <div className="turnbar" ref={barRef}>
-        {s.timer > 0 && s.sheet?.type !== 'takeover' && <TurnTimer seconds={s.timer} started={started} onUp={timeUp} />}
-        <div className="turnrow">
-          <h1 className="sr-only">Guesswork, turn {s.turn}</h1>
-          <h2>{nameOf(s, p)}</h2>
-          <span className="meter">
-            <b>{left}</b>
-            <span className="tot"> / {cat.items.length}</span> left · Turn {s.turn}
+    <div className={cx('screen rays turn', guessing && 'guessing')}>
+      <header className="turnbar">
+        {s.timer > 0 ? <TimerRing p={p} seconds={s.timer} elapsed={elapsed} onUp={timeUp} /> : <Critter p={p} className="alone" />}
+        <div className="grow">
+          <h1>
+            <FitName className="name" text={nameOf(s, p)} maxLines={1} min={10} oneLineFloor={0.35} />
+          </h1>
+          <span>
+            {left} left, turn {s.turn}
           </span>
         </div>
-        <div className="seg" role="group" aria-label="Action">
-          <button aria-pressed={!guessing} onClick={() => send({ type: 'SET_MODE', mode: 'elim' })}>
-            <Stamp className="ico" aria-hidden="true" /> Rule out
-          </button>
-          <button
-            aria-pressed={guessing}
-            disabled={pend > 0}
-            onClick={() => send({ type: 'SET_MODE', mode: 'guess' })}
-          >
-            <Crosshair className="ico" aria-hidden="true" /> Guess
-          </button>
-        </div>
-        {tip ? (
-          <p className="tip">{tip}</p>
-        ) : (
-          <PeekButton
-            className={`peek-tip p${tgt}`}
-            secretName={getItem(s.categoryId, s.secrets[tgt])?.name}
-            label={`${opp}: hold to peek`}
-            owner={`${opp}'s secret`}
-            ariaLabel={`${opp}: hold to peek at your secret. ${s.count > 2 ? 'Everyone else' : nameOf(s, p)}, look away.`}
-          />
-        )}
-        {!tip && <p className="tip">Ask {opp} a yes/no question.</p>}
-      </div>
-
-      <div className="board">
-        {cat.items.map((it, i) => {
-          const locked = b.locked.includes(it.id);
-          const pending = b.pending.includes(it.id);
-          const stamp = locked ? (b.wrong.includes(it.id) ? 'Wrong' : 'Ruled out') : pending ? 'Ruled out' : '';
-          const label = `${it.name}${locked ? ', ruled out' : pending ? ', ruled out this turn, tap to undo' : ''}`;
-          return (
-            <button
-              key={it.id}
-              className={cx('tag', locked && 'locked', pending && 'pending', s.justId === it.id && 'just')}
-              style={{ '--i': i }}
-              disabled={locked}
-              aria-label={label}
-              onClick={() => send({ type: 'TAP_ITEM', id: it.id })}
-            >
-              <span className="no">{pad(i + 1)}</span>
-              <span className="nm">{it.name}</span>
-              {stamp && (
-                <span className="st">
-                  <span>{stamp}</span>
-                </span>
-              )}
-              {pending && <span className="undo">Undo</span>}
-            </button>
-          );
-        })}
-      </div>
-
-      <div className="actionbar">
-        <div className="in">
-          {guessing ? (
-            <button className="btn btn-ghost btn-block" onClick={() => send({ type: 'SET_MODE', mode: 'elim' })}>
-              Back to ruling out
-            </button>
-          ) : (
-            <button className="btn btn-primary btn-block" onClick={endTurn}>
-              <Lock className="ico" aria-hidden="true" /> {pend ? `Lock ${pend} and end turn` : 'End turn'}
-            </button>
-          )}
-        </div>
-      </div>
-
-      {s.sheet?.type === 'takeover' ? <TakeoverSheet s={s} send={send} /> : s.sheet && <Sheet s={s} send={send} />}
+        {tools}
+      </header>
+      {s.sheet ? (
+        <Confirm s={s} send={send} />
+      ) : (
+        <>
+          <div className="controls">
+            <div className="seg" role="group" aria-label="What to do this turn">
+              <button type="button" aria-pressed={!guessing} onClick={() => send({ type: 'SET_MODE', mode: 'elim' })}>
+                <Icon of={Stamp} /> Rule out
+              </button>
+              <button type="button" className="hot" aria-pressed={guessing} disabled={pending > 0} onClick={() => send({ type: 'SET_MODE', mode: 'guess' })}>
+                <Icon of={pending ? Lock : Crosshair} /> {pending ? 'Guess next turn' : 'Guess'}
+              </button>
+            </div>
+            <div className={cx('tip', opp.length > 8 && 'long')}>{tip}</div>
+          </div>
+          <div className="fill board" ref={board} onScroll={(e) => (scrolled.current = e.currentTarget.scrollTop)}>
+            {getCategory(s.categoryId).items.map(({ id, name }) => {
+              const locked = b.locked.includes(id);
+              const out = b.pending.includes(id);
+              const wrong = b.wrong.includes(id);
+              return (
+                <button
+                  key={id}
+                  type="button"
+                  data-id={id}
+                  className={cx('card', wordSize(name), locked && 'locked', out && 'out', s.justId === id && 'just')}
+                  disabled={locked}
+                  aria-label={`${name}${wrong ? ', guessed wrong' : locked ? ', ruled out' : out ? ', ruled out this turn, tap to undo' : ''}`}
+                  onClick={() => send({ type: 'TAP_ITEM', id })}
+                >
+                  <span className="nm">{name}</span>
+                  {out && <span className="stamp">Out!</span>}
+                </button>
+              );
+            })}
+          </div>
+          <div className="foot">
+            {guessing ? (
+              <button type="button" className="btn tall" onClick={() => send({ type: 'SET_MODE', mode: 'elim' })}>
+                <Icon of={Stamp} /> Back to ruling out
+              </button>
+            ) : (
+              <button type="button" className="btn big" onClick={() => send({ type: 'END_TURN', ms: elapsed() })}>
+                <Icon of={Lock} /> {pending ? `Lock ${pending} and end turn` : 'End turn'}
+              </button>
+            )}
+          </div>
+        </>
+      )}
     </div>
   );
 }

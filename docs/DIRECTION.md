@@ -1,6 +1,6 @@
 # Look and feel, chosen by the owner
 
-Picked in the asset lab on 25 December 2026. Nothing here is in the game yet. Designs are made in Subframe first: project **Guesswork**, https://app.subframe.com/cad017861dbd, canvases "Late night: picking a category" (screens 1 to 5) and "Late night: playing a round" (screens 6 to 18). The other two canvases are earlier tries.
+Picked in the asset lab on 25 December 2026. **Built on `redesign-v2`, 25 December 2026.** Not in the live game yet. Designs are made in Subframe first: project **Guesswork**, https://app.subframe.com/cad017861dbd, canvases "Late night: picking a category" (screens 1 to 5) and "Late night: playing a round" (screens 6 to 18). The other two canvases are earlier tries.
 
 ## Picked
 
@@ -54,9 +54,9 @@ Subframe canvas "Late night: picking a category". It replaces the drop-down grou
 - Search checks category names and the cards inside. Name matches come first. Results say which card matched. Secrets are never involved: only the public card lists are searched.
 - How to play, full rules, share, About, Privacy and Feedback move behind the book button on Home.
 - The 43 categories drawn are a test of size. 23 of them are made-up examples, not a list to build.
-- Needs in code later: a list of themes on each category instead of one group, and remembering the last few categories played on this phone.
+- In code: `themes` and `ALSO_IN` in `src/data/categories.js`, search in `src/lib/findCategories.js`, played lately in `src/lib/recent.js`.
 
-## Playing a round: drawn, waiting for the owner
+## Playing a round: approved 25 December 2026
 
 Subframe canvas "Late night: playing a round". Rules are unchanged. What is new in how it works:
 
@@ -69,12 +69,12 @@ Subframe canvas "Late night: playing a round". Rules are unchanged. What is new 
 - The Home button on the winner screen goes straight home, with no question, because the game is over.
 - "Leave this game?" no longer mentions scores, which are never shown.
 
-States to build that are not drawn, with their words:
+States that are in the game but not drawn in Subframe:
 
 | State | What it shows |
 | --- | --- |
 | Holding a peek | The same button, wider: "Bo's secret: Poodle". Hidden again on release |
-| Last card left | "Does Bo have it?" screen with "It's your last card. Wrong, and you're out." Buttons: "Not yet" and "Guess" |
+| Last card left | "Does Bo have it?" screen with "It's your last card. Wrong, and you're out." (with 2 players: "you lose") Buttons: "Not yet" and "Guess" |
 | Duel, or a guess that would win | "Right, and you win. Wrong, and your turn ends." |
 | Wrong guess | Head-shake, then Pass the phone with "Ann guessed Poodle. Wrong." |
 | Time's up | Pass the phone with "Time's up! Ann ruled out 2 cards." |
@@ -85,7 +85,7 @@ States to build that are not drawn, with their words:
 | Names up to 14 letters | Shrink to fit, never cut off |
 | Sound off | Crossed-out speaker |
 
-Short screens: a phone browser's own bars leave about 660px of an 844px phone. There the board scrolls, the turn bar and End turn stay put, and the secret card shrinks so its button is always in view. Not drawn; test at 390x664 and 360x640.
+Short screens: a phone browser's own bars leave about 660px of an 844px phone. There the board scrolls, the turn bar and End turn stay put, and the secret card shrinks so its button is always in view. Checked at 390x664 and 360x640.
 
 ## Limits
 
