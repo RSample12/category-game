@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { findCategories } from './findCategories.js';
-import { addRecent } from './recent.js';
+import { pickOfTheDay } from './pickOfTheDay.js';
 import { CATEGORIES } from '../data/categories.js';
 
 const ids = (q) => findCategories(CATEGORIES, q).map((r) => r.category.id);
@@ -23,7 +23,8 @@ test('accents do not matter, and nonsense finds nothing', () => {
   assert.deepEqual(ids('zzzz'), []);
 });
 
-test('played lately keeps the newest three without repeats', () => {
-  assert.deepEqual(addRecent(['a', 'b', 'c'], 'b'), ['b', 'a', 'c']);
-  assert.deepEqual(addRecent(['a', 'b', 'c'], 'd'), ['d', 'a', 'b']);
+test('the pick of the day lasts all day and gets round to every category', () => {
+  assert.equal(pickOfTheDay(new Date(2027, 0, 5, 0, 1)), pickOfTheDay(new Date(2027, 0, 5, 23, 59)));
+  const seen = new Set(CATEGORIES.map((_, i) => pickOfTheDay(new Date(2027, 0, 1 + i, 12)).id));
+  assert.equal(seen.size, CATEGORIES.length);
 });

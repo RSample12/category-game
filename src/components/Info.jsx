@@ -63,7 +63,7 @@ function Privacy() {
       <p className="lede">Your game stays on your phone. We only count anonymous visits.</p>
       <p>Guesswork has no accounts, no ads and no sign-up. It does not ask for or collect personal information.</p>
       <h2>What stays on your phone</h2>
-      <p>To let you resume a game after a refresh, the game saves its current state in your browser’s local storage: the player names you typed, scores, the category, the current round, and the last few categories you played. Your sound setting is saved the same way. This information never leaves your device. You can erase it any time by clearing this site’s data in your browser settings.</p>
+      <p>To let you resume a game after a refresh, the game saves its current state in your browser’s local storage: the player names you typed, the category, the current round, and who won your last game and everyone’s wins. Your sound setting is saved the same way. This information never leaves your device. You can erase it any time by clearing this site’s data in your browser settings.</p>
       <h2>Anonymous analytics</h2>
       <p>We use Vercel Web Analytics to understand how many people visit and which parts of the game get used. It records page views and a few simple events, such as a game starting or finishing, which category was picked, and when someone taps Share. It also sees rough information your browser sends, like country, device type and browser.</p>
       <p>No cookies are used. No names, and nothing you type, is sent. Visitors are not tracked across other websites, and the data is not sold.</p>

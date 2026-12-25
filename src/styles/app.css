@@ -119,15 +119,27 @@ html:has(.home),body:has(.home),.home .fill{overscroll-behavior-y:auto}
 @keyframes pop-up{from{transform:translateY(115%)}65%{transform:scale(.94,1.14)}}
 @keyframes wave{25%{transform:translateY(22%) scaleX(1.05)}55%{transform:scale(.95,1.16)}78%{transform:scale(1.03,.95)}}
 .home h2{font:400 24px/30px var(--display)}
-.home h3{padding-top:4px;font-weight:700;line-height:20px}
 .chosen{--lip:var(--shadow);display:flex;align-items:center;gap:12px;width:100%;min-height:84px;padding:8px 12px;border-radius:18px;background:#fff;color:var(--night);box-shadow:0 4px 0 0 var(--lip)}
 .chosen b{font-size:20px;font-weight:800;line-height:25px}
 .chosen .two span{color:var(--muted);font-size:15px;line-height:20px}
-.recent{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.recent button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:76px;padding:6px 4px;border-radius:14px;background:var(--night);font-size:15px;font-weight:700;line-height:17px}
-.recent .icon{width:28px;height:28px;color:var(--mint)}
-.recent [aria-pressed=true]{background:var(--coral);color:var(--night)}
-.recent [aria-pressed=true] .icon{color:inherit}
+/* Last game (or the pick of the day): takes the height that is left, one flat row on short screens. */
+.last{flex:1 0 auto!important;overflow:clip;display:grid;grid-template:"line go" auto "wins wins" auto/1fr auto;align-items:center;align-content:space-evenly;gap:6px 12px;max-height:230px;padding:10px 12px;border-radius:18px;background:var(--night)}
+.last p,.last h3{grid-area:line;font-size:17px;font-weight:500;line-height:21px}
+.last p b,.last h3{font-weight:800}
+.last .btn{grid-area:go;width:auto;padding-inline:14px}
+.last ul,.what{grid-area:wins;min-width:0}
+.last ul{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px}
+.last li{min-width:0;text-align:center}
+.last .who{display:flex;align-items:flex-end;justify-content:center;gap:6px}
+.last .head{position:relative;display:flex}
+.last .critter{width:38px}
+.last .who b{font:400 26px/32px var(--display)}
+.last .nm{display:block;font-size:15px;font-weight:700;line-height:18px;white-space:nowrap}
+.crown{position:absolute;left:50%;top:-9px;width:24px;height:24px;margin-left:-12px;color:#ffd24a;rotate:-8deg;filter:drop-shadow(0 2px 0 var(--night))}
+.what{display:flex;align-items:center;gap:12px}
+.what .tile{width:54px;height:54px}
+.what b{font-size:18px;font-weight:800;line-height:22px}
+.what .two span{font-size:15px;line-height:19px}
 
 /* ---------- category list ---------- */
 .picker-top{flex:none;display:grid;grid-template:"back title mix" 48px "search search search" 52px "filters filters filters" auto/48px 1fr 48px;gap:12px;padding:max(16px,env(safe-area-inset-top)) 16px 12px}
@@ -394,11 +406,19 @@ a.step:active{transform:translateY(3px);box-shadow:0 1px 0 0 var(--shadow)}
   .pass header .critter{width:clamp(56px,12dvh,128px)}
   .home .sheet{gap:8px;padding-bottom:6px}
   .home h2{font-size:21px;line-height:26px}
-  .home h3{padding-top:0}
+  .last{grid-template:"line go" auto "wins go" auto/1fr auto;gap:3px 10px;padding:6px 10px}
+  .last p,.last h3{font-size:15px;line-height:18px}
+  .last ul{justify-content:start;grid-auto-columns:auto;gap:10px}
+  .last .critter{width:25px}
+  .last .who{gap:4px}
+  .last .who b{font-size:18px;line-height:24px}
+  .last .nm{position:absolute;opacity:0;pointer-events:none}
+  .crown{top:-7px;width:18px;height:18px;margin-left:-9px}
+  .what .tile{display:none}
+  .what b{font-size:16px;line-height:20px}
+  .what .two span{display:none}
   .chosen{min-height:70px}
   .chosen .tile{width:52px;height:52px}
-  .recent button{flex-direction:row;gap:6px;min-height:50px;padding:4px 6px;font-size:14px;line-height:16px;text-align:left}
-  .recent .icon{width:22px;height:22px}
   .hero .lineup .critter{width:50px}
   .report{font-size:17px;line-height:22px}
   .confirm h2{font-size:26px}
@@ -407,6 +427,7 @@ a.step:active{transform:translateY(3px);box-shadow:0 1px 0 0 var(--shadow)}
   .say{font-size:17px;line-height:22px}
 }
 /* The turn screen gives its height to the cards: smaller clock, tighter rows, stamp in the corner. */
+@media (max-width:374px) and (max-height:720px){.last .btn .icon{display:none}.last ul{gap:5px}.last .critter{width:22px}.last .who{gap:3px}.last .who b{font-size:15px}}
 @media (max-height:780px){
   .turnbar{padding-top:max(8px,env(safe-area-inset-top))}
   .clock,.alone{width:60px;height:60px}

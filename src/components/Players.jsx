@@ -1,4 +1,5 @@
-import { CaretLeft, CaretRight, Cards } from '@phosphor-icons/react';
+import { carriedScores } from '../game/engine.js';
+import { ArrowCounterClockwise, CaretLeft, CaretRight, Cards } from '@phosphor-icons/react';
 import Critter from './Critter.jsx';
 import Icon, { Tick } from './Icon.jsx';
 import { nameOf, playersOf } from './shared.jsx';
@@ -92,6 +93,11 @@ export default function Players({ s, send, onBack, onDeal }) {
             ))}
           </div>
         </section>
+        {carriedScores(s).some(Boolean) && (
+          <button type="button" className="btn" onClick={() => send({ type: 'RESET_SCORE' })}>
+            <Icon of={ArrowCounterClockwise} /> Set everyone’s wins to 0
+          </button>
+        )}
       </div>
       <div className="foot dark">
         <button type="button" className="btn big" onClick={onDeal}>

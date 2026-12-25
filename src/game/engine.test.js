@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   createInitialState, reducer, remainingIds, dealSecrets, restoreState, serialize, hunterOf, aliveCount,
+  carriedScores,
 } from './engine.js';
 import { getCategory } from '../data/categories.js';
 
@@ -202,8 +203,37 @@ test('restore: bad or foreign data falls back to a fresh game', () => {
   assert.equal(restoreState(serialize(corrupt)).screen, 'setup');
 });
 
+const LAST = { winner: 0, categoryId: 'dogs', count: 2, rules: 'last', timer: 30, names: ['Ann', 'Bo', '', ''], scores: [2, 1, 0, 0] };
+
+test('wins follow the name, not the seat', () => {
+  const carried = (names, count = 2, last = LAST) => carriedScores({ last, names: [...names, '', '', ''].slice(0, 4), count });
+  assert.deepEqual(carried(['Ann', 'Bo']), [2, 1, 0, 0]);
+  assert.deepEqual(carried(['bo ', 'Ann']), [1, 2, 0, 0]); // swapped seats
+  assert.deepEqual(carried(['Ann', 'Cy', 'Bo'], 3), [2, 0, 1, 0]); // someone new sits down
+  assert.deepEqual(carried(['Ann', 'Bo'], 2, { ...LAST, names: ['', '', '', ''] }), [2, 1, 0, 0]); // named after playing
+  assert.deepEqual(carriedScores({ last: null, names: ['', '', '', ''], count: 2 }), [0, 0, 0, 0]);
+});
+
+test('a rematch from Home replays the last finished game, whatever is picked now', () => {
+  let s = createInitialState({ last: LAST, count: 3, names: ['Zed', '', '', ''], categoryId: 'pokemon' });
+  s = reducer(s, { type: 'REMATCH', ...dealSecrets('dogs', 2) });
+  assert.deepEqual([s.screen, s.categoryId, s.count, s.timer, s.names[0]], ['dealing', 'dogs', 2, 30, 'Ann']);
+  assert.deepEqual(s.scores, [2, 1, 0, 0]);
+  const none = createInitialState();
+  assert.equal(reducer(none, { type: 'REMATCH', ...dealSecrets('dogs', 2) }), none);
+});
+
+test('the last game survives a refresh, holds no secrets, and bad data is dropped', () => {
+  assert.deepEqual(restoreState(serialize(createInitialState({ last: LAST }))).last, LAST);
+  for (const bad of [{ winner: 5 }, { categoryId: 'nope' }, { names: null }, { scores: [1] }]) {
+    assert.equal(restoreState(serialize(createInitialState({ last: { ...LAST, ...bad } }))).last, null);
+  }
+  const reset = reducer(createInitialState({ last: LAST }), { type: 'RESET_SCORE' });
+  assert.deepEqual(reset.last, { ...LAST, scores: [0, 0, 0, 0] });
+});
+
 test('GO_HOME mid-game: back to setup, game wiped, names/scores/category kept', () => {
-  let s = createInitialState({ names: ['Ann', 'Bo'], scores: [2, 1], categoryId: 'pokemon', starter: 1 });
+  let s = createInitialState({ names: ['Ann', 'Bo'], scores: [2, 1], last: LAST, categoryId: 'pokemon', starter: 1 });
   s = run(s, { type: 'DEAL', secrets: [ITEMS[0], ITEMS[1]], caseNo: '26-1234' }, { type: 'DEAL_DONE' });
   s = run(s, ...Array(4).fill({ type: 'REVEAL_NEXT' }), { type: 'START_TURN' });
   s = run(s, ...tap(ITEMS[3]));

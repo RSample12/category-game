@@ -38,8 +38,8 @@ Each player hunts the next one in the list, and the last hunts the first. With t
 ## Scoring
 
 - The winner gets 1 point. Nothing else scores.
-- Points belong to the seat (player 1, 2…), not the name. Removing a player clears that seat's points.
-- Points are saved but never shown anywhere (see bugs).
+- Points follow the name, worked out at each deal from the last finished game. A new name starts at 0. Unnamed players keep them by seat.
+- Home shows them as wins on the last game card. "Set everyone's wins to 0" is at the bottom of "Who's playing?".
 - The end screen shows everyone's card, turns each, wrong guesses, and the fastest turn if the timer was on. With 3–4 players it also lists the knockouts.
 
 ## Secrets
@@ -50,7 +50,7 @@ Each player hunts the next one in the list, and the last hunts the first. With t
 
 ## Starting again
 
-Rematch keeps the category, players and points, and deals new cards. Every game starts with player 1. The home screen offers up to three categories played lately on this phone.
+Rematch keeps the category, players and points, and deals new cards. Every game starts with player 1. Home shows the last finished game: who won, everyone's wins, and a Rematch that brings back the same players, category and settings. Until a game has been finished it shows a pick of the day.
 
 ## Category format
 
@@ -72,12 +72,11 @@ define('birds', 'Birds', 'Wings, beaks and feathers.', ['Bald Eagle', 'Hawk', /*
 | --- | --- | --- |
 | 2 | **The feedback address is a placeholder** (`feedback@example.com`), so feedback goes nowhere. | How to play, Feedback. |
 | 2 | Refreshing mid-turn restarts the timer from full. | Timer on, start a turn, refresh, start again. |
-| 3 | Points are counted but never shown. Nothing on screen promises them any more. | Win two games and look for a score. |
 | 4 | Refreshing on the winner screen counts the same game again in analytics. | By reading `App.jsx`; not observed live. |
 
 Fixed on this branch: refreshing to skip the wait before a final guess, the timer running behind "Leave this game?", the cut-off "Full table" label, and tap targets under 44 px. The live game still has all four.
 
-Out-of-date text: the README has the old name, says two players and says the starter alternates. A comment in `engine.js` also says rematch moves the first turn on. It does not.
+Out-of-date text: the README has the old name, says two players and says the starter alternates.
 
 ## To decide before charging money
 

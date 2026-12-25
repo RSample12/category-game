@@ -39,7 +39,7 @@ Before every push: `npm run build`, `npm run test:all`.
 src/game/engine.js        every rule, as a pure reducer. No React, no randomness.
 src/data/categories.js    all category content; categoryIcons.js holds one Phosphor icon per category
 src/components/           one component per screen, plus shared buttons
-src/lib/                  sound, haptics, sharing, analytics, category search, played lately
+src/lib/                  sound, haptics, sharing, analytics, category search, pick of the day
 src/styles/app.css        all styles
 src/assets/               the game's Critters, sun rays and recorded sounds
 public/                   licenses, share image, icon. About and privacy are in src/components/Info.jsx

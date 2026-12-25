@@ -3,10 +3,10 @@ import { BookOpen, Shuffle, SquaresFour } from '@phosphor-icons/react';
 import { CATEGORIES, getCategory } from '../data/categories.js';
 import { CATEGORY_ICONS } from '../data/categoryIcons.js';
 import { play } from '../lib/sound.js';
-import { loadRecent } from '../lib/recent.js';
 import { usePull } from '../lib/usePull.js';
 import Critter from './Critter.jsx';
 import Icon from './Icon.jsx';
+import LastGame, { PickOfTheDay } from './LastGame.jsx';
 import { cx } from './shared.jsx';
 import { SoundButton } from './TopButtons.jsx';
 import Picker from './Picker.jsx';
@@ -37,9 +37,8 @@ function Title() {
 
 let greeted = false; // the Critters say hello once per page load, so again after every refresh
 
-function Home({ s, choose, open, onRules }) {
+function Home({ s, choose, open, onRules, onRematch }) {
   const chosen = getCategory(s.categoryId);
-  const [recent] = useState(loadRecent);
   const [hello] = useState(!greeted);
   const screen = useRef(null);
   usePull(screen);
@@ -83,18 +82,15 @@ function Home({ s, choose, open, onRules }) {
             <Icon of={Shuffle} /> Surprise me
           </button>
         </div>
-        {recent.length > 0 && (
-          <>
-            <h3 id="recent">Played lately</h3>
-            <div className="recent" role="group" aria-labelledby="recent">
-              {recent.map((id) => (
-                <button key={id} type="button" aria-pressed={id === s.categoryId} onClick={() => choose(id)}>
-                  <Icon of={CATEGORY_ICONS[id]} />
-                  {getCategory(id).name}
-                </button>
-              ))}
-            </div>
-          </>
+        {s.last ? (
+          <LastGame last={s.last} onRematch={onRematch} />
+        ) : (
+          <PickOfTheDay
+            onTry={(id) => {
+              choose(id);
+              open('players');
+            }}
+          />
         )}
       </section>
       <div className="foot dark">
@@ -107,7 +103,7 @@ function Home({ s, choose, open, onRules }) {
 }
 
 /** Everything before the deal: home, the category list and who's playing. */
-export default function Setup({ s, send, onDeal, onRules }) {
+export default function Setup({ s, send, onDeal, onRules, onRematch }) {
   const [view, setView] = useState('home');
   const [from, setFrom] = useState('home'); // where "Who's playing?" goes back to
   const ref = useRef(null);
@@ -131,7 +127,7 @@ export default function Setup({ s, send, onDeal, onRules }) {
   let screen;
   if (view === 'list') screen = <Picker s={s} choose={choose} surprise={() => surprise(s.categoryId)} onBack={() => back()} onPlay={() => open('players')} />;
   else if (view === 'players') screen = <Players s={s} send={send} onBack={() => back(from)} onDeal={onDeal} />;
-  else screen = <Home s={s} choose={choose} open={open} onRules={onRules} />;
+  else screen = <Home s={s} choose={choose} open={open} onRules={onRules} onRematch={onRematch} />;
   return (
     <div ref={ref} tabIndex={-1} className="view">
       {screen}

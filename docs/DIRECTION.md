@@ -48,13 +48,13 @@ Chosen on 25 December 2026 over Sunny and five other looks (Ransom note, Police 
 
 Subframe canvas "Late night: picking a category". It replaces the drop-down groups, which get long, uneven and hard to search as categories are added.
 
-- Home shows only the chosen category, "See all", "Surprise me" and up to three played lately. Before any game is played, the "Played lately" row is hidden.
+- Home shows only the chosen category, "See all", "Surprise me" and the last game card (see the 25 December changes).
 - "See all" opens one A to Z list. Themes are filters, not folders, so uneven themes leave no gaps and a category can be in more than one (Farm Animals: Animals and Nature).
 - Keep to eight filters including All, so they always fit in two rows. A new theme needs at least four categories.
 - Search checks category names and the cards inside. Name matches come first. Results say which card matched. Secrets are never involved: only the public card lists are searched.
 - How to play, full rules, share, About, Privacy and Feedback move behind the book button on Home.
 - The 43 categories drawn are a test of size. 23 of them are made-up examples, not a list to build.
-- In code: `themes` and `ALSO_IN` in `src/data/categories.js`, search in `src/lib/findCategories.js`, played lately in `src/lib/recent.js`.
+- In code: `themes` and `ALSO_IN` in `src/data/categories.js`, search in `src/lib/findCategories.js`.
 
 ## Playing a round: approved 25 December 2026
 
@@ -100,6 +100,7 @@ These are in code and not in Subframe, so where they differ the code is right.
 - Nothing is drawn until both fonts have loaded (a second at most), so text never changes shape.
 - The card chat apps show for a link is `public/share-card.png`, drawn by `npm run share-card`.
 - The title is nine tilted cards, one letter each. On load they deal in face down, flip over in turn, then the Critters wave. A slow load shows three hopping cards first.
+- The last game card replaced "Played lately" on Home: winner, everyone's wins (a crown for a clear leader) and Rematch. Before a first finished game it is the pick of the day. Short screens get a flatter version without names.
 - Home moves: drag down and the lineup card gives a little (`src/lib/usePull.js`). On every page load the Critters pop up one by one and do a wave. Neither happens with reduced motion.
 - 40 categories, with two new themes: Movies and Fun. Everyday ones (tools, clothes, jobs and so on) were swapped for pop culture. That makes eight filters, the most that fit.
 

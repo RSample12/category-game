@@ -24,7 +24,7 @@
  *      'first' (first to solve): the first player to solve their target's suspect wins. A player
  *              who runs out of suspects is out (their turns are skipped) but still answers
  *              their hunter. If only one player is left in, they win.
- *  - Out players' turns are skipped. Rematch passes the first turn to the next player.
+ *  - Out players' turns are skipped. Every game, rematch included, starts with player 1.
  */
 import { getCategory, DEFAULT_CATEGORY_ID } from '../data/categories.js';
 
@@ -50,6 +50,7 @@ export function createInitialState(saved = {}) {
     timer: TIMERS.includes(saved.timer) ? saved.timer : 0,
     names: padTo(saved.names, MAX_PLAYERS, ''),
     scores: padTo(saved.scores, MAX_PLAYERS, 0),
+    last: saved.last ?? null, // the last finished game: { winner, categoryId, count, rules, timer, names, scores }
     categoryId: saved.categoryId ?? DEFAULT_CATEGORY_ID,
     secrets: [],
     boards: [],
@@ -118,12 +119,31 @@ const withBoard = (state, p, board, extra = {}) => ({
   boards: state.boards.map((b, i) => (i === p ? board : b)),
 });
 
+/**
+ * Everyone's wins going into a new game. They follow the person: a name that played last time
+ * brings its wins to any seat, a seat that only now got a name keeps its own, a new name starts at 0.
+ */
+export function carriedScores({ last, names, count }) {
+  const scores = Array(MAX_PLAYERS).fill(0);
+  if (!last) return scores;
+  const key = (n) => (n ?? '').trim().toLowerCase();
+  const before = last.names.slice(0, last.count).map(key);
+  for (let p = 0; p < count; p += 1) {
+    const name = key(names[p]);
+    let seat = before[p] === name ? p : name ? before.indexOf(name) : -1;
+    if (seat < 0 && before[p] === '') seat = p;
+    if (seat >= 0) scores[p] = last.scores[seat];
+  }
+  return scores;
+}
+
 function startDeal(state, { secrets, caseNo }) {
   const n = state.count;
   if (!Array.isArray(secrets) || secrets.length !== n) return state;
   return {
     ...state,
     screen: 'dealing',
+    scores: carriedScores(state),
     secrets,
     caseNo,
     boards: Array.from({ length: n }, emptyBoard),
@@ -178,6 +198,7 @@ function finish(state, winner, reason, itemId) {
   return {
     ...state,
     scores,
+    last: { winner, scores, categoryId: state.categoryId, count: state.count, rules: state.rules, timer: state.timer, names: state.names },
     winner,
     reason,
     lastAccused: itemId,
@@ -274,7 +295,7 @@ export function reducer(state, action) {
     case 'SET_CATEGORY':
       return getCategory(action.id) ? { ...state, categoryId: action.id } : state;
     case 'RESET_SCORE':
-      return { ...state, scores: Array(MAX_PLAYERS).fill(0) };
+      return { ...state, scores: Array(MAX_PLAYERS).fill(0), last: state.last && { ...state.last, scores: Array(MAX_PLAYERS).fill(0) } };
     case 'SET_PLAYERS': {
       if (state.screen !== 'setup') return state;
       const count = clampCount(action.count);
@@ -296,7 +317,13 @@ export function reducer(state, action) {
       // A new game from the home screen always starts with player 1.
       return startDeal({ ...state, starter: 0 }, action);
     case 'REMATCH':
-      // Same category and scores; player 1 goes first, like every new game.
+      // Same players, category and settings; player 1 goes first, like every new game.
+      // From Home that means the last finished game, whatever has been picked since.
+      if (state.screen === 'setup') {
+        if (!state.last) return state;
+        const { categoryId, count, rules, timer, names } = state.last;
+        return startDeal({ ...state, categoryId, count, rules, timer, names, starter: 0 }, action);
+      }
       return startDeal({ ...state, starter: 0 }, action);
     case 'DEAL_DONE':
       return state.screen === 'dealing' ? { ...state, screen: 'reveal' } : state;
@@ -305,8 +332,8 @@ export function reducer(state, action) {
     case 'GO_HOME': {
       // Abandon the current game. Names, scores, category and who starts next are kept.
       if (state.screen === 'setup') return state;
-      const { names, scores, categoryId, starter, count, rules, timer } = state;
-      return createInitialState({ names, scores, categoryId, starter, count, rules, timer });
+      const { names, scores, last, categoryId, starter, count, rules, timer } = state;
+      return createInitialState({ names, scores, last, categoryId, starter, count, rules, timer });
     }
 
     case 'REVEAL_NEXT': {
@@ -433,11 +460,26 @@ export function serialize(state) {
   return JSON.stringify({ v: STATE_VERSION, state });
 }
 
-/**
- * Restore a saved game safely. A refresh must never reveal a secret to the
- * wrong player, so any screen that could be showing one is rolled back to its
- * hidden form.
- */
+/** The saved last game, or null if any part of it can't be used. */
+function checkLast(l) {
+  const ok =
+    l &&
+    getCategory(l.categoryId) &&
+    [2, 3, 4].includes(l.count) &&
+    Number.isInteger(l.winner) &&
+    l.winner >= 0 &&
+    l.winner < l.count &&
+    RULES.includes(l.rules) &&
+    TIMERS.includes(l.timer) &&
+    Array.isArray(l.names) &&
+    l.names.length === MAX_PLAYERS &&
+    l.names.every((n) => typeof n === 'string') &&
+    Array.isArray(l.scores) &&
+    l.scores.length === MAX_PLAYERS &&
+    l.scores.every((n) => Number.isInteger(n) && n >= 0);
+  return ok ? l : null;
+}
+
 /** Saved games from the two-player-only version (v2) become two-player v3 games. */
 function migrate(data) {
   if (data && data.v === 2 && data.state) {
@@ -479,6 +521,7 @@ export function restoreState(raw) {
     const keep = {
       names,
       scores,
+      last: checkLast(s.last),
       categoryId: cat?.id,
       count: count ?? 2,
       rules: s.rules,
@@ -517,7 +560,7 @@ export function restoreState(raw) {
     if (!okBoards || !okSecrets || !okRing) return fresh(keep);
 
     const base = s.screen === 'turn' && s.sheet?.type === 'takeover' ? reducer(s, { type: 'TAKEOVER', keep: false }) : s;
-    let next = { ...createInitialState(keep), ...base, sheet: null, justId: null };
+    let next = { ...createInitialState(keep), ...base, last: keep.last, sheet: null, justId: null };
     next.timer = TIMERS.includes(s.timer) ? s.timer : 0;
     const f = s.fastest;
     next.misses = Number.isInteger(s.misses) && s.misses >= 0 ? s.misses : 0;

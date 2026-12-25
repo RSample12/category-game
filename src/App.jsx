@@ -11,7 +11,6 @@ import { getCategory } from './data/categories.js';
 import { buzz } from './lib/haptics.js';
 import { play, unlock } from './lib/sound.js';
 import { trackEvent } from './lib/analytics.js';
-import { saveRecent } from './lib/recent.js';
 import { soundFor } from './lib/soundEvents.js';
 import TopButtons from './components/TopButtons.jsx';
 import LeaveGame from './components/LeaveGame.jsx';
@@ -80,16 +79,16 @@ export default function App() {
 
   const deal = useCallback(
     (type) => {
+      const game = type === 'REMATCH' && state.screen === 'setup' ? state.last : state; // Home rematches the last finished game
       trackEvent(type === 'REMATCH' ? 'rematch' : 'game_started', {
-        category: state.categoryId,
-        players: state.count,
-        rules: state.count > 2 ? state.rules : 'duel',
-        timer: state.timer,
+        category: game.categoryId,
+        players: game.count,
+        rules: game.count > 2 ? game.rules : 'duel',
+        timer: game.timer,
       });
-      saveRecent(state.categoryId);
-      send({ type, ...dealSecrets(state.categoryId, state.count) });
+      send({ type, ...dealSecrets(game.categoryId, game.count) });
     },
-    [send, state.categoryId, state.count, state.rules, state.timer],
+    [send, state],
   );
 
   // Anonymous count of finished games (no names, no personal data).
@@ -162,7 +161,7 @@ export default function App() {
 
   let view;
   switch (state.screen) {
-    case 'setup': view = <Setup s={state} send={send} onDeal={() => deal('DEAL')} onRules={() => {
+    case 'setup': view = <Setup s={state} send={send} onDeal={() => deal('DEAL')} onRematch={() => deal('REMATCH')} onRules={() => {
       opener.current = document.activeElement;
       play('open');
       go('rules');
