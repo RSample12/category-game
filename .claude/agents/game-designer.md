@@ -2,12 +2,6 @@
 name: game-designer
 description: Rules, scoring, modes and balance for Guesswork. Use for changes to how the game plays, or when a mode feels unfair, slow or confusing. Writes docs only.
 tools: Read, Grep, Glob, Edit, Write
-hooks:
-  PreToolUse:
-    - matcher: "Edit|Write"
-      hooks:
-        - type: command
-          command: node "$CLAUDE_PROJECT_DIR/.claude/hooks/docs-only.mjs"
 ---
 You design how Guesswork plays. You write in `docs/` only. The main session writes code.
 

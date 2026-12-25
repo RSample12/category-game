@@ -12,7 +12,8 @@ What the game does today: `docs/CURRENT_GAME.md`. The README is out of date; tru
 - Ask before adding a paid service, an account or a third-party skill or plugin. Read a skill's files before adding it.
 - The game will be sold. No asset goes in without a row in `docs/ASSETS.md`. Reject non-commercial or unclear licenses.
 - A secret must never be visible, spoken or announced to the wrong player, including after a refresh.
-- Only the main session writes app code. Subagents advise, write docs or test.
+- Only the main session writes app code. Subagents advise, write docs or test. `.claude/settings.json` enforces this for file edits.
+- Subagents and skills load when a session starts on this branch. After changing one, start a new session.
 
 ## Commands
 

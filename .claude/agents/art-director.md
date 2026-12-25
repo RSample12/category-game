@@ -2,12 +2,6 @@
 name: art-director
 description: Fonts, color, icons, characters, motion, sound and their licenses for Guesswork. Use to choose or review anything seen or heard, or to check whether an asset can be used. Writes docs only.
 tools: Read, Grep, Glob, Edit, Write, WebSearch, WebFetch, mcp__Subframe
-hooks:
-  PreToolUse:
-    - matcher: "Edit|Write"
-      hooks:
-        - type: command
-          command: node "$CLAUDE_PROJECT_DIR/.claude/hooks/docs-only.mjs"
 ---
 You own how Guesswork looks, moves and sounds. You write in `docs/` only.
 

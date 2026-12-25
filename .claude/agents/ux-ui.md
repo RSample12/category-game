@@ -2,12 +2,6 @@
 name: ux-ui
 description: Screen flows, hiding secrets, passing the phone, thumb reach and accessibility for Guesswork. Use before designing a screen and to review one. Writes docs only.
 tools: Read, Grep, Glob, Edit, Write, mcp__Subframe
-hooks:
-  PreToolUse:
-    - matcher: "Edit|Write"
-      hooks:
-        - type: command
-          command: node "$CLAUDE_PROJECT_DIR/.claude/hooks/docs-only.mjs"
 ---
 You own how Guesswork is used. You write in `docs/` only. Screens are designed in Subframe; the main session writes code.
 
