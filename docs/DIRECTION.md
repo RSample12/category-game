@@ -1,6 +1,6 @@
 # Look and feel, chosen by the owner
 
-Picked in the asset lab on 25 December 2026. Nothing here is in the game yet. Designs are made in Subframe first: project **Guesswork**, https://app.subframe.com/cad017861dbd, canvas "Look and color".
+Picked in the asset lab on 25 December 2026. Nothing here is in the game yet. Designs are made in Subframe first: project **Guesswork**, https://app.subframe.com/cad017861dbd, canvases "Look and color" and "Late night: picking a category".
 
 ## Picked
 
@@ -10,7 +10,8 @@ Picked in the asset lab on 25 December 2026. Nothing here is in the game yet. De
 | Body font | Figtree | Everything else |
 | Icons | Phosphor, duotone | Buttons and categories |
 | Characters | Critters | Players |
-| Texture | Sun rays | Backgrounds |
+| Texture | Sun rays, purple | Backgrounds |
+| Colors | **Late night** | Everything |
 | Motion | Deal | Starting a round |
 | Motion | Card flip | Showing a secret |
 | Motion | Stamp | Ruling a card out |
@@ -37,22 +38,27 @@ The owner agreed to these on 25 December 2026 and may change them later.
 
 Listen to old and new together: today's are soft and made in code, the new ones are recordings.
 
-## Five more looks, waiting for the owner
+## Late night colors
 
-The owner first said to go with Sunny, then asked for five more looks before any more screens are designed. Home screens only, in the same Subframe project, canvas "Five more looks". Until one is picked, the choices above may still change.
+Night `#2A1866`, purple `#432B9C`, button purple `#5A3FBF`, shadow `#1A0D45`, mint `#63E6C4` (edge `#2B9C80`), coral `#FF7F8E` (edge `#C24459`), white cards, muted text on white `#5B4D85`. Mint means "on" or "browse". Coral means "chosen" or "play".
 
-| Look | Characters | Fonts | Icons | Background and texture |
-| --- | --- | --- | --- | --- |
-| 1 Ransom note | Cutouts | Dela Gothic One + Onest, mixed letters in the title | Phosphor, solid | Torn, crumpled blue paper with grain |
-| 2 Police line-up | Jonna | Anybody + Familjen Grotesk | Phosphor, bold | Comic-print dots and height lines |
-| 3 Bear supper club | Bears | Shrikhand + Hanken Grotesk | Game-icons (credit required), Phosphor buttons | Velvet curtain and linen |
-| 4 Toy blocks | Voxel art | Bungee + Schibsted Grotesk | Fluent Emoji Flat | Pixel sky and brick studs |
-| 5 Four corners | Thumbs | Titan One + Nunito | Fluent Emoji Flat | Four stitched felt squares |
+Chosen on 25 December 2026 over Sunny and five other looks (Ransom note, Police line-up, Bear supper club, Toy blocks, Four corners). Those stay in Subframe for reference only.
+
+## Picking a category: proposed, waiting for the owner
+
+Subframe canvas "Late night: picking a category". It replaces the drop-down groups, which get long, uneven and hard to search as categories are added.
+
+- Home shows only the chosen category, "See all", "Surprise me" and up to three played lately. Before any game is played, the "Played lately" row is hidden.
+- "See all" opens one A to Z list. Themes are filters, not folders, so uneven themes leave no gaps and a category can be in more than one (Farm Animals: Animals and Nature).
+- Keep to eight filters including All, so they always fit in two rows. A new theme needs at least four categories.
+- Search checks category names and the cards inside. Name matches come first. Results say which card matched. Secrets are never involved: only the public card lists are searched.
+- How to play, full rules, share, About, Privacy and Feedback move behind the book button on Home.
+- The 43 categories drawn are a test of size. 23 of them are made-up examples, not a list to build.
+- Needs in code later: a list of themes on each category instead of one group, and remembering the last few categories played on this phone.
 
 ## Suggested, waiting for the owner
 
 - Card names on the small grid in Figtree, not Rammetto One, which is very wide.
-- Colors: **Sunny** (yellow and grape) or **Late night** (deep purple, coral and mint). Home and Turn are drawn in both.
 - The timer ring goes around the player's Critter, and all 20 cards fit on a 390x844 screen without scrolling.
 
 ## Limits
