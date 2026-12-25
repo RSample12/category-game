@@ -5,7 +5,7 @@ Checked 25 December 2026.
 | Tool | Status | Notes |
 | --- | --- | --- |
 | frontend-design plugin | Works | Loaded as a skill |
-| Subframe connector | Works | Connected, no projects yet. Create one when the redesign starts |
+| Subframe connector | Works | Connected. Project: Guesswork, https://app.subframe.com/cad017861dbd |
 | Vercel connector | Works | Project `category-game`, free Hobby plan |
 | Game UI Design plugin | Skipped by the owner | Do not suggest it again. Subframe and the frontend-design skill cover this |
 | `game-ui-design` (omer-metin) and `game-ui-frontend` (OpenAI) skills | Reviewed, not added | Built for controller, TV and 3D games, not a pass-the-phone card game |

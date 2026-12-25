@@ -69,9 +69,10 @@ Converted to mono MP3 so they play on every phone. In `asset-lab/assets/sfx`.
 | Current effects | Guesswork | Ours, made in code | Yes | No | Live | `src/lib/sound.js` |
 | fan, place | Kenney, Casino sounds | CC0 1.0 | Yes | No | Picked | GitHub mirror `iwenzhou/kenney` |
 | shuffle, slide, shove, chips | Kenney, Casino sounds | CC0 1.0 | Yes | No | Lab | GitHub mirror `iwenzhou/kenney` |
-| jingle-steel, jingle-pizzicato, jingle-sax | Kenney, Jingle sounds | CC0 1.0 | Yes | No | Lab | GitHub mirror `iwenzhou/kenney` |
-| undo, question, correct, wrong, tick, open, close | Kenney, Interface Sounds 1.0 | CC0 1.0 | Yes | No | Lab | GitHub mirror `mge372585-png/kenney-audio-packs` |
-| bong | Kenney, Interface Sounds 1.0 | CC0 1.0 | Yes | No | Picked | GitHub mirror `mge372585-png/kenney-audio-packs` |
+| jingle-steel | Kenney, Jingle sounds | CC0 1.0 | Yes | No | Picked | GitHub mirror `iwenzhou/kenney` |
+| jingle-pizzicato, jingle-sax | Kenney, Jingle sounds | CC0 1.0 | Yes | No | Lab | GitHub mirror `iwenzhou/kenney` |
+| undo, question, correct, tick, open, close | Kenney, Interface Sounds 1.0 | CC0 1.0 | Yes | No | Lab | GitHub mirror `mge372585-png/kenney-audio-packs` |
+| bong, wrong | Kenney, Interface Sounds 1.0 | CC0 1.0 | Yes | No | Picked | GitHub mirror `mge372585-png/kenney-audio-packs` |
 | stamp-soft | Kenney, Impact Sounds 1.0 | CC0 1.0 | Yes | No | Picked | GitHub mirror `mge372585-png/kenney-audio-packs` |
 | stamp-wood | Kenney, Impact Sounds 1.0 | CC0 1.0 | Yes | No | Lab | GitHub mirror `mge372585-png/kenney-audio-packs` |
 
