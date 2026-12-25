@@ -66,4 +66,5 @@ One design tool per task. Do not mix them on the same screen.
 | Deploys and logs | Vercel connector (project `category-game`) |
 | Add an asset or a category | add-asset, add-category skills |
 
+The look and sounds the owner picked: `docs/DIRECTION.md`. Follow it.
 What is connected and what is missing: `docs/TOOLS.md`.
