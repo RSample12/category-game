@@ -1,6 +1,6 @@
 # Look and feel, chosen by the owner
 
-Picked in the asset lab on 25 December 2026. Nothing here is in the game yet. Designs are made in Subframe first: project **Guesswork**, https://app.subframe.com/cad017861dbd, canvases "Look and color" and "Late night: picking a category".
+Picked in the asset lab on 25 December 2026. Nothing here is in the game yet. Designs are made in Subframe first: project **Guesswork**, https://app.subframe.com/cad017861dbd, canvases "Late night: picking a category" (screens 1 to 5) and "Late night: playing a round" (screens 6 to 18). The other two canvases are earlier tries.
 
 ## Picked
 
@@ -44,7 +44,7 @@ Night `#2A1866`, purple `#432B9C`, button purple `#5A3FBF`, shadow `#1A0D45`, mi
 
 Chosen on 25 December 2026 over Sunny and five other looks (Ransom note, Police line-up, Bear supper club, Toy blocks, Four corners). Those stay in Subframe for reference only.
 
-## Picking a category: proposed, waiting for the owner
+## Picking a category: approved 25 December 2026
 
 Subframe canvas "Late night: picking a category". It replaces the drop-down groups, which get long, uneven and hard to search as categories are added.
 
@@ -56,10 +56,36 @@ Subframe canvas "Late night: picking a category". It replaces the drop-down grou
 - The 43 categories drawn are a test of size. 23 of them are made-up examples, not a list to build.
 - Needs in code later: a list of themes on each category instead of one group, and remembering the last few categories played on this phone.
 
-## Suggested, waiting for the owner
+## Playing a round: drawn, waiting for the owner
 
-- Card names on the small grid in Figtree, not Rammetto One, which is very wide.
-- The timer ring goes around the player's Critter, and all 20 cards fit on a 390x844 screen without scrolling.
+Subframe canvas "Late night: playing a round". Rules are unchanged. What is new in how it works:
+
+- Players, "Are you sure", "Bo is out" and "Leave this game?" are full screens, not panels.
+- Each seat keeps one Critter all game: 1 orange, 2 mint, 3 pink, 4 coral.
+- "Hand it over" and "Your secret" share one layout, so nothing moves between taps.
+- The tip row above the board always keeps the same height, so cards never shift under a finger.
+- The person being questioned peeks with a button in their own Critter's color.
+- Card names are in Figtree. Rammetto One is too wide for the small grid.
+- The Home button on the winner screen goes straight home, with no question, because the game is over.
+- "Leave this game?" no longer mentions scores, which are never shown.
+
+States to build that are not drawn, with their words:
+
+| State | What it shows |
+| --- | --- |
+| Holding a peek | The same button, wider: "Bo's secret: Poodle". Hidden again on release |
+| Last card left | "Does Bo have it?" screen with "It's your last card. Wrong, and you're out." Buttons: "Not yet" and "Guess" |
+| Duel, or a guess that would win | "Right, and you win. Wrong, and your turn ends." |
+| Wrong guess | Head-shake, then Pass the phone with "Ann guessed Poodle. Wrong." |
+| Time's up | Pass the phone with "Time's up! Ann ruled out 2 cards." |
+| Last ten seconds | Ring and number turn coral, and the number grows |
+| No timer | The Critter without a ring |
+| Winning because others ran out | "Out of cards" in place of the guess line |
+| 2 or 3 players | Fewer names; with 2, "Who questions who" and "How it ends" are hidden |
+| Names up to 14 letters | Shrink to fit, never cut off |
+| Sound off | Crossed-out speaker |
+
+Short screens: a phone browser's own bars leave about 660px of an 844px phone. There the board scrolls, the turn bar and End turn stay put, and the secret card shrinks so its button is always in view. Not drawn; test at 390x664 and 360x640.
 
 ## Limits
 
