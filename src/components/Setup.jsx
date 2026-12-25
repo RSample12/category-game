@@ -18,6 +18,23 @@ function surprise(currentId) {
   return others[Math.floor(Math.random() * others.length)].id;
 }
 
+/** The game's name, one letter to a card. With `.hello` on the screen they deal in and flip over. */
+function Title() {
+  return (
+    <h1 aria-label="Guesswork">
+      {['Guess', 'work'].map((word, row) => (
+        <span key={word} aria-hidden="true">
+          {[...word].map((letter, i) => (
+            <i key={i} style={{ '--i': row * 5 + i }}>
+              {letter}
+            </i>
+          ))}
+        </span>
+      ))}
+    </h1>
+  );
+}
+
 let greeted = false; // the Critters say hello once per page load, so again after every refresh
 
 function Home({ s, choose, open, onRules }) {
@@ -39,12 +56,8 @@ function Home({ s, choose, open, onRules }) {
           </button>
           <SoundButton />
         </div>
-        <h1>Guesswork</h1>
-        <p>
-          Everyone’s got a secret.
-          <br />
-          Guess theirs first.
-        </p>
+        <Title />
+        <p>Everyone’s got a secret. Guess theirs first.</p>
         <div className="lineup" aria-hidden="true">
           {[0, 1, 2, 3].map((p) => (
             <Critter key={p} p={p} />

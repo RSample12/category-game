@@ -18,9 +18,23 @@ const site =
     : 'https://category-game-woad.vercel.app';
 const shareCard = { name: 'share-card', transformIndexHtml: { order: 'pre', handler: (html) => html.replaceAll('%SITE%', site) } };
 
+/** Puts the stylesheets after the loading cards in index.html, so those show without waiting for them. */
+const loaderFirst = {
+  name: 'loader-first',
+  apply: 'build',
+  transformIndexHtml: {
+    order: 'post',
+    handler(html, { filename }) {
+      if (!filename.endsWith('/index.html')) return html;
+      const sheets = html.match(/ *<link rel="stylesheet"[^>]*>\n/g) ?? [];
+      return sheets.reduce((h, link) => h.replace(link, ''), html).replace('  </body>', () => `${sheets.join('')}  </body>`);
+    },
+  },
+};
+
 // `base: './'` keeps the build portable (static hosts, subpaths, Vercel previews).
 export default defineConfig({
-  plugins: [react(), shareCard],
+  plugins: [react(), shareCard, loaderFirst],
   base: './',
   ...(withLab && {
     build: { rollupOptions: { input: { main: 'index.html', lab: 'asset-lab.html' } } },
