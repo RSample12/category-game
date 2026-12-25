@@ -7,7 +7,7 @@
   "rewrites": [
     {
       "source": "/:page(rules|about|privacy|feedback)",
-      "destination": "/index.html"
+      "destination": "/"
     }
   ]
 }
