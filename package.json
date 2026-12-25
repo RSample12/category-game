@@ -7,7 +7,14 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "test": "node --test \"src/**/*.test.js\""
+    "test": "node --test \"src/**/*.test.js\"",
+    "test:unit": "vitest run",
+    "test:e2e": "playwright test",
+    "test:all": "npm test && npm run test:unit && npm run test:e2e",
+    "build:lab": "ASSET_LAB=1 vite build --outDir dist-lab",
+    "lab:icons": "node scripts/build-lab-icons.mjs",
+    "playtest": "node scripts/playtest.mjs",
+    "check:categories": "node scripts/check-categories.mjs"
   },
   "dependencies": {
     "@fontsource-variable/instrument-sans": "^5.0.0",
@@ -19,7 +26,35 @@
     "react-dom": "^18.3.1"
   },
   "devDependencies": {
+    "@dicebear/core": "11.2.1",
+    "@dicebear/styles": "11.2.1",
+    "@fontsource-variable/anybody": "6.0.0",
+    "@fontsource-variable/atkinson-hyperlegible-next": "6.0.0",
+    "@fontsource-variable/familjen-grotesk": "6.0.0",
+    "@fontsource-variable/figtree": "6.0.0",
+    "@fontsource-variable/gabarito": "6.0.0",
+    "@fontsource-variable/grandstander": "6.0.0",
+    "@fontsource-variable/hanken-grotesk": "6.0.0",
+    "@fontsource-variable/nunito": "6.0.0",
+    "@fontsource-variable/onest": "6.0.0",
+    "@fontsource-variable/outfit": "6.0.0",
+    "@fontsource-variable/schibsted-grotesk": "6.0.0",
+    "@fontsource/bungee": "6.0.0",
+    "@fontsource/caprasimo": "6.0.0",
+    "@fontsource/dela-gothic-one": "6.0.0",
+    "@fontsource/lilita-one": "6.0.0",
+    "@fontsource/rammetto-one": "6.0.0",
+    "@fontsource/shrikhand": "6.0.0",
+    "@fontsource/titan-one": "6.0.0",
+    "@iconify-json/fluent-emoji-flat": "1.2.6",
+    "@iconify-json/game-icons": "1.2.4",
+    "@phosphor-icons/react": "2.1.10",
+    "@playwright/test": "1.63.0",
+    "@vitejs/plugin-react": "^4.3.1",
+    "howler": "2.2.4",
+    "lottie-web": "5.13.0",
+    "motion": "15.0.3",
     "vite": "^5.4.0",
-    "@vitejs/plugin-react": "^4.3.1"
+    "vitest": "3.2.7"
   }
 }
