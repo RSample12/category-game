@@ -14,7 +14,8 @@
     "build:lab": "ASSET_LAB=1 vite build --outDir dist-lab",
     "lab:icons": "node scripts/build-lab-icons.mjs",
     "playtest": "node scripts/playtest.mjs",
-    "check:categories": "node scripts/check-categories.mjs"
+    "check:categories": "node scripts/check-categories.mjs",
+    "share-card": "node scripts/share-card.mjs"
   },
   "dependencies": {
     "@fontsource-variable/figtree": "6.0.0",

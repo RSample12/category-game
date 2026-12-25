@@ -54,7 +54,7 @@ Rematch keeps the category, players and points, and deals new cards. Every game 
 
 ## Category format
 
-In `src/data/categories.js`, inside its main theme (Characters, Animals, Food, People, Places, Things, Fun). `ALSO_IN` adds it to more themes:
+In `src/data/categories.js`, inside its main theme (Characters, Animals, Food, People, Places, Movies, Fun). `ALSO_IN` adds it to more themes:
 
 ```js
 define('birds', 'Birds', 'Wings, beaks and feathers.', ['Bald Eagle', 'Hawk', /* 21 names */]),
@@ -82,4 +82,5 @@ Out-of-date text: the README has the old name, says two players and says the sta
 ## To decide before charging money
 
 - The About page and privacy text describe a free game.
+- On 25 December 2026 the owner chose to add categories built on films, brands and living people (Star Wars, Disney, Harry Potter, superheroes, NBA, candy, cars and more) and to replace any that turn out to be a legal problem later.
 - Categories use real brands and living people: Pokémon, cartoon and game characters, restaurants, actors, musicians, soccer players. Naming them in a free game and selling a game built on them are different risks. Get legal advice before launch, and never add their pictures or logos.

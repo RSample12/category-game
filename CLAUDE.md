@@ -27,6 +27,7 @@ npm run test:unit         # Vitest, tests/unit
 npm run test:e2e          # Playwright at 390x844 and 360x640, tests/e2e
 npm run playtest          # plays a round, screenshots to playtest-shots/, lists problems
 npm run check:categories  # validates every category
+npm run share-card        # redraws the picture shown with shared links
 npm run lab:icons         # rebuilds the lab's icon subset
 ```
 

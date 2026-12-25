@@ -98,8 +98,9 @@ These are in code and not in Subframe, so where they differ the code is right.
 - "Pass to" fills its spare height with a face-off: who you are questioning, both Critters and a "?" bubble. It gets flatter on short screens.
 - Both buttons on "Leave this game?" are the same size and font, with an icon each.
 - Nothing is drawn until both fonts have loaded (a second at most), so text never changes shape.
+- The card chat apps show for a link is `public/share-card.png`, drawn by `npm run share-card`.
 - Home moves: drag down and the lineup card gives a little (`src/lib/usePull.js`). On every page load the Critters pop up one by one and do a wave. Neither happens with reduced motion.
-- 40 categories, with two new themes: Things and Fun. That makes eight filters, the most that fit.
+- 40 categories, with two new themes: Movies and Fun. Everyday ones (tools, clothes, jobs and so on) were swapped for pop culture. That makes eight filters, the most that fit.
 
 ## Limits
 

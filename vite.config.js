@@ -8,9 +8,19 @@ import react from '@vitejs/plugin-react';
  */
 const withLab = process.env.VERCEL_ENV ? process.env.VERCEL_ENV === 'preview' : process.env.ASSET_LAB === '1';
 
+/**
+ * Chat apps need full addresses for the share card in index.html (%SITE%). Previews point at
+ * themselves, so a preview link shows its own card and not the live game's.
+ */
+const site =
+  process.env.VERCEL_ENV === 'preview' && process.env.VERCEL_BRANCH_URL
+    ? `https://${process.env.VERCEL_BRANCH_URL}`
+    : 'https://category-game-woad.vercel.app';
+const shareCard = { name: 'share-card', transformIndexHtml: { order: 'pre', handler: (html) => html.replaceAll('%SITE%', site) } };
+
 // `base: './'` keeps the build portable (static hosts, subpaths, Vercel previews).
 export default defineConfig({
-  plugins: [react()],
+  plugins: [react(), shareCard],
   base: './',
   ...(withLab && {
     build: { rollupOptions: { input: { main: 'index.html', lab: 'asset-lab.html' } } },

@@ -114,7 +114,7 @@ test('picking a category: filters, search, nothing found, played lately', async 
   await expect(page.getByText('Played lately')).toHaveCount(0);
   await page.getByRole('button', { name: /^See all/ }).click();
   await page.getByRole('button', { name: 'Food' }).click();
-  await expect(page.getByRole('radio')).toHaveCount(7);
+  await expect(page.getByRole('radio')).toHaveCount(6);
   const search = page.getByRole('textbox');
   await search.fill('robots');
   await expect(page.getByRole('heading', { name: 'No robots here yet' })).toBeVisible();
@@ -183,6 +183,14 @@ test('dragging down on Home moves the lineup card a little, and it springs back'
   expect(await top()).toBeLessThan(rest + 35);
   await touch('touchEnd');
   await expect.poll(top).toBeCloseTo(rest, 0);
+});
+
+test('the share card is a full address to a picture that exists', async ({ page, request }) => {
+  await page.goto('/');
+  const image = await page.locator('meta[property="og:image"]').getAttribute('content');
+  expect(image).toMatch(/^https:\/\/[^/]+\/share-card\.png$/);
+  const res = await request.get(new URL(image).pathname);
+  expect(res.headers()['content-type']).toBe('image/png');
 });
 
 test('a link straight to a page works, and Back leads to the game', async ({ page }) => {
