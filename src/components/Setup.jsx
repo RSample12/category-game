@@ -4,8 +4,10 @@ import { CATEGORIES, getCategory } from '../data/categories.js';
 import { CATEGORY_ICONS } from '../data/categoryIcons.js';
 import { play } from '../lib/sound.js';
 import { loadRecent } from '../lib/recent.js';
+import { usePull } from '../lib/usePull.js';
 import Critter from './Critter.jsx';
 import Icon from './Icon.jsx';
+import { cx } from './shared.jsx';
 import { SoundButton } from './TopButtons.jsx';
 import Picker from './Picker.jsx';
 import Players from './Players.jsx';
@@ -16,11 +18,19 @@ function surprise(currentId) {
   return others[Math.floor(Math.random() * others.length)].id;
 }
 
+let greeted = false; // the Critters say hello once per page load, so again after every refresh
+
 function Home({ s, choose, open, onRules }) {
   const chosen = getCategory(s.categoryId);
   const [recent] = useState(loadRecent);
+  const [hello] = useState(!greeted);
+  const screen = useRef(null);
+  usePull(screen);
+  useEffect(() => {
+    greeted = true;
+  }, []);
   return (
-    <div className="screen rays home">
+    <div className={cx('screen rays home', hello && 'hello')} ref={screen}>
       <header className="hero">
         <div className="topbar">
           <span className="grow">2–4 players, one phone</span>

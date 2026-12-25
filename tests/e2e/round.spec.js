@@ -170,6 +170,21 @@ test('rules, about, privacy and feedback slide between each other without reload
   expect(await page.evaluate(() => window.sameVisit)).toBe(true);
 });
 
+test('dragging down on Home moves the lineup card a little, and it springs back', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('.home.hello')).toBeVisible();
+  const top = () => page.locator('.home .sheet').evaluate((el) => el.getBoundingClientRect().top);
+  const rest = await top();
+  const cdp = await page.context().newCDPSession(page);
+  const touch = (type, y) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: y ? [{ x: 180, y }] : [] });
+  await touch('touchStart', 200);
+  for (const y of [215, 240, 280]) await touch('touchMove', y);
+  await expect.poll(top).toBeGreaterThan(rest + 5);
+  expect(await top()).toBeLessThan(rest + 35);
+  await touch('touchEnd');
+  await expect.poll(top).toBeCloseTo(rest, 0);
+});
+
 test('a link straight to a page works, and Back leads to the game', async ({ page }) => {
   await page.goto('/privacy');
   await expect(page.getByRole('region', { name: 'Privacy', exact: true })).toBeInViewport({ ratio: 0.9 });

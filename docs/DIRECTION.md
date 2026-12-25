@@ -95,6 +95,7 @@ These are in code and not in Subframe, so where they differ the code is right.
 - All 20 cards fit without scrolling, down to 375x553. Rows share the height; on short screens the clock is smaller and the stamp sits in the card's corner.
 - Rules, About, Privacy and Feedback are four tabs along the bottom of one screen. Tap or swipe and the pages slide; Back closes them in one go. They live in `src/components/Info.jsx` and keep their own addresses (`/about`, `/privacy`, `/feedback`, `/rules`).
 - The title on Home is on one line.
+- Home moves: drag down and the lineup card gives a little (`src/lib/usePull.js`). On every page load the Critters pop up one by one and do a wave. Neither happens with reduced motion.
 - 40 categories, with two new themes: Things and Fun. That makes eight filters, the most that fit.
 
 ## Limits

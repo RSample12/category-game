@@ -86,6 +86,25 @@ a{color:inherit}
 .hero .lineup{padding:clamp(4px,1.4dvh,12px) 16px 0}
 .sheet{border-radius:28px 28px 0 0;background:var(--panel);padding:20px 16px 16px;display:flex;flex-direction:column;gap:12px}
 .sheet>*{flex:none}
+/* Drag down and the sheet gives a little; the Critters stand on it, so they go along and stretch.
+   Only Home lets the browser pull to refresh: during a game that would be an accident. */
+html:has(.home),body:has(.home),.home .fill{overscroll-behavior-y:auto}
+.home .sheet{position:relative;box-shadow:0 40px 0 0 var(--panel)}
+.home .foot{position:relative;z-index:1}
+.home .sheet,.home .lineup{transform:translateY(calc(var(--pull,0)*1px))}
+.home .lineup .critter{transform-origin:50% 100%}
+.home .lineup img{scale:1 calc(1 + var(--pull,0)*.006)}
+.let-go .sheet,.let-go .lineup{transition:transform .5s cubic-bezier(.3,1.7,.5,1)}
+.let-go .lineup img{transition:scale .6s cubic-bezier(.3,2.2,.5,1)}
+/* Hello: they pop up from behind the sheet one by one, then a wave runs along the row. They only
+   duck and stretch, never leave the ground, because their feet are cut off flat. */
+.hello .lineup .critter{animation:pop-up .5s backwards ease-out,wave .7s ease-in-out}
+.hello .lineup .critter:nth-child(1){animation-delay:.1s,.95s}
+.hello .lineup .critter:nth-child(2){animation-delay:.2s,1.07s}
+.hello .lineup .critter:nth-child(3){animation-delay:.3s,1.19s}
+.hello .lineup .critter:nth-child(4){animation-delay:.4s,1.31s}
+@keyframes pop-up{from{transform:translateY(115%)}65%{transform:scale(.94,1.14)}}
+@keyframes wave{25%{transform:translateY(22%) scaleX(1.05)}55%{transform:scale(.95,1.16)}78%{transform:scale(1.03,.95)}}
 .home h2{font:400 24px/30px var(--display)}
 .home h3{padding-top:4px;font-weight:700;line-height:20px}
 .chosen{--lip:var(--shadow);display:flex;align-items:center;gap:12px;width:100%;min-height:84px;padding:8px 12px;border-radius:18px;background:#fff;color:var(--night);box-shadow:0 4px 0 0 var(--lip)}
