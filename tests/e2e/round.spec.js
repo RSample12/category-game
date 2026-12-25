@@ -145,15 +145,36 @@ test('main buttons stay on screen and nothing scrolls sideways', async ({ page }
   await check('winner');
 });
 
-test('About, Privacy and Feedback open from the rules and come back to them', async ({ page }) => {
+test('rules, about, privacy and feedback slide between each other without reloading', async ({ page }) => {
   await page.goto('/');
+  await page.evaluate(() => { window.sameVisit = true; });
   await page.getByRole('button', { name: 'How to play' }).click();
-  for (const [name, href] of [['About', '/about'], ['Privacy', '/privacy'], ['Feedback', '/about#feedback']]) {
-    await expect(page.getByRole('link', { name })).toHaveAttribute('href', href);
+  for (const [tab, title] of [['Feedback', 'Feedback'], ['About', 'About'], ['Privacy', 'Privacy'], ['Rules', 'How to play']]) {
+    await page.getByRole('link', { name: tab, exact: true }).click();
+    await expect(page.getByRole('heading', { name: title, level: 1 })).toBeVisible();
+    await expect(page.getByRole('region', { name: title, exact: true })).toBeInViewport({ ratio: 0.9 });
+    await expect(page).toHaveURL(new RegExp(`/${tab.toLowerCase()}$`));
   }
-  await page.goto('/about.html');
-  await page.getByRole('link', { name: 'Back', exact: true }).click();
-  await expect(page.getByRole('heading', { name: 'How to play' })).toBeVisible();
+
+  // A swipe moves the strip; the page it rests on becomes the current tab.
+  await page.locator('.strip').evaluate((el) => el.scrollTo({ left: el.clientWidth, behavior: 'smooth' }));
+  await expect(page.getByRole('link', { name: 'About', exact: true })).toHaveAttribute('aria-current', 'page');
+
+  // One step back, from the phone or the button, returns to the game.
+  await page.goBack();
+  await expect(page.locator('.info')).toHaveCount(0);
+  await expect(page.getByRole('heading', { name: 'Guesswork' })).toBeVisible();
+  await page.getByRole('button', { name: 'How to play' }).click();
+  await page.getByRole('button', { name: 'Back to the game' }).click();
+  await expect(page).toHaveURL(/\/$/);
+  expect(await page.evaluate(() => window.sameVisit)).toBe(true);
+});
+
+test('a link straight to a page works, and Back leads to the game', async ({ page }) => {
+  await page.goto('/privacy');
+  await expect(page.getByRole('region', { name: 'Privacy', exact: true })).toBeInViewport({ ratio: 0.9 });
+  await page.getByRole('button', { name: 'Back to the game' }).click();
+  await expect(page.getByRole('button', { name: /^Play / })).toBeVisible();
 });
 
 test('the asset lab opens and every tab renders', async ({ page }) => {

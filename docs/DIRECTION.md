@@ -93,7 +93,8 @@ These are in code and not in Subframe, so where they differ the code is right.
 
 - No "Hold to peek" on the "Pass to" screen. Peeking is only on the board.
 - All 20 cards fit without scrolling, down to 375x553. Rows share the height; on short screens the clock is smaller and the stamp sits in the card's corner.
-- About, Privacy and Feedback are three tiles at the end of "How to play". Their Back button returns there.
+- Rules, About, Privacy and Feedback are four tabs along the bottom of one screen. Tap or swipe and the pages slide; Back closes them in one go. They live in `src/components/Info.jsx` and keep their own addresses (`/about`, `/privacy`, `/feedback`, `/rules`).
+- The title on Home is on one line.
 - 40 categories, with two new themes: Things and Fun. That makes eight filters, the most that fit.
 
 ## Limits

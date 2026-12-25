@@ -22,6 +22,8 @@ import Reveal from './components/Reveal.jsx';
 import Handoff from './components/Handoff.jsx';
 import Turn from './components/Turn.jsx';
 import Over from './components/Over.jsx';
+import Info, { useLeaving } from './components/Info.jsx';
+import { usePage } from './lib/usePage.js';
 
 const STORAGE_KEY = 'category-detectives:v2';
 const DEALING_MS = 1500; // long enough for four cards to land
@@ -57,6 +59,16 @@ export default function App() {
   const [state, dispatch] = useReducer(reducer, undefined, init);
   const [leaving, setLeaving] = useState(false);
   const root = useRef(null);
+  const { page, go, close } = usePage();
+  const shownPage = useLeaving(page);
+  const opener = useRef(null);
+  useEffect(() => {
+    document.title = page ? `${page[0].toUpperCase()}${page.slice(1)} | Guesswork` : 'Guesswork';
+    if (page || !opener.current) return;
+    play('close');
+    opener.current.focus({ preventScroll: true });
+    opener.current = null;
+  }, [page]);
 
   // Stable dispatch with small haptic cues.
   const send = useCallback((action) => {
@@ -150,11 +162,15 @@ export default function App() {
 
   let view;
   switch (state.screen) {
-    case 'setup': view = <Setup s={state} send={send} onDeal={() => deal('DEAL')} />; break;
+    case 'setup': view = <Setup s={state} send={send} onDeal={() => deal('DEAL')} onRules={() => {
+      opener.current = document.activeElement;
+      play('open');
+      go('rules');
+    }} />; break;
     case 'dealing': view = <Dealing count={state.count} categoryName={getCategory(state.categoryId).name} />; break;
     case 'reveal': view = <Reveal s={state} send={send} tools={tools} />; break;
     case 'handoff': view = <Handoff s={state} send={send} tools={tools} />; break;
-    case 'turn': view = <Turn s={state} send={send} tools={tools} paused={leaving} />; break;
+    case 'turn': view = <Turn s={state} send={send} tools={tools} paused={leaving || !!page} />; break;
     case 'over': view = <Over s={state} send={send} tools={tools} onRematch={() => deal('REMATCH')} />; break;
     default: view = null;
   }
@@ -166,11 +182,12 @@ export default function App() {
       </p>
       <main
         ref={(el) => {
-          if (el) el.inert = leaving; // React 18 drops the attribute
+          if (el) el.inert = leaving || !!page; // React 18 drops the attribute
         }}
       >
         {view}
       </main>
+      {shownPage && <Info page={shownPage} go={go} onBack={close} closing={!page} />}
       {leaving && (
         <LeaveGame
           p={state.screen === 'reveal' ? Math.floor(state.revealStep / 2) : state.current}

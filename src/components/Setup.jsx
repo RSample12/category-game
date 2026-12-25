@@ -9,7 +9,6 @@ import Icon from './Icon.jsx';
 import { SoundButton } from './TopButtons.jsx';
 import Picker from './Picker.jsx';
 import Players from './Players.jsx';
-import HowToPlay from './HowToPlay.jsx';
 
 /** Any category but the one already chosen. */
 function surprise(currentId) {
@@ -17,7 +16,7 @@ function surprise(currentId) {
   return others[Math.floor(Math.random() * others.length)].id;
 }
 
-function Home({ s, choose, open }) {
+function Home({ s, choose, open, onRules }) {
   const chosen = getCategory(s.categoryId);
   const [recent] = useState(loadRecent);
   return (
@@ -25,15 +24,12 @@ function Home({ s, choose, open }) {
       <header className="hero">
         <div className="topbar">
           <span className="grow">2–4 players, one phone</span>
-          <button type="button" className="square" aria-label="How to play" onClick={() => open('help')}>
+          <button type="button" className="square" aria-label="How to play" onClick={onRules}>
             <Icon of={BookOpen} />
           </button>
           <SoundButton />
         </div>
-        <h1 aria-label="Guesswork">
-          <span>Guess</span>
-          <span>work</span>
-        </h1>
+        <h1>Guesswork</h1>
         <p>
           Everyone’s got a secret.
           <br />
@@ -87,16 +83,12 @@ function Home({ s, choose, open }) {
   );
 }
 
-/** Everything before the deal: home, the category list, who's playing and how to play. */
-export default function Setup({ s, send, onDeal }) {
-  // About and Privacy link back to /#rules, the screen they were opened from.
-  const [view, setView] = useState(() => (window.location.hash === '#rules' ? 'help' : 'home'));
+/** Everything before the deal: home, the category list and who's playing. */
+export default function Setup({ s, send, onDeal, onRules }) {
+  const [view, setView] = useState('home');
   const [from, setFrom] = useState('home'); // where "Who's playing?" goes back to
   const ref = useRef(null);
   const first = useRef(true);
-  useEffect(() => {
-    if (window.location.hash === '#rules') window.history.replaceState(null, '', window.location.pathname);
-  }, []);
   useEffect(() => {
     if (first.current) first.current = false;
     else ref.current?.focus({ preventScroll: true });
@@ -116,8 +108,7 @@ export default function Setup({ s, send, onDeal }) {
   let screen;
   if (view === 'list') screen = <Picker s={s} choose={choose} surprise={() => surprise(s.categoryId)} onBack={() => back()} onPlay={() => open('players')} />;
   else if (view === 'players') screen = <Players s={s} send={send} onBack={() => back(from)} onDeal={onDeal} />;
-  else if (view === 'help') screen = <HowToPlay onBack={() => back()} />;
-  else screen = <Home s={s} choose={choose} open={open} />;
+  else screen = <Home s={s} choose={choose} open={open} onRules={onRules} />;
   return (
     <div ref={ref} tabIndex={-1} className="view">
       {screen}

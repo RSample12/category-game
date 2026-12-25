@@ -41,7 +41,7 @@ src/components/           one component per screen, plus shared buttons
 src/lib/                  sound, haptics, sharing, analytics, category search, played lately
 src/styles/app.css        all styles
 src/assets/               the game's Critters, sun rays and recorded sounds
-public/                   about and privacy pages, licenses, share image
+public/                   licenses, share image, icon. About and privacy are in src/components/Info.jsx
 asset-lab.html, asset-lab/  the asset library page. Dev and Vercel previews only.
 tests/e2e/play.js         plays the game by its buttons. Update it when button labels change.
 scripts/                  playtest, category checks, lab icons

@@ -79,8 +79,7 @@ a{color:inherit}
 .home{--y:330px}
 .hero{flex:none;text-align:center}
 .hero .topbar{font-size:15px;text-align:left}
-.hero h1{padding-top:2px;font:400 clamp(52px,9dvh,76px)/.91 var(--display)}
-.hero h1 span{display:block}
+.hero h1{padding:clamp(8px,3dvh,28px) 0 clamp(0px,1dvh,8px);font:400 min(13.7vw,72px)/1.1 var(--display)}
 .hero p{padding-top:clamp(4px,1.4dvh,12px);font-size:18px;font-weight:700;line-height:24px}
 .lineup{display:flex;align-items:flex-end;justify-content:space-between}
 .lineup .critter{width:clamp(52px,9.5dvh,80px)}
@@ -155,6 +154,26 @@ a{color:inherit}
 .rules .two span{font-size:15px;line-height:19px}
 .rules [aria-checked=true]{background:var(--mint);color:var(--night);box-shadow:0 3px 0 0 var(--mint-lip)}
 .rules .tick{width:24px;height:24px}
+.info{position:fixed;z-index:4;inset:0;width:100%;box-shadow:0 0 0 100vmax var(--panel);animation:slide-in .26s cubic-bezier(.2,.8,.3,1)}
+.closing{pointer-events:none;box-shadow:none;transform:translateX(100%);transition:transform .24s ease-in}
+@keyframes slide-in{from{transform:translateX(100%);box-shadow:none}}
+.info h1{animation:fade .2s}
+@keyframes fade{from{opacity:0}}
+.strip{flex:1;min-height:0;display:flex;overflow:auto hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none}
+.strip::-webkit-scrollbar,.strip>section::-webkit-scrollbar{display:none}
+.strip>section{flex:0 0 100%;min-width:0;overflow:hidden auto;overscroll-behavior-y:contain;scroll-snap-align:start;scroll-snap-stop:always;scrollbar-width:none;padding:4px 16px 20px}
+.strip>section>*{flex:none}
+.tabs{flex:none;display:flex;gap:8px;padding:10px 16px max(20px,env(safe-area-inset-bottom));background:var(--night)}
+.tabs a{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:64px;border-radius:14px;background:var(--button);--lip:var(--shadow);box-shadow:0 4px 0 0 var(--lip);font-size:15px;font-weight:700;line-height:18px;text-decoration:none;-webkit-user-select:none;user-select:none;transition:background-color .2s,color .2s}
+.tabs a:active{transform:translateY(3px);box-shadow:0 1px 0 0 var(--lip)}
+.tabs .icon{width:26px;height:26px}
+.tabs [aria-current]{background:var(--mint);color:var(--night);--lip:var(--mint-lip);font-weight:800}
+a.step{text-decoration:none}
+a.step:active{transform:translateY(3px);box-shadow:0 1px 0 0 var(--shadow)}
+.help .lede{font-size:20px;font-weight:800;line-height:26px;padding-bottom:4px}
+.hero .lineup .critter{width:clamp(52px,11dvh,92px)}
+.help .mail{display:inline-block;padding:10px 0;font-weight:700}
+.help a:not(.step,.mail){display:block;width:fit-content;padding:10px 0;font-weight:700}
 .help{display:flex;flex-direction:column;gap:12px}
 .step{display:flex;align-items:center;gap:12px;padding:12px;border-radius:18px;background:#fff;color:var(--night);box-shadow:0 4px 0 0 var(--shadow)}
 .step .tile{width:56px;height:56px}
@@ -164,10 +183,6 @@ a{color:inherit}
 .help h2{padding-top:12px;font:400 18px/24px var(--display)}
 .help p:not(.toast){margin-top:-2px;line-height:22px}
 .help .end{margin-top:auto;padding-top:12px}
-.help nav{display:flex;gap:8px;padding-top:16px}
-.help nav a{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:76px;border-radius:14px;background:var(--night);box-shadow:0 4px 0 0 var(--shadow);font-size:16px;font-weight:700;line-height:20px;text-decoration:none}
-.help nav a:active{transform:translateY(3px);box-shadow:0 1px 0 0 var(--shadow)}
-.help nav .icon{width:28px;height:28px;color:var(--mint)}
 
 /* ---------- dealing ---------- */
 .dealing{--y:42dvh;justify-content:space-between;text-align:center}
@@ -337,7 +352,6 @@ a{color:inherit}
   .chosen .tile{width:52px;height:52px}
   .recent button{flex-direction:row;gap:6px;min-height:50px;padding:4px 6px;font-size:14px;line-height:16px;text-align:left}
   .recent .icon{width:22px;height:22px}
-  .hero h1{font-size:48px}
   .hero .lineup .critter{width:50px}
   .report{font-size:17px;line-height:22px}
   .confirm h2{font-size:26px}
@@ -379,7 +393,7 @@ a{color:inherit}
 /* A phone on its side: let the whole screen scroll instead of squeezing the middle. */
 @media (max-height:480px){
   .screen{height:auto;min-height:100dvh;overflow:visible}
-  .leave{height:100dvh;overflow:auto}
+  .leave,.info{height:100dvh;overflow:auto}
   .fill,.confirm{flex:none}
   .fill{overflow:visible}
   .board{max-height:none;grid-template-rows:none;grid-auto-rows:44px}
