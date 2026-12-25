@@ -99,9 +99,9 @@ These are in code and not in Subframe, so where they differ the code is right.
 - Both buttons on "Leave this game?" are the same size and font, with an icon each.
 - Nothing is drawn until both fonts have loaded (a second at most), so text never changes shape.
 - The card chat apps show for a link is `public/share-card.png`, drawn by `npm run share-card`.
-- The title is nine tilted cards, one letter each. On load they deal in face down, flip over in turn, then the Critters wave. A slow load shows three hopping cards first.
+- The title is nine tilted cards, one letter each. On load they deal in face down, flip over in turn, and the Critters rise into place with no bounce or wave. A slow load shows three hopping cards first.
 - The last game card replaced "Played lately" on Home: winner, everyone's wins (a crown for a clear leader) and Rematch. Before a first finished game it is the pick of the day. Short screens get a flatter version without names.
-- Home moves: drag down and the lineup card gives a little (`src/lib/usePull.js`). On every page load the Critters pop up one by one and do a wave. Neither happens with reduced motion.
+- Home moves: drag down and the lineup card gives a little (`src/lib/usePull.js`). It does not happen with reduced motion.
 - 40 categories, with two new themes: Movies and Fun. Everyday ones (tools, clothes, jobs and so on) were swapped for pop culture. That makes eight filters, the most that fit.
 
 ## Limits
