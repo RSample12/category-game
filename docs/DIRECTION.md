@@ -85,7 +85,16 @@ States that are in the game but not drawn in Subframe:
 | Names up to 14 letters | Shrink to fit, never cut off |
 | Sound off | Crossed-out speaker |
 
-Short screens: a phone browser's own bars leave about 660px of an 844px phone. There the board scrolls, the turn bar and End turn stay put, and the secret card shrinks so its button is always in view. Checked at 390x664 and 360x640.
+Short screens: a phone browser's own bars leave about 660px of an 844px phone. There the board shrinks to fit, the turn bar and End turn stay put, and the secret card shrinks so its button is always in view. Checked at 390x664 and 360x640.
+
+## Changes the owner asked for after playing, 25 December 2026
+
+These are in code and not in Subframe, so where they differ the code is right.
+
+- No "Hold to peek" on the "Pass to" screen. Peeking is only on the board.
+- All 20 cards fit without scrolling, down to 375x553. Rows share the height; on short screens the clock is smaller and the stamp sits in the card's corner.
+- About, Privacy and Feedback are three tiles at the end of "How to play". Their Back button returns there.
+- 40 categories, with two new themes: Things and Fun. That makes eight filters, the most that fit.
 
 ## Limits
 

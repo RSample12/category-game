@@ -62,6 +62,20 @@ export const GROUPS = [
         'Lara Croft', 'Kratos', 'Samus Aran', 'Mega Man',
         'Cloud Strife', 'Crash Bandicoot', 'Spyro', 'Ryu',
       ]),
+      define('myths', 'Mythical Creatures', 'Legends, beasts and things in the dark.', [
+        'Dragon', 'Unicorn', 'Mermaid', 'Phoenix',
+        'Griffin', 'Pegasus', 'Centaur', 'Minotaur',
+        'Cyclops', 'Medusa', 'Vampire', 'Werewolf',
+        'Ghost', 'Zombie', 'Troll', 'Fairy',
+        'Leprechaun', 'Bigfoot', 'Loch Ness Monster', 'Kraken',
+      ]),
+      define('fairytales', 'Fairy-Tale Characters', 'Once upon a time, someone had a secret.', [
+        'Cinderella', 'Snow White', 'Sleeping Beauty', 'Rapunzel',
+        'Little Red Riding Hood', 'Big Bad Wolf', 'Goldilocks', 'Hansel',
+        'Gretel', 'Ugly Duckling', 'Pinocchio', 'Peter Pan',
+        'Captain Hook', 'Aladdin', 'Robin Hood', 'Humpty Dumpty',
+        'Gingerbread Man', 'Tooth Fairy', 'Puss in Boots', 'Frog Prince',
+      ]),
     ],
   },
   {
@@ -95,6 +109,34 @@ export const GROUPS = [
         'Hummingbird', 'Toucan', 'Pelican', 'Robin',
         'Blue Jay', 'Cardinal', 'Crow', 'Seagull',
         'Swan', 'Woodpecker', 'Pigeon', 'Duck',
+      ]),
+      define('farm', 'Farm Animals', 'Barns, ponds and pastures.', [
+        'Cow', 'Pig', 'Sheep', 'Goat',
+        'Horse', 'Donkey', 'Chicken', 'Rooster',
+        'Turkey', 'Goose', 'Duck', 'Rabbit',
+        'Llama', 'Alpaca', 'Bull', 'Pony',
+        'Sheepdog', 'Barn Cat', 'Honeybee', 'Quail',
+      ]),
+      define('pets', 'Pets', 'Furry, feathered and scaly roommates.', [
+        'Dog', 'Cat', 'Hamster', 'Guinea Pig',
+        'Rabbit', 'Goldfish', 'Parrot', 'Budgie',
+        'Canary', 'Ferret', 'Gerbil', 'Mouse',
+        'Rat', 'Chinchilla', 'Hedgehog', 'Tortoise',
+        'Gecko', 'Snake', 'Tarantula', 'Hermit Crab',
+      ]),
+      define('bugs', 'Bugs', 'Small, busy and everywhere.', [
+        'Ant', 'Bee', 'Wasp', 'Butterfly',
+        'Moth', 'Ladybug', 'Dragonfly', 'Grasshopper',
+        'Cricket', 'Beetle', 'Firefly', 'Mosquito',
+        'Housefly', 'Cockroach', 'Termite', 'Praying Mantis',
+        'Caterpillar', 'Spider', 'Scorpion', 'Centipede',
+      ]),
+      define('dinosaurs', 'Dinosaurs & Friends', 'Prehistoric giants and Ice Age neighbors.', [
+        'T. rex', 'Triceratops', 'Stegosaurus', 'Velociraptor',
+        'Brachiosaurus', 'Pterodactyl', 'Ankylosaurus', 'Spinosaurus',
+        'Diplodocus', 'Allosaurus', 'Iguanodon', 'Gallimimus',
+        'Megalodon', 'Plesiosaur', 'Dilophosaurus', 'Dimetrodon',
+        'Woolly Mammoth', 'Saber-Tooth Cat', 'Giant Sloth', 'Dodo',
       ]),
     ],
   },
@@ -130,6 +172,27 @@ export const GROUPS = [
         'Panda Express', "Dunkin'", 'Olive Garden', "Applebee's",
         "Arby's", 'Five Guys', 'Panera Bread', "Chili's",
       ]),
+      define('drinks', 'Drinks', 'Hot, cold, fizzy and frothy.', [
+        'Water', 'Coffee', 'Tea', 'Hot Chocolate',
+        'Milk', 'Orange Juice', 'Apple Juice', 'Lemonade',
+        'Cola', 'Root Beer', 'Ginger Ale', 'Iced Tea',
+        'Milkshake', 'Smoothie', 'Bubble Tea', 'Energy Drink',
+        'Espresso', 'Beer', 'Red Wine', 'Champagne',
+      ]),
+      define('breakfast', 'Breakfast', 'The most important guess of the day.', [
+        'Pancakes', 'Waffles', 'French Toast', 'Bacon',
+        'Sausage', 'Scrambled Eggs', 'Fried Egg', 'Omelet',
+        'Cereal', 'Oatmeal', 'Granola', 'Yogurt',
+        'Bagel', 'Toast', 'Croissant', 'Blueberry Muffin',
+        'Hash Browns', 'Breakfast Burrito', 'Biscuits and Gravy', 'Fruit Salad',
+      ]),
+      define('snacks', 'Snacks', 'Crunchy, salty, sweet and gone.', [
+        'Popcorn', 'Potato Chips', 'Pretzels', 'Nachos',
+        'Trail Mix', 'Peanuts', 'Almonds', 'Cheese Sticks',
+        'Crackers', 'Beef Jerky', 'Granola Bar', 'Rice Cakes',
+        'Fruit Snacks', 'Gummy Bears', 'Chocolate Bar', 'Marshmallows',
+        'Lollipop', 'Raisins', 'Pickles', 'Hummus',
+      ]),
     ],
   },
   {
@@ -163,6 +226,13 @@ export const GROUPS = [
         'Queen Elizabeth I', 'Leonardo da Vinci', 'William Shakespeare', 'Galileo Galilei',
         'Isaac Newton', 'Albert Einstein', 'Marie Curie', 'Amelia Earhart',
         'Mahatma Gandhi', 'Martin Luther King Jr.', 'Rosa Parks', 'Nelson Mandela',
+      ]),
+      define('jobs', 'Jobs', 'Uniforms, tools and early alarms.', [
+        'Doctor', 'Nurse', 'Dentist', 'Teacher',
+        'Firefighter', 'Police Officer', 'Chef', 'Farmer',
+        'Pilot', 'Astronaut', 'Lawyer', 'Judge',
+        'Plumber', 'Electrician', 'Carpenter', 'Mechanic',
+        'Hairdresser', 'Photographer', 'Librarian', 'Veterinarian',
       ]),
     ],
   },
@@ -198,12 +268,99 @@ export const GROUPS = [
         'Dubai', 'Cairo', 'Cape Town', 'Rome',
         'Barcelona', 'Amsterdam', 'Istanbul', 'Moscow',
       ]),
+      define('space', 'Outer Space', 'Planets, probes and the great beyond.', [
+        'Sun', 'Moon', 'Mercury', 'Venus',
+        'Earth', 'Mars', 'Jupiter', 'Saturn',
+        'Uranus', 'Neptune', 'Pluto', 'Comet',
+        'Meteor', 'Asteroid Belt', 'Black Hole', 'Milky Way',
+        'North Star', 'Space Station', 'Space Telescope', 'Mars Rover',
+      ]),
+      define('town', 'Around Town', 'Errands, outings and places to meet.', [
+        'Library', 'Hospital', 'School', 'Fire Station',
+        'Police Station', 'Post Office', 'Bank', 'Supermarket',
+        'Bakery', 'Pharmacy', 'Movie Theater', 'Museum',
+        'Zoo', 'Park', 'Gym', 'Swimming Pool',
+        'Train Station', 'Airport', 'Gas Station', 'Hotel',
+      ]),
+    ],
+  },
+  {
+    id: 'things',
+    name: 'Things',
+    categories: [
+      define('clothes', 'Clothes', 'Check the closet.', [
+        'T-Shirt', 'Jeans', 'Sweater', 'Hoodie',
+        'Jacket', 'Raincoat', 'Dress', 'Skirt',
+        'Shorts', 'Suit', 'Tie', 'Pajamas',
+        'Socks', 'Sneakers', 'Boots', 'Sandals',
+        'High Heels', 'Scarf', 'Gloves', 'Baseball Cap',
+      ]),
+      define('kitchen', 'Kitchen Things', 'Drawers, counters and cupboards.', [
+        'Fork', 'Spoon', 'Knife', 'Plate',
+        'Bowl', 'Mug', 'Frying Pan', 'Cooking Pot',
+        'Kettle', 'Toaster', 'Microwave', 'Oven',
+        'Refrigerator', 'Dishwasher', 'Blender', 'Whisk',
+        'Spatula', 'Rolling Pin', 'Can Opener', 'Cutting Board',
+      ]),
+      define('tools', 'Tools', 'Fix it, build it, dig it.', [
+        'Hammer', 'Screwdriver', 'Wrench', 'Pliers',
+        'Handsaw', 'Power Drill', 'Tape Measure', 'Level',
+        'Axe', 'Chainsaw', 'Ladder', 'Shovel',
+        'Rake', 'Wheelbarrow', 'Lawn Mower', 'Garden Hose',
+        'Paintbrush', 'Flashlight', 'Toolbox', 'Crowbar',
+      ]),
+      define('vehicles', 'Vehicles', 'Wheels, wings and water.', [
+        'Car', 'Bus', 'Taxi', 'Pickup Truck',
+        'Motorcycle', 'Bicycle', 'Scooter', 'Skateboard',
+        'Train', 'Subway', 'Airplane', 'Helicopter',
+        'Hot Air Balloon', 'Rocket', 'Sailboat', 'Submarine',
+        'Cruise Ship', 'Ambulance', 'Fire Truck', 'Tractor',
+      ]),
+    ],
+  },
+  {
+    id: 'fun',
+    name: 'Fun',
+    categories: [
+      define('sports', 'Sports', 'Balls, blades, bats and brawls.', [
+        'Soccer', 'Basketball', 'Baseball', 'Football',
+        'Tennis', 'Golf', 'Ice Hockey', 'Volleyball',
+        'Rugby', 'Cricket', 'Swimming', 'Surfing',
+        'Skiing', 'Figure Skating', 'Gymnastics', 'Boxing',
+        'Table Tennis', 'Bowling', 'Archery', 'Horse Racing',
+      ]),
+      define('instruments', 'Musical Instruments', 'Strum it, blow it, bang it.', [
+        'Piano', 'Guitar', 'Electric Guitar', 'Violin',
+        'Cello', 'Harp', 'Banjo', 'Ukulele',
+        'Flute', 'Clarinet', 'Saxophone', 'Trumpet',
+        'Trombone', 'Tuba', 'Drums', 'Tambourine',
+        'Xylophone', 'Accordion', 'Bagpipes', 'Harmonica',
+      ]),
+      define('toys', 'Toys & Games', 'Rainy days and birthday wishes.', [
+        'Teddy Bear', 'Doll', 'Toy Car', 'Train Set',
+        'Building Blocks', 'Jigsaw Puzzle', 'Yo-Yo', 'Kite',
+        'Jump Rope', 'Bouncy Ball', 'Marbles', 'Spinning Top',
+        'Water Gun', 'Rocking Horse', 'Dollhouse', 'Robot',
+        'Playing Cards', 'Chess', 'Checkers', 'Dominoes',
+      ]),
+      define('hobbies', 'Hobbies', 'What people do when nobody asks.', [
+        'Reading', 'Painting', 'Photography', 'Gardening',
+        'Cooking', 'Baking', 'Knitting', 'Fishing',
+        'Camping', 'Hiking', 'Dancing', 'Singing',
+        'Yoga', 'Running', 'Cycling', 'Birdwatching',
+        'Stargazing', 'Pottery', 'Woodworking', 'Magic Tricks',
+      ]),
     ],
   },
 ];
 
 /** Extra themes for a category, e.g. { farm: ['nature'] }. */
-const ALSO_IN = {};
+const ALSO_IN = {
+  games: ['fun'],
+  soccer: ['fun'],
+  instruments: ['things'],
+  toys: ['things'],
+};
 
 export const CATEGORIES = GROUPS.flatMap((g) =>
   g.categories.map((c) => ({ ...c, themes: [g.id, ...(ALSO_IN[c.id] ?? [])] })),

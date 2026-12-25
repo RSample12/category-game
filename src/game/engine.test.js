@@ -184,6 +184,17 @@ test('restore: a refresh never leaves a secret on screen', () => {
   assert.equal(restoreState(serialize(showing)).revealStep, 2);
 });
 
+test('restore: a refresh does not skip the wait before guessing the last card', () => {
+  const only = ITEMS[1];
+  const mid = run(startedGame(), ...ITEMS.filter((id) => id !== only).flatMap((id) => tap(id)));
+  let s = run(restoreState(serialize(mid)), { type: 'START_TURN' });
+  assert.equal(s.current, 0);
+  assert.equal(s.sheet, null); // no early prompt
+  assert.equal(run(s, { type: 'SET_MODE', mode: 'guess' }).mode, 'elim');
+  s = run(s, { type: 'END_TURN' }, { type: 'START_TURN' }, { type: 'END_TURN' }, { type: 'START_TURN' });
+  assert.equal(s.sheet.type, 'last');
+});
+
 test('restore: bad or foreign data falls back to a fresh game', () => {
   assert.equal(restoreState('not json').screen, 'setup');
   assert.equal(restoreState(JSON.stringify({ v: 1, state: {} })).screen, 'setup');

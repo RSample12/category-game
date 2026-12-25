@@ -2,6 +2,8 @@
 import {
   Bank, Bird, Buildings, Cake, Carrot, Crown, Dog, FilmSlate, Fish, Flag, GameController, Hamburger,
   Lightning, MapTrifold, MicrophoneStage, Orange, PawPrint, SoccerBall, Sword, Television,
+  Basketball, Bone, Briefcase, Butterfly, Car, Cat, Coffee, CookingPot, Cow, Egg,
+  Ghost, Guitar, Hammer, MagicWand, Palette, Planet, Popcorn, PuzzlePiece, Storefront, TShirt,
 } from '@phosphor-icons/react';
 
 export const CATEGORY_ICONS = {
@@ -25,4 +27,24 @@ export const CATEGORY_ICONS = {
   landmarks: Bank,
   states: MapTrifold,
   cities: Buildings,
+  myths: Ghost,
+  fairytales: MagicWand,
+  farm: Cow,
+  pets: Cat,
+  bugs: Butterfly,
+  dinosaurs: Bone,
+  drinks: Coffee,
+  breakfast: Egg,
+  snacks: Popcorn,
+  jobs: Briefcase,
+  space: Planet,
+  town: Storefront,
+  clothes: TShirt,
+  kitchen: CookingPot,
+  tools: Hammer,
+  vehicles: Car,
+  sports: Basketball,
+  instruments: Guitar,
+  toys: PuzzlePiece,
+  hobbies: Palette,
 };

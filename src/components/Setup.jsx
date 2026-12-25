@@ -89,10 +89,14 @@ function Home({ s, choose, open }) {
 
 /** Everything before the deal: home, the category list, who's playing and how to play. */
 export default function Setup({ s, send, onDeal }) {
-  const [view, setView] = useState('home');
+  // About and Privacy link back to /#rules, the screen they were opened from.
+  const [view, setView] = useState(() => (window.location.hash === '#rules' ? 'help' : 'home'));
   const [from, setFrom] = useState('home'); // where "Who's playing?" goes back to
   const ref = useRef(null);
   const first = useRef(true);
+  useEffect(() => {
+    if (window.location.hash === '#rules') window.history.replaceState(null, '', window.location.pathname);
+  }, []);
   useEffect(() => {
     if (first.current) first.current = false;
     else ref.current?.focus({ preventScroll: true });

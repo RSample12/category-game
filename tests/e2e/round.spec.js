@@ -92,11 +92,13 @@ test('a secret never shows to the wrong player', async ({ page }) => {
   await expect(show).toBeVisible();
   await show.click();
   await hide.click();
+  await expect(page.getByRole('button', { name: /peek/ })).toHaveCount(0); // not while the phone changes hands
+  await startTurn(page);
 
   // Peeking: hidden, shown while held, hidden on release, and never in the button's spoken name.
   const { secrets } = await stored(page).then((x) => x.state ?? x);
-  const word = new RegExp(secrets[0].split('-').pop(), 'i');
-  const peek = page.getByRole('button', { name: 'Hold to peek at your secret' });
+  const word = new RegExp(secrets[1].split('-').pop(), 'i');
+  const peek = page.getByRole('button', { name: /hold to peek at your secret/ });
   await expect(peek).not.toContainText(word);
   const box = await peek.boundingBox();
   await page.mouse.move(box.x + 50, box.y + 20);
@@ -112,7 +114,7 @@ test('picking a category: filters, search, nothing found, played lately', async 
   await expect(page.getByText('Played lately')).toHaveCount(0);
   await page.getByRole('button', { name: /^See all/ }).click();
   await page.getByRole('button', { name: 'Food' }).click();
-  await expect(page.getByRole('radio')).toHaveCount(4);
+  await expect(page.getByRole('radio')).toHaveCount(7);
   const search = page.getByRole('textbox');
   await search.fill('robots');
   await expect(page.getByRole('heading', { name: 'No robots here yet' })).toBeVisible();
@@ -132,14 +134,26 @@ test('main buttons stay on screen and nothing scrolls sideways', async ({ page }
   await page.goto('/');
   const check = async (where) => {
     const bad = await page.evaluate(() => ({
+      boardScrolls: [...document.querySelectorAll('.board')].some((b) => b.scrollHeight > b.clientHeight),
       off: [...document.querySelectorAll('.foot button')].filter((b) => b.getBoundingClientRect().bottom > window.innerHeight).length,
       sideways: document.documentElement.scrollWidth - window.innerWidth,
-      small: [...document.querySelectorAll('button')].filter((b) => b.offsetHeight < 44 || b.offsetWidth < 44).map((b) => b.innerText),
+      small: [...document.querySelectorAll('button')].filter((b) => b.offsetHeight < (b.matches('.card') ? 36 : 44) || b.offsetWidth < 44).map((b) => b.innerText),
     }));
-    expect(bad, where).toEqual({ off: 0, sideways: 0, small: [] });
+    expect(bad, where).toEqual({ boardScrolls: false, off: 0, sideways: 0, small: [] });
   };
   await playRound(page, { snap: check });
   await check('winner');
+});
+
+test('About, Privacy and Feedback open from the rules and come back to them', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'How to play' }).click();
+  for (const [name, href] of [['About', '/about'], ['Privacy', '/privacy'], ['Feedback', '/about#feedback']]) {
+    await expect(page.getByRole('link', { name })).toHaveAttribute('href', href);
+  }
+  await page.goto('/about.html');
+  await page.getByRole('link', { name: 'Back', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'How to play' })).toBeVisible();
 });
 
 test('the asset lab opens and every tab renders', async ({ page }) => {

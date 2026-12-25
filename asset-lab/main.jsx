@@ -127,11 +127,11 @@ function IconsTab({ picks }) {
   const extra = [['guess', 'Guess'], ['secret', 'Secret'], ['deal', 'Deal'], ['win', 'Win']];
   return (
     <>
-      <p className="intro">Every category in each set, plus four game actions.</p>
+      <p className="intro">The first 20 categories in each set, plus four game actions.</p>
       {ICON_SETS.map((set) => (
         <Item key={set.id} picks={picks} group="Icons" name={set.name} note={set.note} license={set.license}>
           <ul className="stage icons">
-            {[...CATEGORIES.map((c) => [c.id, c.name]), ...extra].map(([id, name]) => (
+            {[...CATEGORIES.filter((c) => PHOSPHOR[c.id]).map((c) => [c.id, c.name]), ...extra].map(([id, name]) => (
               <li key={id}><Glyph set={set.id} id={id} /><span>{name}</span></li>
             ))}
           </ul>

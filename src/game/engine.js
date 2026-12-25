@@ -320,13 +320,15 @@ export function reducer(state, action) {
     case 'START_TURN': {
       if (state.screen !== 'handoff') return state;
       const rem = remainingIds(state, state.current);
+      // Unlocked rule-outs mean this turn was interrupted by a refresh: the last card still waits a turn.
+      const resumed = state.boards[state.current].pending.length > 0;
       return {
         ...state,
         screen: 'turn',
         mode: 'elim',
         justId: null,
         sheet:
-          rem.length === 1 ? { type: 'last', itemId: rem[0], undo: null } : null,
+          rem.length === 1 && !resumed ? { type: 'last', itemId: rem[0], undo: null } : null,
       };
     }
 

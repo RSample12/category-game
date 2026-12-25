@@ -246,7 +246,7 @@ export default function Turn({ s, send, tools, paused }) {
             </div>
             <div className={cx('tip', opp.length > 8 && 'long')}>{tip}</div>
           </div>
-          <div className="fill board" ref={board} onScroll={(e) => (scrolled.current = e.currentTarget.scrollTop)}>
+          <div className="fill board" style={{ '--rows': Math.ceil(getCategory(s.categoryId).items.length / 3) }} ref={board} onScroll={(e) => (scrolled.current = e.currentTarget.scrollTop)}>
             {getCategory(s.categoryId).items.map(({ id, name }) => {
               const locked = b.locked.includes(id);
               const out = b.pending.includes(id);

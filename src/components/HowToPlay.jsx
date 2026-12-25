@@ -1,4 +1,4 @@
-import { CaretLeft, ChatCircleDots, Crosshair, Stamp } from '@phosphor-icons/react';
+import { CaretLeft, ChatCircleDots, ChatText, Crosshair, Info, ShieldCheck, Stamp } from '@phosphor-icons/react';
 import Icon from './Icon.jsx';
 import ShareButton from './ShareButton.jsx';
 
@@ -6,6 +6,12 @@ const STEPS = [
   { icon: ChatCircleDots, name: 'Ask', text: 'One yes/no question, out loud.' },
   { icon: Stamp, name: 'Rule out', text: 'Stamp every card it can’t be.' },
   { icon: Crosshair, name: 'Or guess', text: 'Name their secret before they name yours.', hot: true },
+];
+
+const PAGES = [
+  { icon: Info, name: 'About', href: '/about' },
+  { icon: ShieldCheck, name: 'Privacy', href: '/privacy' },
+  { icon: ChatText, name: 'Feedback', href: '/about#feedback' },
 ];
 
 export default function HowToPlay({ onBack }) {
@@ -38,9 +44,11 @@ export default function HowToPlay({ onBack }) {
         <div className="end">
           <ShareButton where="setup">Share the game</ShareButton>
           <nav aria-label="More">
-            <a href="/about">About</a>
-            <a href="/privacy">Privacy</a>
-            <a href="/about#feedback">Feedback</a>
+            {PAGES.map((x) => (
+              <a key={x.name} href={x.href}>
+                <Icon of={x.icon} /> {x.name}
+              </a>
+            ))}
           </nav>
         </div>
       </div>

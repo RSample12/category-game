@@ -109,7 +109,7 @@ a{color:inherit}
 .search button .icon{width:20px;height:20px}
 .search:focus-within{border-color:var(--mint)}
 .filters{grid-area:filters;display:grid;grid-template-columns:repeat(var(--cols),1fr);gap:6px}
-.filters button{height:44px;border-radius:12px;background:var(--night);font-size:15px;font-weight:700}
+.filters button{height:44px;min-width:0;border-radius:12px;background:var(--night);font-size:clamp(13px,3.7vw,15px);font-weight:700}
 .filters [aria-pressed=true]{background:var(--mint);color:var(--night);font-weight:800}
 .searching{grid-template:"back search" 52px/48px 1fr}
 .searching h1,.searching .mix,.searching .filters{display:none}
@@ -164,8 +164,10 @@ a{color:inherit}
 .help h2{padding-top:12px;font:400 18px/24px var(--display)}
 .help p:not(.toast){margin-top:-2px;line-height:22px}
 .help .end{margin-top:auto;padding-top:12px}
-.help nav{display:flex;padding-top:12px}
-.help nav a{flex:1;display:grid;place-items:center;min-height:44px;font-weight:700}
+.help nav{display:flex;gap:8px;padding-top:16px}
+.help nav a{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:76px;border-radius:14px;background:var(--night);box-shadow:0 4px 0 0 var(--shadow);font-size:16px;font-weight:700;line-height:20px;text-decoration:none}
+.help nav a:active{transform:translateY(3px);box-shadow:0 1px 0 0 var(--shadow)}
+.help nav .icon{width:28px;height:28px;color:var(--mint)}
 
 /* ---------- dealing ---------- */
 .dealing{--y:42dvh;justify-content:space-between;text-align:center}
@@ -246,7 +248,8 @@ a{color:inherit}
 .answerer{flex:none;width:auto;max-width:62%;min-height:44px!important;background:var(--seat);color:var(--night);box-shadow:none;font-size:16px;line-height:18px}
 .answerer.show{position:absolute;inset:0;width:100%;max-width:none;background:var(--seat)}
 .answerer:active{transform:none;box-shadow:none}
-.board{display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:64px;align-content:start;gap:8px;margin-top:8px;padding:4px 16px 10px}
+/* Every card is in view: rows share the height there is. Only a phone on its side has to scroll. */
+.board{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(var(--rows),minmax(36px,1fr));gap:8px;max-height:calc(var(--rows)*72px + 14px);margin-top:8px;padding:4px 16px 10px}
 .card{--lip:#a393db;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:0;padding:0 4px;border-radius:12px;background:#fff;color:var(--night);box-shadow:0 4px 0 0 var(--lip);font-weight:800;line-height:19px;text-align:center}
 .card.sm{font-size:14.5px;line-height:17px}
 .card.xs{font-size:13px;line-height:16px}
@@ -257,7 +260,7 @@ a{color:inherit}
 .just .stamp{animation:land .22s cubic-bezier(.3,1.6,.6,1)}
 @keyframes land{from{transform:scale(2.2) rotate(8deg);opacity:0}}
 .guessing .card:not(.locked){border:3px solid var(--coral);padding:0 1px;--lip:var(--coral-lip)}
-.turn .foot{padding-top:10px;padding-bottom:max(24px,env(safe-area-inset-bottom))}
+.turn .foot{margin-top:auto;padding-top:10px;padding-bottom:max(24px,env(safe-area-inset-bottom))}
 .board+.foot .big{min-height:60px;gap:8px;font-size:18px}
 .board+.foot .big .icon{width:24px;height:24px}
 
@@ -322,9 +325,6 @@ a{color:inherit}
   .btn:not(.choice){min-height:50px}
   .btn.big,.btn.tall,.board+.foot .big{min-height:56px}
   .choice{min-height:68px}
-  .controls{padding-top:12px}
-  .tip{margin-top:4px}
-  .board{margin-top:4px}
   .sheet{padding-top:14px}
   .pass .sheet{gap:8px}
   .race li{min-height:30px}
@@ -345,12 +345,44 @@ a{color:inherit}
   .knocked h1{font-size:32px}
   .say{font-size:17px;line-height:22px}
 }
+/* The turn screen gives its height to the cards: smaller clock, tighter rows, stamp in the corner. */
+@media (max-height:780px){
+  .turnbar{padding-top:max(8px,env(safe-area-inset-top))}
+  .clock,.alone{width:60px;height:60px}
+  .clock .critter{width:37px}
+  .clock b{bottom:-6px;min-width:32px;height:22px;font-size:14px}
+  .turnbar h1 .name{line-height:28px}
+  .controls{padding-top:10px}
+  .controls .seg button{height:44px}
+  .tip{margin-top:5px}
+  .board{gap:6px;margin-top:3px;padding:2px 16px 6px}
+  .card{position:relative;box-shadow:0 3px 0 0 var(--lip);font-size:15px;line-height:16px}
+  .card.sm{font-size:14px;line-height:15px}
+  .card.xs,.card.locked,.card.locked.xs{font-size:13px;line-height:15px}
+  .turn .foot{padding-top:7px;padding-bottom:max(12px,env(safe-area-inset-bottom))!important}
+  .board+.foot .btn{min-height:52px}
+}
+@media (max-height:700px){
+  .card.out .stamp{position:absolute;right:2px;bottom:1px;padding:0 5px;background:#fff;font-size:12px;line-height:15px}
+  .card.out{justify-content:flex-start;align-items:flex-start;padding-top:3px;padding-left:6px;text-align:left}
+}
+@media (max-height:600px){
+  .turnbar{padding-top:6px}
+  .clock,.alone{width:50px;height:50px}
+  .clock .critter{width:30px}
+  .controls{padding-top:8px}
+  .controls .seg button{height:40px}
+  .tip{margin-top:3px}
+  .board{gap:4px;margin-top:1px}
+  .board+.foot .btn{min-height:48px}
+}
 /* A phone on its side: let the whole screen scroll instead of squeezing the middle. */
 @media (max-height:480px){
   .screen{height:auto;min-height:100dvh;overflow:visible}
   .leave{height:100dvh;overflow:auto}
   .fill,.confirm{flex:none}
   .fill{overflow:visible}
+  .board{max-height:none;grid-template-rows:none;grid-auto-rows:44px}
 }
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition:none!important}

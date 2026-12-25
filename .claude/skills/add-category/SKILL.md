@@ -16,7 +16,7 @@ The names must be:
 **Ask the owner first** if the category is built on brands, characters or living people. The game is sold, and those carry legal risk.
 
 ## 2. Add it
-1. In `src/data/categories.js`, add `define('id', 'Name', 'Short blurb.', [ …20 names… ])` to its main theme. If it fits another theme too, add it to `ALSO_IN`. A new theme needs at least four categories, and there is room for two more. The id is lowercase and permanent. Do not rename or reuse an existing id: saved games depend on it.
+1. In `src/data/categories.js`, add `define('id', 'Name', 'Short blurb.', [ …20 names… ])` to its main theme. If it fits another theme too, add it to `ALSO_IN`. There is no room for another theme: eight filters is the most that fit. The id is lowercase and permanent. Do not rename or reuse an existing id: saved games depend on it.
 2. In `src/data/categoryIcons.js`, import a Phosphor icon from `@phosphor-icons/react` and add it under the same id. Do not reuse one.
 3. If the asset lab should show it, add its icons in `scripts/build-lab-icons.mjs` and `asset-lab/main.jsx`, then run `npm run lab:icons`.
 
@@ -25,7 +25,7 @@ The names must be:
 npm run check:categories
 npm test && npm run test:unit
 ```
-Then start the game, open the new category at 360x640 and look for names that wrap badly or are cut off.
+Then start the game, open the new category at 360x640 and look for names that wrap badly or are cut off, stamped and unstamped. The board must not scroll.
 
 ## 4. Report
 The 20 names, the five test questions, and anything you were unsure about.

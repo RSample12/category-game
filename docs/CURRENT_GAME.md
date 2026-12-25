@@ -4,7 +4,7 @@ What Guesswork does on `redesign-v2`. The rules are the same as the live game (`
 
 ## A game in short
 
-1. Pick one of 20 categories. Each has 20 cards.
+1. Pick one of 40 categories. Each has 20 cards.
 2. Choose 2, 3 or 4 players, optional names (14 characters), an ending rule (3–4 players) and a turn timer.
 3. Everyone is dealt a different secret card from the same category and sees it privately, one at a time.
 4. Players take turns with the phone. Questions and answers are spoken out loud; the app does not record them.
@@ -29,7 +29,7 @@ Each player hunts the next one in the list, and the last hunts the first. With t
 
 | Players | Ending | How it works |
 | --- | --- | --- |
-| 2 | Duel | First right guess wins. If you run out of cards, the other player wins. |
+| 1 | Duel | First right guess wins. If you run out of cards, the other player wins. |
 | 3–4 | Last one standing (default) | A right guess knocks your target out and you take over their target. You choose to use their board or start fresh. If a player runs out of cards, their hunter gets their target with a fresh board. Last player in wins. |
 | 3–4 | First to solve | First right guess wins outright. A player who runs out of cards is skipped but still answers questions. If one player is left, they win. |
 
@@ -45,7 +45,7 @@ Each player hunts the next one in the list, and the last hunts the first. With t
 ## Secrets
 
 - Two steps per player: a hidden "hand it over" step, then the card.
-- You can hold a button to peek at your own card, before your turn or while you are being questioned.
+- You can hold a button on the board to peek at your own card while you are being questioned. The "Pass to" screen never shows a secret.
 - A refresh never lands on a visible secret. Mid-turn goes back to the handoff, mid-reveal goes back to hidden.
 
 ## Starting again
@@ -54,7 +54,7 @@ Rematch keeps the category, players and points, and deals new cards. Every game 
 
 ## Category format
 
-In `src/data/categories.js`, inside its main theme (Characters, Animals, Food, People, Places). `ALSO_IN` adds it to more themes:
+In `src/data/categories.js`, inside its main theme (Characters, Animals, Food, People, Places, Things, Fun). `ALSO_IN` adds it to more themes:
 
 ```js
 define('birds', 'Birds', 'Wings, beaks and feathers.', ['Bald Eagle', 'Hawk', /* 20 names */]),
@@ -70,13 +70,12 @@ define('birds', 'Birds', 'Wings, beaks and feathers.', ['Bald Eagle', 'Hawk', /*
 
 | # | Bug | How to see it |
 | --- | --- | --- |
-| 1 | **Refreshing lets you skip the wait before a final guess.** | Rule out all but one card, do not end the turn, refresh, start the turn. It offers the guess at once, so the other player loses their turn. |
 | 2 | **The feedback address is a placeholder** (`feedback@example.com`), so feedback goes nowhere. | How to play, Feedback. |
-| 3 | Refreshing mid-turn restarts the timer from full. | Timer on, start a turn, refresh, start again. |
-| 4 | Points are counted but never shown. Nothing on screen promises them any more. | Win two games and look for a score. |
-| 5 | Refreshing on the winner screen counts the same game again in analytics. | By reading `App.jsx`; not observed live. |
+| 2 | Refreshing mid-turn restarts the timer from full. | Timer on, start a turn, refresh, start again. |
+| 3 | Points are counted but never shown. Nothing on screen promises them any more. | Win two games and look for a score. |
+| 4 | Refreshing on the winner screen counts the same game again in analytics. | By reading `App.jsx`; not observed live. |
 
-Fixed by the redesign: the timer running behind "Leave this game?", the cut-off "Full table" label, and tap targets under 44 px. The live game still has all three.
+Fixed on this branch: refreshing to skip the wait before a final guess, the timer running behind "Leave this game?", the cut-off "Full table" label, and tap targets under 44 px. The live game still has all four.
 
 Out-of-date text: the README has the old name, says two players and says the starter alternates. A comment in `engine.js` also says rematch moves the first turn on. It does not.
 

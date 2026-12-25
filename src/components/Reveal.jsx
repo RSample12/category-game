@@ -21,9 +21,9 @@ export default function Reveal({ s, send, tools }) {
   if (!showing) {
     note = `${s.count > 2 ? `Everyone except ${name}` : nameOf(s, 1 - p)}, look away. ${name} is about to see their secret.`;
   } else if (s.count > 2) {
-    note = `Remember it. ${nameOf(s, hunterOf(s, p))} will ask you about it, and you’ll question ${nameOf(s, s.targets[p])}. You can peek again later.`;
+    note = `Remember it. ${nameOf(s, hunterOf(s, p))} will ask you about it, and you’ll question ${nameOf(s, s.targets[p])}. You can peek again then.`;
   } else {
-    note = `Remember it. ${nameOf(s, 1 - p)} will ask you about it. You can peek again later.`;
+    note = `Remember it. ${nameOf(s, 1 - p)} will ask you about it. You can peek again then.`;
   }
 
   return (

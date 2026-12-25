@@ -3,7 +3,6 @@ import { remainingIds, hunterOf } from '../game/engine.js';
 import { cx, nameOf, playersOf, plural, useSettled } from './shared.jsx';
 import Critter from './Critter.jsx';
 import FitName from './FitName.jsx';
-import PeekButton from './PeekButton.jsx';
 
 /** What happened on the turn that just ended. */
 function reportText(s, r) {
@@ -73,12 +72,6 @@ export default function Handoff({ s, send, tools }) {
         {s.count > 2 && <p>You’re questioning {nameOf(s, s.targets[p])}.</p>}
       </div>
       <div className="foot">
-        <PeekButton
-          secretName={getItem(s.categoryId, s.secrets[p]).name}
-          label="Hold to peek at my secret"
-          owner="Your secret"
-          ariaLabel="Hold to peek at your secret"
-        />
         <button type="button" className="btn big" disabled={!ready} onClick={() => send({ type: 'START_TURN' })}>
           <FitName className="fit" text={`I’m ${name}, start my turn`} maxLines={1} min={13} oneLineFloor={0.6} />
         </button>
