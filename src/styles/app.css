@@ -103,18 +103,18 @@ html:has(.home),body:has(.home),.home .fill{overscroll-behavior-y:auto}
 .home .lineup img{scale:1 calc(1 + var(--pull,0)*.006)}
 .let-go .sheet,.let-go .lineup{transition:transform .5s cubic-bezier(.3,1.7,.5,1)}
 .let-go .lineup img{transition:scale .6s cubic-bezier(.3,2.2,.5,1)}
-/* On load: the title's cards deal in face down and flip over in turn, and the Critters rise from behind the sheet. */
-.hello h1 i{animation:deal-in .4s calc(var(--i)*60ms) cubic-bezier(.2,1.2,.5,1) backwards,flip-up .32s calc(.75s + var(--i)*60ms) ease-in-out}
-.hello h1 i::after{content:"?";position:absolute;inset:0;display:grid;place-items:center;border:3px solid #fff;border-radius:inherit;background:var(--button);color:#fff;font-size:.8em;visibility:hidden;animation:face-down .16s calc(.75s + var(--i)*60ms) backwards}
-@keyframes deal-in{from{transform:translate(calc((4 - var(--i))*12px),70dvh) rotate(50deg)}}
+/* On load: the Critters pop up from behind the sheet, and the title's "o" turns over from a "?".
+   They stretch and squash but never leave the ground, because their feet are cut off flat. */
+.hello .lineup .critter{animation:rise .4s backwards cubic-bezier(.2,.8,.3,1),spring .8s ease-in-out}
+.hello .lineup .critter:nth-child(2){animation-delay:.06s}
+.hello .lineup .critter:nth-child(3){animation-delay:.12s}
+.hello .lineup .critter:nth-child(4){animation-delay:.18s}
+@keyframes rise{from{translate:0 115%}}
+@keyframes spring{28%{transform:scale(.92,1.14)}50%{transform:scale(1.05,.93)}70%{transform:scale(.98,1.035)}86%{transform:scale(1.008,.988)}}
+.hello h1 span:last-child i:nth-child(2){animation:flip-up .4s .5s ease-in-out}
+.hello h1 span:last-child i:nth-child(2)::after{content:"?";position:absolute;inset:0;display:grid;place-items:center;border:3px solid #fff;border-radius:inherit;background:var(--button);color:#fff;font-size:.8em;visibility:hidden;animation:face-down .2s .5s backwards}
 @keyframes flip-up{50%{transform:translateY(-8px) scaleX(0)}}
 @keyframes face-down{from,99%{visibility:visible}}
-.hello .lineup .critter{animation:rise .4s backwards ease-out}
-@keyframes rise{from{transform:translateY(115%)}}
-.hello .lineup .critter:nth-child(1){animation-delay:.6s}
-.hello .lineup .critter:nth-child(2){animation-delay:.7s}
-.hello .lineup .critter:nth-child(3){animation-delay:.8s}
-.hello .lineup .critter:nth-child(4){animation-delay:.9s}
 @keyframes pop-up{from{transform:translateY(115%)}65%{transform:scale(.94,1.14)}}
 .home h2{font:400 24px/30px var(--display)}
 .chosen{--lip:var(--shadow);display:flex;align-items:center;gap:12px;width:100%;min-height:84px;padding:8px 12px;border-radius:18px;background:#fff;color:var(--night);box-shadow:0 4px 0 0 var(--lip)}
