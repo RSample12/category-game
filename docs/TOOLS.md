@@ -7,7 +7,8 @@ Checked 25 December 2026.
 | frontend-design plugin | Works | Loaded as a skill |
 | Subframe connector | Works | Connected, no projects yet. Create one when the redesign starts |
 | Vercel connector | Works | Project `category-game`, free Hobby plan |
-| Game UI Design plugin | Not installed | In the plugin directory, by Better Designs |
+| Game UI Design plugin | Skipped by the owner | Do not suggest it again. Subframe and the frontend-design skill cover this |
+| `game-ui-design` (omer-metin) and `game-ui-frontend` (OpenAI) skills | Reviewed, not added | Built for controller, TV and 3D games, not a pass-the-phone card game |
 | Icons8 plugin | Not installed | In the plugin directory, by Icons8. See the license note below |
 | GitHub | Works | Push and pull requests |
 
@@ -16,7 +17,7 @@ Vercel's Hobby plan is for non-commercial use. Check its terms and expect to upg
 ## Add a missing plugin
 
 1. In the Claude app, open **Customize**, then **Plugins**, and browse the directory.
-2. Search for `Game UI Design` or `Icons8` and open it.
+2. Search for `Icons8` and open it.
 3. Ask Claude to read its skill files before you rely on it. Both are community plugins that Claude has not reviewed yet.
 4. Tap **Add**, then start a new session. Plugins load when a session starts.
 
