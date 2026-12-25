@@ -8,7 +8,7 @@ test('every category is valid', () => {
 test('a broken category is reported', () => {
   const items = ['Rose', 'rose', 'Tulip '].map((name) => ({ id: `flowers-${name.toLowerCase().trim()}`, name }));
   expect(problemsWith({ id: 'flowers', name: 'Flowers', blurb: 'Petals.', items })).toEqual([
-    '3 cards, needs 20',
+    '3 cards, needs 21',
     'two cards share the same id',
     'no icon in src/data/categoryIcons.js',
     '"Tulip " has stray spaces',

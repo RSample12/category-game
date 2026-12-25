@@ -40,6 +40,7 @@ export const GROUPS = [
         'Bart Simpson', 'Peter Griffin', 'Stewie Griffin', 'Patrick Star',
         'Fred Flintstone', 'Popeye', 'Donald Duck', 'Goofy',
         'Eric Cartman', 'Rick Sanchez', 'Bluey', 'Tweety',
+        'Garfield',
       ]),
       define('pokemon', 'Pokémon', 'The original 151, a starter pack.', [
         'Pikachu', 'Charizard', 'Bulbasaur', 'Squirtle',
@@ -47,6 +48,7 @@ export const GROUPS = [
         'Gengar', 'Eevee', 'Mewtwo', 'Magikarp',
         'Gyarados', 'Machamp', 'Onix', 'Lapras',
         'Alakazam', 'Vulpix', 'Dragonite', 'Ditto',
+        'Blastoise',
       ]),
       define('anime', 'Anime Characters', 'Heroes and rivals from the biggest series.', [
         'Naruto Uzumaki', 'Goku', 'Monkey D. Luffy', 'Vegeta',
@@ -54,6 +56,7 @@ export const GROUPS = [
         'Eren Yeager', 'Mikasa Ackerman', 'Levi Ackerman', 'Tanjiro Kamado',
         'Nezuko Kamado', 'Izuku Midoriya', 'All Might', 'Saitama',
         'Sailor Moon', 'Spike Spiegel', 'Gon Freecss', 'Anya Forger',
+        'Astro Boy',
       ]),
       define('games', 'Video Game Characters', 'Heroes, villains and one famous plumber.', [
         'Mario', 'Luigi', 'Princess Peach', 'Bowser',
@@ -61,6 +64,7 @@ export const GROUPS = [
         'Sonic', 'Pac-Man', 'Kirby', 'Master Chief',
         'Lara Croft', 'Kratos', 'Samus Aran', 'Mega Man',
         'Cloud Strife', 'Crash Bandicoot', 'Spyro', 'Ryu',
+        'Tails',
       ]),
       define('myths', 'Mythical Creatures', 'Legends, beasts and things in the dark.', [
         'Dragon', 'Unicorn', 'Mermaid', 'Phoenix',
@@ -68,6 +72,7 @@ export const GROUPS = [
         'Cyclops', 'Medusa', 'Vampire', 'Werewolf',
         'Ghost', 'Zombie', 'Troll', 'Fairy',
         'Leprechaun', 'Bigfoot', 'Loch Ness Monster', 'Kraken',
+        'Genie',
       ]),
       define('fairytales', 'Fairy-Tale Characters', 'Once upon a time, someone had a secret.', [
         'Cinderella', 'Snow White', 'Sleeping Beauty', 'Rapunzel',
@@ -75,6 +80,7 @@ export const GROUPS = [
         'Gretel', 'Ugly Duckling', 'Pinocchio', 'Peter Pan',
         'Captain Hook', 'Aladdin', 'Robin Hood', 'Humpty Dumpty',
         'Gingerbread Man', 'Tooth Fairy', 'Puss in Boots', 'Frog Prince',
+        'Three Little Pigs',
       ]),
     ],
   },
@@ -88,6 +94,7 @@ export const GROUPS = [
         'Siberian Husky', 'Corgi', 'Pug', 'Boxer',
         'Great Dane', 'Border Collie', 'Shih Tzu', 'Dalmatian',
         'Rottweiler', 'Doberman Pinscher', 'Australian Shepherd', 'Saint Bernard',
+        'Greyhound',
       ]),
       define('wild', 'Wild Animals', 'Savanna, jungle and tundra.', [
         'Lion', 'Tiger', 'Elephant', 'Giraffe',
@@ -95,6 +102,7 @@ export const GROUPS = [
         'Giant Panda', 'Polar Bear', 'Grizzly Bear', 'Wolf',
         'Cheetah', 'Hippopotamus', 'Rhinoceros', 'Crocodile',
         'Camel', 'Sloth', 'Moose', 'Red Fox',
+        'Hyena',
       ]),
       define('sea', 'Sea Creatures', 'Fins, shells and tentacles.', [
         'Shark', 'Dolphin', 'Blue Whale', 'Orca',
@@ -102,6 +110,7 @@ export const GROUPS = [
         'Seahorse', 'Starfish', 'Crab', 'Lobster',
         'Clownfish', 'Stingray', 'Seal', 'Walrus',
         'Pufferfish', 'Manatee', 'Swordfish', 'Narwhal',
+        'Sea Otter',
       ]),
       define('birds', 'Birds', 'Wings, beaks and feathers.', [
         'Bald Eagle', 'Hawk', 'Owl', 'Penguin',
@@ -109,6 +118,7 @@ export const GROUPS = [
         'Hummingbird', 'Toucan', 'Pelican', 'Robin',
         'Blue Jay', 'Cardinal', 'Crow', 'Seagull',
         'Swan', 'Woodpecker', 'Pigeon', 'Duck',
+        'Vulture',
       ]),
       define('farm', 'Farm Animals', 'Barns, ponds and pastures.', [
         'Cow', 'Pig', 'Sheep', 'Goat',
@@ -116,6 +126,7 @@ export const GROUPS = [
         'Turkey', 'Goose', 'Duck', 'Rabbit',
         'Llama', 'Alpaca', 'Bull', 'Pony',
         'Sheepdog', 'Barn Cat', 'Honeybee', 'Quail',
+        'Barn Owl',
       ]),
       define('pets', 'Pets', 'Furry, feathered and scaly roommates.', [
         'Dog', 'Cat', 'Hamster', 'Guinea Pig',
@@ -123,6 +134,7 @@ export const GROUPS = [
         'Canary', 'Ferret', 'Gerbil', 'Mouse',
         'Rat', 'Chinchilla', 'Hedgehog', 'Tortoise',
         'Gecko', 'Snake', 'Tarantula', 'Hermit Crab',
+        'Frog',
       ]),
       define('bugs', 'Bugs', 'Small, busy and everywhere.', [
         'Ant', 'Bee', 'Wasp', 'Butterfly',
@@ -130,6 +142,7 @@ export const GROUPS = [
         'Cricket', 'Beetle', 'Firefly', 'Mosquito',
         'Housefly', 'Cockroach', 'Termite', 'Praying Mantis',
         'Caterpillar', 'Spider', 'Scorpion', 'Centipede',
+        'Stick Insect',
       ]),
       define('dinosaurs', 'Dinosaurs & Friends', 'Prehistoric giants and Ice Age neighbors.', [
         'T. rex', 'Triceratops', 'Stegosaurus', 'Velociraptor',
@@ -137,6 +150,7 @@ export const GROUPS = [
         'Diplodocus', 'Allosaurus', 'Iguanodon', 'Gallimimus',
         'Megalodon', 'Plesiosaur', 'Dilophosaurus', 'Dimetrodon',
         'Woolly Mammoth', 'Saber-Tooth Cat', 'Giant Sloth', 'Dodo',
+        'Woolly Rhino',
       ]),
     ],
   },
@@ -150,6 +164,7 @@ export const GROUPS = [
         'Cherry', 'Kiwi', 'Peach', 'Blueberry',
         'Coconut', 'Avocado', 'Pomegranate', 'Orange',
         'Pear', 'Raspberry', 'Papaya', 'Grapefruit',
+        'Plum',
       ]),
       define('veggies', 'Vegetables', 'Eat your greens (and oranges).', [
         'Carrot', 'Broccoli', 'Potato', 'Sweet Potato',
@@ -157,6 +172,7 @@ export const GROUPS = [
         'Lettuce', 'Spinach', 'Cucumber', 'Bell Pepper',
         'Mushroom', 'Eggplant', 'Celery', 'Peas',
         'Cauliflower', 'Zucchini', 'Asparagus', 'Cabbage',
+        'Radish',
       ]),
       define('desserts', 'Desserts', 'Save room for these.', [
         'Chocolate Cake', 'Cheesecake', 'Apple Pie', 'Pumpkin Pie',
@@ -164,6 +180,7 @@ export const GROUPS = [
         'Chocolate Chip Cookie', 'Cupcake', 'Donut', 'Cinnamon Roll',
         'Churro', 'Tiramisu', 'Crème Brûlée', 'Macaron',
         'Baklava', 'Mochi', 'Fudge', 'Cannoli',
+        'Rice Pudding',
       ]),
       define('restaurants', 'Chain Restaurants', 'Drive-thru, dine-in and coffee runs.', [
         "McDonald's", 'Burger King', "Wendy's", 'Taco Bell',
@@ -171,6 +188,7 @@ export const GROUPS = [
         "Domino's", 'Pizza Hut', 'KFC', 'Popeyes',
         'Panda Express', "Dunkin'", 'Olive Garden', "Applebee's",
         "Arby's", 'Five Guys', 'Panera Bread', "Chili's",
+        'Dairy Queen',
       ]),
       define('drinks', 'Drinks', 'Hot, cold, fizzy and frothy.', [
         'Water', 'Coffee', 'Tea', 'Hot Chocolate',
@@ -178,6 +196,7 @@ export const GROUPS = [
         'Cola', 'Root Beer', 'Ginger Ale', 'Iced Tea',
         'Milkshake', 'Smoothie', 'Bubble Tea', 'Energy Drink',
         'Espresso', 'Beer', 'Red Wine', 'Champagne',
+        'Coconut Water',
       ]),
       define('breakfast', 'Breakfast', 'The most important guess of the day.', [
         'Pancakes', 'Waffles', 'French Toast', 'Bacon',
@@ -185,6 +204,7 @@ export const GROUPS = [
         'Cereal', 'Oatmeal', 'Granola', 'Yogurt',
         'Bagel', 'Toast', 'Croissant', 'Blueberry Muffin',
         'Hash Browns', 'Breakfast Burrito', 'Biscuits and Gravy', 'Fruit Salad',
+        'Eggs Benedict',
       ]),
       define('snacks', 'Snacks', 'Crunchy, salty, sweet and gone.', [
         'Popcorn', 'Potato Chips', 'Pretzels', 'Nachos',
@@ -192,6 +212,7 @@ export const GROUPS = [
         'Crackers', 'Beef Jerky', 'Granola Bar', 'Rice Cakes',
         'Fruit Snacks', 'Gummy Bears', 'Chocolate Bar', 'Marshmallows',
         'Lollipop', 'Raisins', 'Pickles', 'Hummus',
+        'Cheese Puffs',
       ]),
     ],
   },
@@ -205,6 +226,7 @@ export const GROUPS = [
         'Tom Cruise', 'Dwayne Johnson', 'Ryan Reynolds', 'Keanu Reeves',
         'Margot Robbie', 'Scarlett Johansson', 'Zendaya', 'Jennifer Lawrence',
         'Meryl Streep', 'Emma Stone', 'Chris Hemsworth', 'Robert Downey Jr.',
+        'Julia Roberts',
       ]),
       define('musicians', 'Musicians', 'Chart-toppers across the decades.', [
         'Taylor Swift', 'Beyoncé', 'Drake', 'Michael Jackson',
@@ -212,6 +234,7 @@ export const GROUPS = [
         'Billie Eilish', 'Bruno Mars', 'Lady Gaga', 'Adele',
         'Eminem', 'Ariana Grande', 'Justin Bieber', 'Bad Bunny',
         'Dolly Parton', 'Freddie Mercury', 'Elton John', 'Bob Marley',
+        'Whitney Houston',
       ]),
       define('soccer', 'Soccer Players', 'Stars of the club and country game.', [
         'Lionel Messi', 'Cristiano Ronaldo', 'Kylian Mbappé', 'Erling Haaland',
@@ -219,6 +242,7 @@ export const GROUPS = [
         'Robert Lewandowski', 'Vinícius Jr', 'Jude Bellingham', 'Harry Kane',
         'Lamine Yamal', 'Son Heung-min', 'Virgil van Dijk', 'Zlatan Ibrahimović',
         'Karim Benzema', 'Bukayo Saka', 'Pedri', 'Ronaldinho',
+        'Sergio Ramos',
       ]),
       define('history', 'Historical Figures', 'Names straight out of the history books.', [
         'Abraham Lincoln', 'George Washington', 'Benjamin Franklin', 'Cleopatra',
@@ -226,6 +250,7 @@ export const GROUPS = [
         'Queen Elizabeth I', 'Leonardo da Vinci', 'William Shakespeare', 'Galileo Galilei',
         'Isaac Newton', 'Albert Einstein', 'Marie Curie', 'Amelia Earhart',
         'Mahatma Gandhi', 'Martin Luther King Jr.', 'Rosa Parks', 'Nelson Mandela',
+        'Genghis Khan',
       ]),
       define('jobs', 'Jobs', 'Uniforms, tools and early alarms.', [
         'Doctor', 'Nurse', 'Dentist', 'Teacher',
@@ -233,6 +258,7 @@ export const GROUPS = [
         'Pilot', 'Astronaut', 'Lawyer', 'Judge',
         'Plumber', 'Electrician', 'Carpenter', 'Mechanic',
         'Hairdresser', 'Photographer', 'Librarian', 'Veterinarian',
+        'Mail Carrier',
       ]),
     ],
   },
@@ -246,6 +272,7 @@ export const GROUPS = [
         'Italy', 'Spain', 'Egypt', 'South Africa',
         'Nigeria', 'India', 'China', 'Japan',
         'South Korea', 'Australia', 'Russia', 'Turkey',
+        'Greece',
       ]),
       define('landmarks', 'World Landmarks', 'Famous sights from around the globe.', [
         'Eiffel Tower', 'Statue of Liberty', 'Great Wall of China', 'Taj Mahal',
@@ -253,13 +280,15 @@ export const GROUPS = [
         'Machu Picchu', 'Christ the Redeemer', 'Golden Gate Bridge', 'Stonehenge',
         'Leaning Tower of Pisa', 'Mount Rushmore', 'Burj Khalifa', 'Angkor Wat',
         'Petra', 'Niagara Falls', 'Acropolis', 'Brandenburg Gate',
+        'Hollywood Sign',
       ]),
-      define('states', 'US States', 'Twenty of the fifty, coast to coast.', [
+      define('states', 'US States', 'Twenty-one of the fifty, coast to coast.', [
         'California', 'Texas', 'Florida', 'New York',
         'Alaska', 'Hawaii', 'Washington', 'Oregon',
         'Colorado', 'Arizona', 'Nevada', 'Utah',
         'Illinois', 'Michigan', 'Ohio', 'Pennsylvania',
         'Massachusetts', 'Georgia', 'Tennessee', 'Louisiana',
+        'Virginia',
       ]),
       define('cities', 'World Cities', 'Big cities and bright lights.', [
         'Paris', 'London', 'New York City', 'Los Angeles',
@@ -267,6 +296,7 @@ export const GROUPS = [
         'Beijing', 'Mumbai', 'Bangkok', 'Sydney',
         'Dubai', 'Cairo', 'Cape Town', 'Rome',
         'Barcelona', 'Amsterdam', 'Istanbul', 'Moscow',
+        'Singapore',
       ]),
       define('space', 'Outer Space', 'Planets, probes and the great beyond.', [
         'Sun', 'Moon', 'Mercury', 'Venus',
@@ -274,6 +304,7 @@ export const GROUPS = [
         'Uranus', 'Neptune', 'Pluto', 'Comet',
         'Meteor', 'Asteroid Belt', 'Black Hole', 'Milky Way',
         'North Star', 'Space Station', 'Space Telescope', 'Mars Rover',
+        'Satellite',
       ]),
       define('town', 'Around Town', 'Errands, outings and places to meet.', [
         'Library', 'Hospital', 'School', 'Fire Station',
@@ -281,6 +312,7 @@ export const GROUPS = [
         'Bakery', 'Pharmacy', 'Movie Theater', 'Museum',
         'Zoo', 'Park', 'Gym', 'Swimming Pool',
         'Train Station', 'Airport', 'Gas Station', 'Hotel',
+        'Restaurant',
       ]),
     ],
   },
@@ -294,6 +326,7 @@ export const GROUPS = [
         'Shorts', 'Suit', 'Tie', 'Pajamas',
         'Socks', 'Sneakers', 'Boots', 'Sandals',
         'High Heels', 'Scarf', 'Gloves', 'Baseball Cap',
+        'Belt',
       ]),
       define('kitchen', 'Kitchen Things', 'Drawers, counters and cupboards.', [
         'Fork', 'Spoon', 'Knife', 'Plate',
@@ -301,6 +334,7 @@ export const GROUPS = [
         'Kettle', 'Toaster', 'Microwave', 'Oven',
         'Refrigerator', 'Dishwasher', 'Blender', 'Whisk',
         'Spatula', 'Rolling Pin', 'Can Opener', 'Cutting Board',
+        'Measuring Cups',
       ]),
       define('tools', 'Tools', 'Fix it, build it, dig it.', [
         'Hammer', 'Screwdriver', 'Wrench', 'Pliers',
@@ -308,6 +342,7 @@ export const GROUPS = [
         'Axe', 'Chainsaw', 'Ladder', 'Shovel',
         'Rake', 'Wheelbarrow', 'Lawn Mower', 'Garden Hose',
         'Paintbrush', 'Flashlight', 'Toolbox', 'Crowbar',
+        'Pickaxe',
       ]),
       define('vehicles', 'Vehicles', 'Wheels, wings and water.', [
         'Car', 'Bus', 'Taxi', 'Pickup Truck',
@@ -315,6 +350,7 @@ export const GROUPS = [
         'Train', 'Subway', 'Airplane', 'Helicopter',
         'Hot Air Balloon', 'Rocket', 'Sailboat', 'Submarine',
         'Cruise Ship', 'Ambulance', 'Fire Truck', 'Tractor',
+        'Garbage Truck',
       ]),
     ],
   },
@@ -328,6 +364,7 @@ export const GROUPS = [
         'Rugby', 'Cricket', 'Swimming', 'Surfing',
         'Skiing', 'Figure Skating', 'Gymnastics', 'Boxing',
         'Table Tennis', 'Bowling', 'Archery', 'Horse Racing',
+        'Wrestling',
       ]),
       define('instruments', 'Musical Instruments', 'Strum it, blow it, bang it.', [
         'Piano', 'Guitar', 'Electric Guitar', 'Violin',
@@ -335,6 +372,7 @@ export const GROUPS = [
         'Flute', 'Clarinet', 'Saxophone', 'Trumpet',
         'Trombone', 'Tuba', 'Drums', 'Tambourine',
         'Xylophone', 'Accordion', 'Bagpipes', 'Harmonica',
+        'Triangle',
       ]),
       define('toys', 'Toys & Games', 'Rainy days and birthday wishes.', [
         'Teddy Bear', 'Doll', 'Toy Car', 'Train Set',
@@ -342,6 +380,7 @@ export const GROUPS = [
         'Jump Rope', 'Bouncy Ball', 'Marbles', 'Spinning Top',
         'Water Gun', 'Rocking Horse', 'Dollhouse', 'Robot',
         'Playing Cards', 'Chess', 'Checkers', 'Dominoes',
+        'Slingshot',
       ]),
       define('hobbies', 'Hobbies', 'What people do when nobody asks.', [
         'Reading', 'Painting', 'Photography', 'Gardening',
@@ -349,6 +388,7 @@ export const GROUPS = [
         'Camping', 'Hiking', 'Dancing', 'Singing',
         'Yoga', 'Running', 'Cycling', 'Birdwatching',
         'Stargazing', 'Pottery', 'Woodworking', 'Magic Tricks',
+        'Stamp Collecting',
       ]),
     ],
   },

@@ -4,7 +4,7 @@ What Guesswork does on `redesign-v2`. The rules are the same as the live game (`
 
 ## A game in short
 
-1. Pick one of 40 categories. Each has 20 cards.
+1. Pick one of 40 categories. Each has 21 cards.
 2. Choose 2, 3 or 4 players, optional names (14 characters), an ending rule (3–4 players) and a turn timer.
 3. Everyone is dealt a different secret card from the same category and sees it privately, one at a time.
 4. Players take turns with the phone. Questions and answers are spoken out loud; the app does not record them.
@@ -57,12 +57,12 @@ Rematch keeps the category, players and points, and deals new cards. Every game 
 In `src/data/categories.js`, inside its main theme (Characters, Animals, Food, People, Places, Things, Fun). `ALSO_IN` adds it to more themes:
 
 ```js
-define('birds', 'Birds', 'Wings, beaks and feathers.', ['Bald Eagle', 'Hawk', /* 20 names */]),
+define('birds', 'Birds', 'Wings, beaks and feathers.', ['Bald Eagle', 'Hawk', /* 21 names */]),
 ```
 
 - `id` is permanent: lowercase, unique. Saved games use it.
 - Card ids are made from the category id and name (`birds-bald-eagle`), so names must differ by more than case, accents or punctuation.
-- Exactly 20 names. Up to 22 characters each, no word over 13 letters.
+- Exactly 21 names. Up to 22 characters each, no word over 13 letters.
 - One icon in `src/data/categoryIcons.js`: a Phosphor icon.
 - `npm run check:categories` checks all of this.
 

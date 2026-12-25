@@ -8,8 +8,14 @@ import { startAnalytics } from './lib/analytics.js';
 
 startAnalytics();
 
-createRoot(document.getElementById('root')).render(
-  <StrictMode>
-    <App />
-  </StrictMode>,
-);
+const start = () =>
+  createRoot(document.getElementById('root')).render(
+    <StrictMode>
+      <App />
+    </StrictMode>,
+  );
+
+// Wait for both fonts so the text doesn't flash and change shape. On a very slow connection,
+// start anyway after a second and let them swap in.
+const fonts = ['400 20px "Rammetto One"', '500 16px "Figtree Variable"'].map((f) => document.fonts.load(f));
+Promise.race([Promise.all(fonts), new Promise((ok) => setTimeout(ok, 1000))]).then(start, start);

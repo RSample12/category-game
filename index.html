@@ -20,6 +20,9 @@
     <meta name="twitter:description" content="Everyone’s got a secret. Guess theirs first. A pass-and-play guessing game for 2–4 players on one phone." />
     <meta name="twitter:image" content="https://category-game-woad.vercel.app/og-guesswork.png" />
     <link rel="canonical" href="https://category-game-woad.vercel.app/" />
+    <!-- Fetched before the page draws, so text never appears in another font first. See main.jsx. -->
+    <link rel="preload" as="font" type="font/woff2" crossorigin href="./node_modules/@fontsource/rammetto-one/files/rammetto-one-latin-400-normal.woff2" />
+    <link rel="preload" as="font" type="font/woff2" crossorigin href="./node_modules/@fontsource-variable/figtree/files/figtree-latin-wght-normal.woff2" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <title>Guesswork</title>
   </head>

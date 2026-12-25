@@ -39,7 +39,7 @@ test('last one standing: a knockout asks which board to use', async ({ page }) =
   await guess(page, secrets[1]);
   await expect(page.getByRole('heading', { name: 'Player 2 is out!' })).toBeVisible();
   await page.getByRole('button', { name: /^Start fresh/ }).click();
-  await expect(page.getByText('You’re questioning Player 1.')).toBeVisible();
+  await expect(page.locator('.faceoff')).toContainText('You’re questioning Player 1');
 });
 
 test('leaving asks first, stops the clock and can be called off', async ({ page }) => {

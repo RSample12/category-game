@@ -92,9 +92,12 @@ Short screens: a phone browser's own bars leave about 660px of an 844px phone. T
 These are in code and not in Subframe, so where they differ the code is right.
 
 - No "Hold to peek" on the "Pass to" screen. Peeking is only on the board.
-- All 20 cards fit without scrolling, down to 375x553. Rows share the height; on short screens the clock is smaller and the stamp sits in the card's corner.
+- 21 cards in each category, so the board is seven full rows. They all fit without scrolling, down to 375x553. Rows share the height; on short screens the clock is smaller and the stamp sits in the card's corner.
 - Rules, About, Privacy and Feedback are four tabs along the bottom of one screen. Tap or swipe and the pages slide; Back closes them in one go. They live in `src/components/Info.jsx` and keep their own addresses (`/about`, `/privacy`, `/feedback`, `/rules`).
 - The title on Home is on one line.
+- "Pass to" fills its spare height with a face-off: who you are questioning, both Critters and a "?" bubble. It gets flatter on short screens.
+- Both buttons on "Leave this game?" are the same size and font, with an icon each.
+- Nothing is drawn until both fonts have loaded (a second at most), so text never changes shape.
 - Home moves: drag down and the lineup card gives a little (`src/lib/usePull.js`). On every page load the Critters pop up one by one and do a wave. Neither happens with reduced motion.
 - 40 categories, with two new themes: Things and Fun. That makes eight filters, the most that fit.
 

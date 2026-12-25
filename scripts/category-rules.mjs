@@ -2,7 +2,7 @@
 import { CATEGORIES, GROUPS } from '../src/data/categories.js';
 import { CATEGORY_ICONS } from '../src/data/categoryIcons.js';
 
-export const CARDS = 20; // every board today; the layout is tuned to it
+export const CARDS = 21; // seven full rows of three
 export const MAX_NAME = 22; // longest that ships now: "Martin Luther King Jr."
 export const MAX_WORD = 13; // "Massachusetts"
 

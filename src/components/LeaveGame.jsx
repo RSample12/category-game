@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { House } from '@phosphor-icons/react';
+import { House, Play } from '@phosphor-icons/react';
 import Critter from './Critter.jsx';
 import Icon from './Icon.jsx';
 
@@ -25,11 +25,11 @@ export default function LeaveGame({ p, onStay, onLeave }) {
         <p className="say" id="leave-desc">It ends for everyone, and you can’t come back to it.</p>
       </div>
       <div className="foot">
-        <button type="button" className="btn" onClick={onLeave}>
+        <button type="button" className="btn big plain" onClick={onLeave}>
           <Icon of={House} /> Leave and go home
         </button>
         <button type="button" className="btn big" ref={stay} onClick={onStay}>
-          Keep playing
+          <Icon of={Play} /> Keep playing
         </button>
       </div>
     </div>

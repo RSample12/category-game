@@ -69,7 +69,17 @@ export default function Handoff({ s, send, tools }) {
             );
           })}
         </ul>
-        {s.count > 2 && <p>You’re questioning {nameOf(s, s.targets[p])}.</p>}
+        {/* Takes whatever height is left. Down to one line on short screens. */}
+        <div className="faceoff">
+          <div>
+            <p>
+              You’re questioning <FitName className="name" text={nameOf(s, s.targets[p])} maxLines={1} min={16} oneLineFloor={0.5} />
+            </p>
+            <Critter p={p} />
+            <span className="bubble" aria-hidden="true">?</span>
+            <Critter p={s.targets[p]} />
+          </div>
+        </div>
       </div>
       <div className="foot">
         <button type="button" className="btn big" disabled={!ready} onClick={() => send({ type: 'START_TURN' })}>
