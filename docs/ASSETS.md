@@ -57,6 +57,7 @@ DiceBear licenses differ by style. Check `LICENSE.md` before using one not liste
 | Asset | Author | License | Commercial | Credit | Status | Source |
 | --- | --- | --- | --- | --- | --- | --- |
 | Sun rays | Guesswork | Ours | Yes | No | Picked | `asset-lab/lab.css` |
+| Torn paper, paper grain, comic dots, velvet, linen, pixel sky, brick studs, felt | Guesswork | Ours | Yes | No | Design trial | Drawn in code by us, no outside images. Files are in the Subframe project |
 | Paper grain, halftone dots | Guesswork | Ours | Yes | No | Lab | `asset-lab/lab.css` |
 | Pattern Pack Lines (6) | Kenney | CC0 1.0 | Yes | No | Lab | GitHub mirror `shorepine/kenney`; original kenney.nl |
 

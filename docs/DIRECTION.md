@@ -37,6 +37,18 @@ The owner agreed to these on 25 December 2026 and may change them later.
 
 Listen to old and new together: today's are soft and made in code, the new ones are recordings.
 
+## Five more looks, waiting for the owner
+
+The owner first said to go with Sunny, then asked for five more looks before any more screens are designed. Home screens only, in the same Subframe project, canvas "Five more looks". Until one is picked, the choices above may still change.
+
+| Look | Characters | Fonts | Icons | Background and texture |
+| --- | --- | --- | --- | --- |
+| 1 Ransom note | Cutouts | Dela Gothic One + Onest, mixed letters in the title | Phosphor, solid | Torn, crumpled blue paper with grain |
+| 2 Police line-up | Jonna | Anybody + Familjen Grotesk | Phosphor, bold | Comic-print dots and height lines |
+| 3 Bear supper club | Bears | Shrikhand + Hanken Grotesk | Game-icons (credit required), Phosphor buttons | Velvet curtain and linen |
+| 4 Toy blocks | Voxel art | Bungee + Schibsted Grotesk | Fluent Emoji Flat | Pixel sky and brick studs |
+| 5 Four corners | Thumbs | Titan One + Nunito | Fluent Emoji Flat | Four stitched felt squares |
+
 ## Suggested, waiting for the owner
 
 - Card names on the small grid in Figtree, not Rammetto One, which is very wide.
