@@ -425,6 +425,9 @@ export const CATEGORIES = GROUPS.flatMap((g) =>
   g.categories.map((c) => ({ ...c, themes: [g.id, ...(ALSO_IN[c.id] ?? [])] })),
 );
 
+/** The order people see them in, on Home and in the list. */
+export const A_TO_Z = [...CATEGORIES].sort((a, b) => a.name.localeCompare(b.name));
+
 /** Selected on a first visit. */
 export const DEFAULT_CATEGORY_ID = 'dogs';
 

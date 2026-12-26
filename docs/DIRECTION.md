@@ -48,7 +48,7 @@ Chosen on 25 December 2026 over Sunny and five other looks (Ransom note, Police 
 
 Subframe canvas "Late night: picking a category". It replaces the drop-down groups, which get long, uneven and hard to search as categories are added.
 
-- Home shows only the chosen category, "See all", "Surprise me" and the last game card (see the 25 December changes).
+- Home shows a deck of categories to swipe, Play, and a rematch link (see the later changes below).
 - "See all" opens one A to Z list. Themes are filters, not folders, so uneven themes leave no gaps and a category can be in more than one (Farm Animals: Animals and Nature).
 - Keep to eight filters including All, so they always fit in two rows. A new theme needs at least four categories.
 - Search checks category names and the cards inside. Name matches come first. Results say which card matched. Secrets are never involved: only the public card lists are searched.
@@ -100,7 +100,7 @@ These are in code and not in Subframe, so where they differ the code is right.
 - Nothing is drawn until both fonts have loaded (a second at most), so text never changes shape.
 - The card chat apps show for a link is `public/share-card.png`, drawn by `npm run share-card`.
 - The title is nine tilted cards, one letter each. On load (under a second) the Critters pop up with a soft bounce and the "o" turns over from a "?". Nothing else moves: the owner found cards dealing in and flipping too much. A slow load shows three hopping cards first.
-- Under the category card on Home: "Nobody's won yet" with a crown on a cushion until a first game is finished, then the two players with the most wins face to face on a split card. It is one big Rematch button. The crown is on the leader; on a tie, on whoever won last. The card stays low (84 to 96 px) and the category card takes the spare height, so picking and Play come first. The owner picked these from 24 mockups and turned down a score table there.
+- Home is a deck to swipe (branch `swipe-deck`, `src/components/Deck.jsx`): the card in the middle is always the chosen category and the one Play starts. Its size, colour and picture follow the finger. "See all" is a labelled button by the heading, because the owner wants the full category screen as a clear second choice (an icon alone was too easy to miss). Rematch, Play and shuffle are one row on the dark bar; rematch is an icon and only there after a game. The cards stand upright, white with a coloured picture in the middle and plain colour at the sides (the owner's pick from 24 mockups). The owner chose this over the category card, "See all", "Surprise me" and the face-off rematch card, which had five buttons for one decision.
 - Everyone's wins are on the winner screen.
 - Home moves: drag down and the lineup card gives a little (`src/lib/usePull.js`). It does not happen with reduced motion.
 - 40 categories, with two new themes: Movies and Fun. Everyday ones (tools, clothes, jobs and so on) were swapped for pop culture. That makes eight filters, the most that fit.

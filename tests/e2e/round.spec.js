@@ -124,28 +124,56 @@ test('picking a category: filters, search, nothing found', async ({ page }) => {
   await expect(page.getByRole('radio', { name: 'Sea Creatures' })).toBeChecked();
 });
 
-test('home shows an empty throne, then the leaders face to face and a rematch', async ({ page }) => {
+test('home: the card in the middle of the deck is the one Play names', async ({ page }) => {
   await page.goto('/');
-  await expect(page.getByRole('heading', { name: 'Nobody’s won yet' })).toBeVisible();
+  const deck = page.getByRole('radiogroup', { name: 'Category' });
+  const inMiddle = () =>
+    deck.evaluate((d) => {
+      const mid = d.getBoundingClientRect().x + d.clientWidth / 2;
+      return [...d.children].find((c) => Math.abs(c.getBoundingClientRect().x + c.offsetWidth / 2 - mid) < 4)?.getAttribute('aria-label');
+    });
+  const agrees = async () => {
+    await expect(async () => {
+      const name = await inMiddle();
+      expect(name).toBeTruthy();
+      await expect(page.getByRole('button', { name: `Play ${name}`, exact: true })).toBeVisible({ timeout: 100 });
+      await expect(deck.getByRole('radio', { name, exact: true })).toBeChecked({ timeout: 100 });
+    }).toPass();
+    return inMiddle();
+  };
+  await expect(deck.getByRole('radio')).toHaveCount(40);
+  expect(await agrees()).toBe('Dog Breeds');
+  await deck.evaluate((d) => d.scrollBy({ left: 470, behavior: 'smooth' })); // what a swipe does
+  await expect(page.getByRole('button', { name: 'Play Dog Breeds' })).toHaveCount(0);
+  await page.waitForTimeout(600);
+  const swiped = await agrees();
+  expect(swiped).not.toBe('Dog Breeds');
+  for (let i = 0; i < 4; i += 1) {
+    await page.getByRole('button', { name: 'Surprise me' }).click();
+    await page.waitForTimeout(900);
+    await agrees();
+  }
+  const before = await agrees();
+  await deck.getByRole('radio', { checked: true }).press('ArrowRight');
+  await expect.poll(inMiddle).not.toBe(before);
+  const now = await agrees();
+  await page.reload();
+  expect(await agrees()).toBe(now);
+  await deck.getByRole('radio', { checked: true }).click(); // tapping the middle card plays it
+  await expect(page.getByRole('radio', { name: '2 players' })).toBeVisible();
+});
+
+test('home offers a rematch of the last game, whatever is picked now', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.getByRole('button', { name: /^Rematch/ })).toHaveCount(0);
   await playRound(page);
   await expect(page.getByRole('list', { name: 'Wins so far' }).getByRole('listitem').first()).toContainText('Player 1, 1 win');
   await page.getByRole('button', { name: 'Home' }).click();
-  const again = page.getByRole('button', { name: 'Rematch, Dog Breeds. Player 1 1 win, Player 2 0 wins.' });
-  await expect(again).toBeVisible();
-  await expect(again.locator('.side').first().locator('.crown')).toBeVisible();
-  await expect(again.locator('.crown')).toHaveCount(1);
   await page.reload();
   await page.getByRole('button', { name: 'Surprise me' }).click();
-  await again.click();
+  await page.getByRole('button', { name: 'Rematch at Dog Breeds' }).click();
   await expect(page.getByRole('button', { name: 'Show my secret' })).toBeVisible();
   expect((await stored(page).then((x) => x.state ?? x)).categoryId).toBe('dogs');
-
-  await page.getByRole('button', { name: /^Home/ }).click();
-  await page.getByRole('button', { name: 'Leave and go home' }).click();
-  await page.getByRole('button', { name: /^Play Dog/ }).click();
-  await page.getByRole('button', { name: /wins to 0/ }).click();
-  await page.getByRole('button', { name: 'Back' }).click();
-  await expect(page.getByRole('button', { name: /^Rematch.*Player 1 0 wins/ })).toBeVisible();
 });
 
 test('main buttons stay on screen and nothing scrolls sideways', async ({ page }) => {

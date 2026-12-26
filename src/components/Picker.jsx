@@ -1,13 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
 import { CaretLeft, MagnifyingGlass, Shuffle, SquaresFour, X } from '@phosphor-icons/react';
-import { CATEGORIES, GROUPS, getCategory } from '../data/categories.js';
+import { A_TO_Z, CATEGORIES, GROUPS, getCategory } from '../data/categories.js';
 import { CATEGORY_ICONS } from '../data/categoryIcons.js';
 import { findCategories } from '../lib/findCategories.js';
 import Critter from './Critter.jsx';
 import Icon, { Tick } from './Icon.jsx';
 import { cx } from './shared.jsx';
 
-const A_TO_Z = [...CATEGORIES].sort((a, b) => a.name.localeCompare(b.name));
 const FILTERS = [{ id: 'all', name: 'All' }, ...[...GROUPS].sort((a, b) => a.name.localeCompare(b.name))];
 
 /** One A to Z list. Themes are filters, not folders, so uneven themes never leave gaps. */
@@ -50,7 +49,7 @@ export default function Picker({ s, choose, surprise, onBack, onPlay }) {
         <p>Check the spelling or try another word.</p>
         <div className="pair">
           <button type="button" className="btn mint" onClick={stopSearch}>
-            <Icon of={SquaresFour} /> See all {CATEGORIES.length}
+            <Icon of={SquaresFour} /> See all
           </button>
           <button type="button" className="btn" onClick={() => pickAndShow(surprise())}>
             <Icon of={Shuffle} /> Surprise me

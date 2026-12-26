@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
-import { BookOpen, Shuffle, SquaresFour } from '@phosphor-icons/react';
-import { CATEGORIES, getCategory } from '../data/categories.js';
+import { ArrowCounterClockwise, BookOpen, CaretRight, Shuffle } from '@phosphor-icons/react';
+import { A_TO_Z, CATEGORIES, getCategory } from '../data/categories.js';
 import { CATEGORY_ICONS } from '../data/categoryIcons.js';
 import { play } from '../lib/sound.js';
 import { usePull } from '../lib/usePull.js';
 import Critter from './Critter.jsx';
+import Deck from './Deck.jsx';
 import Icon from './Icon.jsx';
-import LastGame, { EmptyThrone } from './LastGame.jsx';
 import { cx } from './shared.jsx';
 import { SoundButton } from './TopButtons.jsx';
 import Picker from './Picker.jsx';
@@ -36,7 +36,6 @@ function Title() {
 let greeted = false; // the Critters say hello once per page load, so again after every refresh
 
 function Home({ s, choose, open, onRules, onRematch }) {
-  const chosen = getCategory(s.categoryId);
   const [hello] = useState(!greeted);
   const screen = useRef(null);
   usePull(screen);
@@ -62,29 +61,26 @@ function Home({ s, choose, open, onRules, onRematch }) {
         </div>
       </header>
       <section className="fill sheet">
-        <h2>Pick the lineup</h2>
-        <button type="button" className="chosen" aria-label={`${chosen.name}. Change category`} onClick={() => open('list')}>
-          <span className="tile">
-            <Icon of={CATEGORY_ICONS[chosen.id]} />
-          </span>
-          <span className="two">
-            <b>{chosen.name}</b>
-            <span>{chosen.blurb}</span>
-          </span>
-        </button>
-        <div className="pair">
-          <button type="button" className="btn mint" onClick={() => open('list')}>
-            <Icon of={SquaresFour} /> See all {CATEGORIES.length}
-          </button>
-          <button type="button" className="btn" onClick={() => choose(surprise(s.categoryId))}>
-            <Icon of={Shuffle} /> Surprise me
+        <div className="ask">
+          <h2>Swipe to pick</h2>
+          <button type="button" className="btn all" aria-label="See all categories" onClick={() => open('list')}>
+            See all
+            <CaretRight className="icon" weight="bold" aria-hidden="true" />
           </button>
         </div>
-        {s.last ? <LastGame last={s.last} onRematch={onRematch} /> : <EmptyThrone />}
+        <Deck cards={A_TO_Z} chosen={s.categoryId} choose={choose} onPlay={() => open('players')} />
       </section>
-      <div className="foot dark">
-        <button type="button" className="btn big" onClick={() => open('players')}>
-          Play {chosen.name}
+      <div className="foot dark row">
+        {s.last && (
+          <button type="button" className="round" aria-label={`Rematch at ${getCategory(s.last.categoryId).name}`} onClick={onRematch}>
+            <ArrowCounterClockwise className="icon" weight="bold" aria-hidden="true" />
+          </button>
+        )}
+        <button type="button" className="btn big" aria-label={`Play ${getCategory(s.categoryId).name}`} onClick={() => open('players')}>
+          Play
+        </button>
+        <button type="button" className="round" aria-label="Surprise me" onClick={() => choose(surprise(s.categoryId))}>
+          <Icon of={Shuffle} />
         </button>
       </div>
     </div>

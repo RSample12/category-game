@@ -39,7 +39,7 @@ Each player hunts the next one in the list, and the last hunts the first. With t
 
 - The winner gets 1 point. Nothing else scores.
 - Points follow the name, worked out at each deal from the last finished game. A new name starts at 0. Unnamed players keep them by seat.
-- The winner screen shows everyone's wins. Home shows the top two. "Set everyone's wins to 0" is at the bottom of "Who's playing?".
+- The winner screen shows everyone's wins. "Set everyone's wins to 0" is at the bottom of "Who's playing?".
 - The end screen shows everyone's card, turns each, wrong guesses, and the fastest turn if the timer was on. With 3–4 players it also lists the knockouts.
 
 ## Secrets
@@ -50,7 +50,7 @@ Each player hunts the next one in the list, and the last hunts the first. With t
 
 ## Starting again
 
-Rematch keeps the category, players and points, and deals new cards. Every game starts with player 1. Home's Rematch card brings back the last finished game's players, category and settings, whatever is picked now. Until a game has been finished it says "Nobody's won yet".
+Rematch keeps the category, players and points, and deals new cards. Every game starts with player 1. Home's rematch button (the round arrow beside Play) brings back the last finished game's players, category and settings, whatever is picked now. It is not there until a game has been finished.
 
 ## Category format
 
