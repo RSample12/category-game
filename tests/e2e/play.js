@@ -7,11 +7,11 @@ const button = (page, name) => page.getByRole('button', { name });
 const card = (page, name) => page.locator('.board').getByRole('button', { name, exact: true });
 
 /** Setup to first handoff. Returns everyone's secret, read off their own reveal screen. */
-export async function deal(page, { players = 2, rules = 'last', snap = async () => {} } = {}) {
+export async function deal(page, { players = 2, mode, snap = async () => {} } = {}) {
   await snap('home');
   await button(page, /^Play /).click();
   await page.getByRole('radio', { name: `${players} players` }).click();
-  if (players > 2) await page.getByRole('radio', { name: rules === 'last' ? /^Last one standing/ : /^First to solve/ }).click();
+  if (mode) await page.getByRole('radio', { name: new RegExp(`^${mode}`) }).click();
   await snap('players');
   await button(page, /^Deal \d cards/).click();
   const secrets = [];

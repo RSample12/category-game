@@ -46,6 +46,7 @@ test('leaving asks first, stops the clock and can be called off', async ({ page 
   await page.clock.install();
   await page.goto('/');
   await page.getByRole('button', { name: /^Play / }).click();
+  await page.getByRole('button', { name: /^Time per turn/ }).click();
   await page.getByRole('radio', { name: '30 seconds' }).click();
   await page.getByRole('button', { name: /^Deal/ }).click();
   await page.clock.runFor(2000);
@@ -149,6 +150,7 @@ test('home: the card in the middle of the deck is the one Play names', async ({ 
   };
   await expect(deck.getByRole('radio')).toHaveCount(40);
   expect(await agrees()).toBe('Dog Breeds');
+  await expect(deck.getByRole('radio', { checked: true })).toHaveAttribute('data-d', /^-?0\.000$/); // at rest: no tint, name solid
   await deck.evaluate((d) => d.scrollBy({ left: 470, behavior: 'smooth' })); // what a swipe does
   await expect(page.getByRole('button', { name: 'Play Dog Breeds' })).toHaveCount(0);
   await page.waitForTimeout(600);
@@ -168,6 +170,20 @@ test('home: the card in the middle of the deck is the one Play names', async ({ 
   expect(await agrees()).toBe(now);
   await deck.getByRole('radio', { checked: true }).click(); // tapping the middle card plays it
   await expect(page.getByRole('radio', { name: '2 players' })).toBeVisible();
+});
+
+test('home: every card is the same width and holds its name, on the narrowest phone too', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.goto('/');
+  const cards = await page.getByRole('radiogroup', { name: 'Category' }).evaluate((d) =>
+    [...d.children].map((c) => {
+      const words = document.createRange();
+      words.selectNodeContents(c.querySelector('b'));
+      return { name: c.ariaLabel, width: c.offsetWidth, fits: words.getBoundingClientRect().width <= c.firstChild.getBoundingClientRect().width - 12 };
+    }),
+  );
+  expect(Math.max(...cards.map((c) => c.width)) - Math.min(...cards.map((c) => c.width))).toBeLessThanOrEqual(1);
+  expect(cards.filter((c) => !c.fits)).toEqual([]);
 });
 
 test('home offers a rematch of the last game, whatever is picked now', async ({ page }) => {

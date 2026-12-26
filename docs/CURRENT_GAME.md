@@ -5,7 +5,7 @@ What Guesswork does on `redesign-v2`. The rules are the same as the live game (`
 ## A game in short
 
 1. Pick one of 40 categories. Each has 21 cards.
-2. Choose 2, 3 or 4 players, optional names (14 characters), an ending rule (3–4 players) and a turn timer.
+2. Choose 2, 3 or 4 players, optional names (14 characters), a game mode and a turn timer, all on one page.
 3. Everyone is dealt a different secret card from the same category and sees it privately, one at a time.
 4. Players take turns with the phone. Questions and answers are spoken out loud; the app does not record them.
 5. Guess your target's card before someone guesses yours.
@@ -29,9 +29,12 @@ Each player hunts the next one in the list, and the last hunts the first. With t
 
 | Players | Ending | How it works |
 | --- | --- | --- |
-| 1 | Duel | First right guess wins. If you run out of cards, the other player wins. |
+| 2 | Duel (default) | First right guess wins. If you run out of cards, the other player wins. |
+| 2 | Best of 3 | First to win two rounds. Player 2 starts round 2. Only the match counts as a win. |
+| 2 | Speed duel | One clock each for the whole game (2, 3 or 5 minutes), running only on your own turns. Run out and you lose. Replaces the turn timer. |
 | 3–4 | Last one standing (default) | A right guess knocks your target out and you take over their target. You choose to use their board or start fresh. If a player runs out of cards, their hunter gets their target with a fresh board. Last player in wins. |
 | 3–4 | First to solve | First right guess wins outright. A player who runs out of cards is skipped but still answers questions. If one player is left, they win. |
+| 3–4 | All against one | A round for each player, who holds the only secret. The others share one board, with the phone in the middle: no passing between turns. A turn is ask, rule out, then guess if you want. Right: 1 point and the round ends. Wrong: you miss your next turn. If the askers run out of cards the holder scores. Most points wins, then fewest wrong guesses, then the win is shared. |
 
 **Timer:** off, 30, 60 or 90 seconds a turn. At zero the turn ends, rule-outs are kept, and an open guess is cancelled. It ticks for the last five seconds.
 
@@ -71,7 +74,7 @@ define('birds', 'Birds', 'Wings, beaks and feathers.', ['Bald Eagle', 'Hawk', /*
 | # | Bug | How to see it |
 | --- | --- | --- |
 | 2 | **The feedback address is a placeholder** (`feedback@example.com`), so feedback goes nowhere. | How to play, Feedback. |
-| 4 | Refreshing on the winner screen counts the same game again in analytics. | By reading `App.jsx`; not observed live. |
+| 2 | Refreshing on the winner screen counts the same game again in analytics. | By reading `App.jsx`; not observed live. |
 
 Fixed on this branch: refreshing to skip the wait before a final guess, the timer running behind "Leave this game?", the cut-off "Full table" label, and tap targets under 44 px. The live game still has all four.
 

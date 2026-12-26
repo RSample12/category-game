@@ -32,6 +32,7 @@ export function soundFor(prev, next) {
   if (next.screen === 'reveal' && prev.revealStep !== next.revealStep) return 'flip';
 
   if (next.screen === 'turn') {
+    if (prev.turn !== next.turn) return 'handoff'; // all against one: straight on to the next asker
     const before = prev.boards[next.current].pending.length;
     const after = next.boards[next.current].pending.length;
     if (after > before) return 'stamp';
