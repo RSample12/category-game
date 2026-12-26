@@ -50,7 +50,7 @@ Each player hunts the next one in the list, and the last hunts the first. With t
 
 ## Starting again
 
-Rematch keeps the category, players and points, and deals new cards. Every game starts with player 1. Home's "Rematch at …" link brings back the last finished game's players, category and settings, whatever is picked now. It is not there until a game has been finished.
+Rematch keeps the category, players and points, and deals new cards. Every game starts with player 1. Home's rematch button (the round arrow beside Play) brings back the last finished game's players, category and settings, whatever is picked now. It is not there until a game has been finished.
 
 ## Category format
 

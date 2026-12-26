@@ -68,23 +68,20 @@ function Home({ s, choose, open, onRules, onRematch }) {
             <CaretRight className="icon" weight="bold" aria-hidden="true" />
           </button>
         </div>
-        <div className="deck-area">
-          <Deck cards={A_TO_Z} chosen={s.categoryId} choose={choose} onPlay={() => open('players')} />
-          <button type="button" className="mixer" aria-label="Surprise me" onClick={() => choose(surprise(s.categoryId))}>
-            <Icon of={Shuffle} />
-          </button>
-        </div>
+        <Deck cards={A_TO_Z} chosen={s.categoryId} choose={choose} onPlay={() => open('players')} />
       </section>
-      <div className="foot dark">
-        <button type="button" className="btn big" onClick={() => open('players')}>
-          Play {getCategory(s.categoryId).name}
-        </button>
+      <div className="foot dark row">
         {s.last && (
-          <button type="button" className="rematch" onClick={onRematch}>
+          <button type="button" className="round" aria-label={`Rematch at ${getCategory(s.last.categoryId).name}`} onClick={onRematch}>
             <ArrowCounterClockwise className="icon" weight="bold" aria-hidden="true" />
-            Rematch at {getCategory(s.last.categoryId).name}
           </button>
         )}
+        <button type="button" className="btn big" aria-label={`Play ${getCategory(s.categoryId).name}`} onClick={() => open('players')}>
+          Play
+        </button>
+        <button type="button" className="round" aria-label="Surprise me" onClick={() => choose(surprise(s.categoryId))}>
+          <Icon of={Shuffle} />
+        </button>
       </div>
     </div>
   );
