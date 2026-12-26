@@ -1,6 +1,6 @@
 import { Eye, EyeSlash } from '@phosphor-icons/react';
 import { getCategory, getItem } from '../data/categories.js';
-import { hunterOf } from '../game/engine.js';
+import { hunterOf, isAllOnOne, revealing } from '../game/engine.js';
 import { nameOf, useSettled } from './shared.jsx';
 import Critter from './Critter.jsx';
 import FitName from './FitName.jsx';
@@ -11,8 +11,9 @@ import Icon from './Icon.jsx';
  * Both share one layout, sized by screen height and never by the words, so nothing moves between taps.
  */
 export default function Reveal({ s, send, tools }) {
-  const p = Math.floor(s.revealStep / 2);
-  const last = p === s.count - 1;
+  const p = revealing(s);
+  const one = isAllOnOne(s);
+  const last = one || p === s.count - 1;
   const showing = s.revealStep % 2 === 1;
   const name = nameOf(s, p);
   const ready = useSettled(s.revealStep);
@@ -20,6 +21,8 @@ export default function Reveal({ s, send, tools }) {
   let note;
   if (!showing) {
     note = `${s.count > 2 ? `Everyone except ${name}` : nameOf(s, 1 - p)}, look away. ${name} is about to see their secret.`;
+  } else if (one) {
+    note = 'Remember it. Everyone will ask you about it. Hide it, then put the phone in the middle.';
   } else if (s.count > 2) {
     note = `Remember it. ${nameOf(s, hunterOf(s, p))} will ask you about it, and you’ll question ${nameOf(s, s.targets[p])}. You can peek again then.`;
   } else {
@@ -30,7 +33,7 @@ export default function Reveal({ s, send, tools }) {
     <div className="screen rays reveal">
       <div className="topbar">
         <span className="grow">
-          Secret {p + 1} of {s.count}
+          {one ? 'Round' : 'Secret'} {p + 1} of {s.count}
         </span>
         {tools}
       </div>

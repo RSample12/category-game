@@ -1,8 +1,8 @@
 import { useRef, useState } from 'react';
-import { ArrowCounterClockwise, CaretDown, CaretLeft, CaretRight, Cards, Crown, Lightning, Sword, Timer, Trophy } from '@phosphor-icons/react';
+import { ArrowCounterClockwise, CaretDown, CaretLeft, CaretRight, Cards, Crown, Lightning, Sword, Timer, Trophy, UsersThree } from '@phosphor-icons/react';
 import { getCategory } from '../data/categories.js';
 import { CATEGORY_ICONS } from '../data/categoryIcons.js';
-import { carriedScores, duelOf, limitOf } from '../game/engine.js';
+import { carriedScores, duelOf, isAllOnOne, limitOf } from '../game/engine.js';
 import Critter from './Critter.jsx';
 import Icon, { Tick } from './Icon.jsx';
 import { cx, nameOf, playersOf } from './shared.jsx';
@@ -16,6 +16,7 @@ const DUELS = [
 const RULES = [
   { id: 'last', name: 'Last one standing', blurb: 'Guess right to knock players out.', icon: Crown, color: 'mint' },
   { id: 'first', name: 'First to solve', blurb: 'The first right guess wins.', icon: Lightning, color: 'yellow' },
+  { id: 'one', name: 'All against one', blurb: 'Race to guess one player’s secret.', icon: UsersThree, color: 'pink' },
 ];
 const TIMERS = [
   { sec: 0, label: 'No limit', aria: 'No limit' },
@@ -122,7 +123,7 @@ export default function Players({ s, send, onBack, onDeal }) {
           </div>
         </section>
         <Clock key={s.count === 2 && s.duel === 'speed'} s={s} send={send} />
-        {s.count > 2 && (
+        {s.count > 2 && !isAllOnOne(s) && (
           <section>
             <h2>Who questions who</h2>
             <div className="ring" role="img" aria-label={players.map((p) => `${nameOf(s, p)} questions ${nameOf(s, ring[p + 1])}`).join(', ')}>
@@ -143,7 +144,7 @@ export default function Players({ s, send, onBack, onDeal }) {
       </div>
       <div className="foot dark">
         <button type="button" className="btn big" onClick={onDeal}>
-          <Icon of={Cards} /> Deal {s.count} cards
+          <Icon of={Cards} /> {isAllOnOne(s) ? 'Deal the first secret' : `Deal ${s.count} cards`}
         </button>
       </div>
     </div>

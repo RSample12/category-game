@@ -53,7 +53,7 @@ a{color:inherit}
 .btn{--lip:var(--shadow);display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:54px;padding:0 12px;border-radius:14px;background:var(--button);box-shadow:0 4px 0 0 var(--lip);font-size:17px;font-weight:800;line-height:22px;text-align:center}
 .btn.big.plain{background:var(--button);color:#fff;--lip:var(--shadow)}
 .btn.tall{min-height:60px;border-radius:18px;font-size:18px}
-.btn.big{min-height:64px;gap:12px;border-radius:18px;background:var(--coral);color:var(--night);--lip:var(--coral-lip);box-shadow:0 5px 0 0 var(--lip);font:400 20px/26px var(--display)}
+.btn.big{min-height:64px;gap:12px;border-radius:18px;background:var(--coral);color:var(--night);--lip:var(--coral-lip);box-shadow:0 5px 0 0 var(--lip);font-size:22px;font-weight:800;line-height:28px}
 .btn.big .icon{width:28px;height:28px}
 .btn.mint{background:var(--mint);color:var(--night);--lip:var(--mint-lip)}
 .square:active,.round:active,.btn:active,.cats button:active,.results button:active,.card:not(.locked):active{transform:translateY(3px);box-shadow:0 1px 0 0 var(--lip)}
@@ -290,6 +290,15 @@ a.step:active{transform:translateY(3px);box-shadow:0 1px 0 0 var(--shadow)}
 .race i{display:block;height:100%;border-radius:8px;background:var(--seat)}
 .race .time{flex:none;min-width:38px;text-align:right;font-size:16px;font-variant-numeric:tabular-nums;color:var(--mint)}
 .race .n{flex:none;min-width:52px;text-align:right;font-size:16px}
+.race[hidden]{display:none}
+.points{width:100%}
+.points .n{text-align:left;font:inherit}
+.points b{flex:none;font-weight:800}
+.has{flex:none;padding:3px 9px;border-radius:8px;background:var(--shadow);font-size:13px;font-weight:700;line-height:18px}
+.over .points{margin-top:14px;padding:8px 14px;border-radius:14px;background:var(--panel)}
+.tied{display:flex;justify-content:center;gap:8px}
+.tied .critter{width:clamp(64px,11dvh,92px)}
+.secrets.single{grid-template-columns:minmax(0,220px)!important;justify-content:center}
 .faceoff{flex:1 1 44px!important;min-height:44px;max-height:290px;container-type:size;margin-top:4px}
 .faceoff>div{position:relative;display:flex;align-items:flex-end;justify-content:space-between;height:100%;padding:0 8%;overflow:hidden;border-radius:20px;background:var(--night)}
 .faceoff p{position:absolute;inset:14px 16px auto;text-align:center;font-size:17px;font-weight:700;line-height:22px}
@@ -351,7 +360,7 @@ a.step:active{transform:translateY(3px);box-shadow:0 1px 0 0 var(--shadow)}
 @keyframes land{from{transform:scale(2.2) rotate(8deg);opacity:0}}
 .guessing .card:not(.locked){border:3px solid var(--coral);padding:0 1px;--lip:var(--coral-lip)}
 .turn .foot{margin-top:auto;padding-top:10px;padding-bottom:max(24px,env(safe-area-inset-bottom))}
-.board+.foot .big{min-height:60px;gap:8px;font-size:18px}
+.board+.foot .big{min-height:60px;gap:8px;font-size:20px}
 .board+.foot .big .icon{width:24px;height:24px}
 
 /* ---------- is that your guess, and who's out ---------- */

@@ -40,6 +40,7 @@ function Rules() {
       <p><b>Speed duel:</b> you each get one clock for the whole game. It only runs on your turns. Run out and you lose.</p>
       <p><b>Last one standing:</b> guess right to knock a player out, then question the next one. For 3 or 4 players.</p>
       <p><b>First to solve:</b> the first right guess wins, even with 3 or 4 players.</p>
+      <p><b>All against one:</b> you take turns holding the only secret. The others share one board, with the phone in the middle. Ask, rule out, and guess in the same turn if you dare: right is a point, wrong misses you a turn. Most points wins. For 3 or 4 players.</p>
       <div className="end">
         <ShareButton where="setup">Share the game</ShareButton>
       </div>

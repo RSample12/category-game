@@ -1,5 +1,5 @@
 import { getCategory, getItem } from '../data/categories.js';
-import { duelOf, remainingIds, hunterOf } from '../game/engine.js';
+import { duelOf, hunterOf, isAllOnOne, remainingIds } from '../game/engine.js';
 import { cx, minutes, nameOf, playersOf, plural, useSettled } from './shared.jsx';
 import Critter from './Critter.jsx';
 import FitName from './FitName.jsx';
@@ -18,9 +18,29 @@ function reportText(s, r) {
     else if (h >= 0) then = ` ${nm(r.p)} still answers ${nm(h)}’s questions.`;
     return `${nm(r.p)} guessed ${item}. Wrong, and that was their last card, so ${nm(r.p)} is out.${then}`;
   }
+  if (r.kind === 'accused' && isAllOnOne(s)) return `${nm(r.p)} guessed ${item}. Wrong, so ${nm(r.p)} misses a turn.`;
   if (r.kind === 'accused') return `${nm(r.p)} guessed ${item}. Wrong.`;
   if (r.count > 0) return `${r.timeUp ? 'Time’s up! ' : ''}${nm(r.p)} ruled out ${plural(r.count, 'card')}.`;
   return r.timeUp ? `Time’s up! ${nm(r.p)} ruled nothing out.` : `${nm(r.p)} asked a question and ruled nothing out.`;
+}
+
+/** All against one: everyone's points, and who holds the secret. */
+export function Points({ s }) {
+  return (
+    <ul className="race points" aria-label="Points">
+      {playersOf(s).map((q) => (
+        <li key={q} className={`p${q}`}>
+          <Critter p={q} />
+          <span className="grow">
+            <FitName text={nameOf(s, q)} maxLines={1} min={11} oneLineFloor={0.5} />
+          </span>
+          {s.screen !== 'over' && q === s.round && <span className="has">Has the secret</span>}
+          {s.screen !== 'over' && s.skip[q] && <span className="has">Misses a turn</span>}
+          <b>{plural(s.points[q], 'point')}</b>
+        </li>
+      ))}
+    </ul>
+  );
 }
 
 /** Between turns: the phone changes hands here, with nothing secret on screen. */
@@ -33,16 +53,17 @@ export default function Handoff({ s, send, tools }) {
   const ready = useSettled(s.turn);
   const name = nameOf(s, p);
   const kind = duelOf(s);
+  const one = isAllOnOne(s);
   const usedBy = (q) => (q === p ? s.spent : s.used[q]);
   return (
     <div className="screen rays pass">
       <div className="topbar">
-        <span className="grow">{kind === 'bo3' ? `Round ${s.rounds[0] + s.rounds[1] + 1}, turn ${s.turn}` : `Turn ${s.turn}`}</span>
+        <span className="grow">{one ? `Round ${s.round + 1} of ${s.count}` : kind === 'bo3' ? `Round ${s.rounds[0] + s.rounds[1] + 1}, turn ${s.turn}` : `Turn ${s.turn}`}</span>
         {tools}
       </div>
       <header>
         <h1>
-          <span>Pass to</span> <FitName className="name" text={name} maxLines={1} min={18} oneLineFloor={0.4} />
+          <span>{one ? (r ? 'Next up' : 'Phone in the middle! First up') : 'Pass to'}</span> <FitName className="name" text={name} maxLines={1} min={18} oneLineFloor={0.4} />
         </h1>
         <Critter p={p} />
       </header>
@@ -54,8 +75,9 @@ export default function Handoff({ s, send, tools }) {
           </p>
         )}
         {/* Everyone's cards left, you first. The shortest bar is closest to a guess. */}
-        <ul className="race" aria-label="Cards left">
-          {order.map((q) => {
+        {one && <Points s={s} />}
+        <ul className="race" aria-label="Cards left" hidden={one}>
+          {!one && order.map((q) => {
             const left = remainingIds(s, q).length;
             return (
               <li key={q} className={`p${q}`}>
@@ -81,7 +103,7 @@ export default function Handoff({ s, send, tools }) {
         <div className="faceoff">
           <div>
             <p>
-              You’re questioning <FitName className="name" text={nameOf(s, s.targets[p])} maxLines={1} min={16} oneLineFloor={0.5} />
+              {one ? 'Everyone against' : 'You’re questioning'} <FitName className="name" text={nameOf(s, s.targets[p])} maxLines={1} min={16} oneLineFloor={0.5} />
             </p>
             <Critter p={p} />
             <span className="bubble" aria-hidden="true">?</span>

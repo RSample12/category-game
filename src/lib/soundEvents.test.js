@@ -102,3 +102,8 @@ test('new spots: start my turn, going home, mode switches, calling off a guess',
   assert.equal(soundFor({ ...t, mode: 'guess' }, t), 'elimmode');
   assert.equal(soundFor({ ...t, mode: 'guess', sheet: { type: 'guess' } }, { ...t, mode: 'guess' }), 'close');
 });
+
+test('all against one: straight on to the next asker chimes, stamps or not', () => {
+  let s = run(createInitialState({ count: 3, rules: 'one' }), { type: 'DEAL', secrets: IDS.slice(0, 3) }, { type: 'DEAL_DONE' }, { type: 'REVEAL_NEXT' }, { type: 'REVEAL_NEXT' }, { type: 'START_TURN' }, { type: 'TAP_ITEM', id: IDS[4] });
+  assert.equal(soundFor(s, reducer(s, { type: 'END_TURN' })), 'handoff');
+});

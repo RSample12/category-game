@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { deal, endTurn, guess, startTurn } from './play.js';
+import { deal, endTurn, guess, ruleOut, startTurn } from './play.js';
 
 const SNAP = process.env.SNAP; // a folder: save a picture of every new screen
 const snap = (page, name) => SNAP && page.waitForTimeout(1200).then(() => page.screenshot({ path: `${SNAP}/M-${page.viewportSize().height}-${name}.png` }));
@@ -77,4 +77,48 @@ test('3 players: first to solve', async ({ page }) => {
   await startTurn(page);
   await guess(page, second);
   await expect(page.getByRole('heading', { name: 'Player 1 wins!' })).toBeVisible();
+});
+
+test('3 players: all against one, all the way to the winner', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: /^Play / }).click();
+  await page.getByRole('radio', { name: '3 players' }).click();
+  await page.getByRole('radio', { name: /^All against one/ }).click();
+  await snap(page, 'one-setup');
+  await page.getByRole('button', { name: 'Deal the first secret' }).click();
+  for (let round = 1; round <= 3; round += 1) {
+    await page.getByRole('button', { name: 'Show my secret' }).click();
+    const secret = (await page.getByRole('img', { name: /^Your secret is / }).getAttribute('aria-label')).replace('Your secret is ', '');
+    await expect(page.getByText(`Round ${round} of 3`)).toBeVisible();
+    if (round === 1) await snap(page, 'one-secret');
+    await page.getByRole('button', { name: 'Hide it' }).click();
+    if (round === 1) await snap(page, 'one-start');
+    await startTurn(page);
+    if (round === 1) {
+      await ruleOut(page, 3, secret);
+      await snap(page, 'one-turn');
+      await page.getByRole('button', { name: 'Lock 3 and end turn' }).dblclick(); // the second tap must not end the next turn
+      await expect(page.getByRole('heading', { name: 'Player 3' })).toBeVisible();
+      await page.waitForTimeout(600);
+      await expect(page.getByRole('heading', { name: 'Player 3' })).toBeVisible();
+      await ruleOut(page, 1, secret);
+      const wrong = (await page.locator('.board button:not([disabled]) .nm').allTextContents()).at(-1);
+      const other = wrong === secret ? (await page.locator('.board button:not([disabled]) .nm').allTextContents()).at(-2) : wrong;
+      await guess(page, other);
+      await expect(page.getByText(`Player 3 guessed ${other}. Wrong, so Player 3 misses a turn.`)).toBeVisible();
+      await snap(page, 'one-wrong');
+      await page.reload();
+      await startTurn(page);
+    }
+    await guess(page, secret);
+    if (round < 3) {
+      await expect(page.getByRole('heading', { name: new RegExp(`wins round ${round}!`) })).toBeVisible();
+      await expect(page.locator('.secrets li')).toHaveCount(1); // the other secrets are still to come
+      if (round === 1) await snap(page, 'one-round');
+      await page.getByRole('button', { name: `Deal round ${round + 1}` }).click();
+    }
+  }
+  await expect(page.getByRole('heading', { name: 'It’s a tie!' }).or(page.getByRole('heading', { name: /wins!$/ }))).toBeVisible();
+  await snap(page, 'one-over');
+  await expect(page.getByRole('button', { name: /^Rematch/ })).toBeVisible();
 });

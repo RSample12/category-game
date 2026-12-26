@@ -150,6 +150,7 @@ test('home: the card in the middle of the deck is the one Play names', async ({ 
   };
   await expect(deck.getByRole('radio')).toHaveCount(40);
   expect(await agrees()).toBe('Dog Breeds');
+  await expect(deck.getByRole('radio', { checked: true })).toHaveAttribute('data-d', /^-?0\.000$/); // at rest: no tint, name solid
   await deck.evaluate((d) => d.scrollBy({ left: 470, behavior: 'smooth' })); // what a swipe does
   await expect(page.getByRole('button', { name: 'Play Dog Breeds' })).toHaveCount(0);
   await page.waitForTimeout(600);

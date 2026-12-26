@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Cards, Crosshair, Lock, Stamp } from '@phosphor-icons/react';
 import { getCategory, getItem } from '../data/categories.js';
-import { aliveCount, limitOf, remainingIds } from '../game/engine.js';
-import { cx, minutes, nameOf, plural } from './shared.jsx';
+import { aliveCount, isAllOnOne, limitOf, remainingIds } from '../game/engine.js';
+import { cx, minutes, nameOf, plural, useSettled } from './shared.jsx';
 import { play } from '../lib/sound.js';
 import { buzz } from '../lib/haptics.js';
 import Critter from './Critter.jsx';
@@ -82,6 +82,7 @@ function Confirm({ s, send, elapsed }) {
   const item = getItem(s.categoryId, s.sheet.itemId);
   const target = s.targets[s.current];
   const opp = nameOf(s, target);
+  const one = isAllOnOne(s);
   const last = remainingIds(s, s.current).length === 1;
   const knocksOut = s.count > 2 && s.rules === 'last' && aliveCount(s) > 2;
   useEffect(() => {
@@ -101,8 +102,8 @@ function Confirm({ s, send, elapsed }) {
           <FitName text={item.name} maxLines={3} min={16} oneLineFloor={0.6} />
         </div>
         <div className="then" id="sure-then">
-          <p>{last ? 'It’s your last card.' : knocksOut ? `Right, and ${opp} is out.` : 'Right, and you win.'}</p>
-          <p>{last ? `Wrong, and you ${s.count > 2 ? 'are out' : 'lose'}.` : 'Wrong, and your turn ends.'}</p>
+          <p>{one ? 'Right, and you score a point.' : last ? 'It’s your last card.' : knocksOut ? `Right, and ${opp} is out.` : 'Right, and you win.'}</p>
+          <p>{one ? (last ? `Wrong, and ${opp} scores.` : 'Wrong, and you miss your next turn.') : last ? `Wrong, and you ${s.count > 2 ? 'are out' : 'lose'}.` : 'Wrong, and your turn ends.'}</p>
         </div>
       </div>
       <div className="foot">
@@ -188,6 +189,9 @@ export default function Turn({ s, send, tools, paused }) {
     asked.current = null;
   }, [sheet]);
 
+  const one = isAllOnOne(s); // one board for every asker, and the phone doesn't change hands
+  const ready = useSettled(s.turn) || !one; // so a double tap on End turn can't end the next one too
+
   if (sheet === 'takeover') return <KnockedOut s={s} send={send} tools={tools} />;
 
   const p = s.current;
@@ -207,6 +211,8 @@ export default function Turn({ s, send, tools, paused }) {
         <p>Tap the card you think {opp} has.</p>
       </>
     );
+  } else if (one && (pending || left === 1)) {
+    tip = <p>{left === 1 ? 'One card left. Go on, guess it!' : 'Think you know? You can still guess. Wrong, and you miss a turn.'}</p>;
   } else if (pending) {
     tip = <p>{left === 1 ? 'One card left. End your turn, then guess it on your next one.' : 'Tap a stamped card to undo it before you lock.'}</p>;
   } else {
@@ -247,8 +253,8 @@ export default function Turn({ s, send, tools, paused }) {
               <button type="button" aria-pressed={!guessing} onClick={() => send({ type: 'SET_MODE', mode: 'elim' })}>
                 <Icon of={Stamp} /> Rule out
               </button>
-              <button type="button" className="hot" aria-pressed={guessing} disabled={pending > 0} onClick={() => send({ type: 'SET_MODE', mode: 'guess' })}>
-                <Icon of={pending ? Lock : Crosshair} /> {pending ? 'Guess next turn' : 'Guess'}
+              <button type="button" className="hot" aria-pressed={guessing} disabled={pending > 0 && !one} onClick={() => send({ type: 'SET_MODE', mode: 'guess' })}>
+                <Icon of={pending && !one ? Lock : Crosshair} /> {pending && !one ? 'Guess next turn' : 'Guess'}
               </button>
             </div>
             <div className={cx('tip', opp.length > 8 && 'long')}>{tip}</div>
@@ -264,7 +270,7 @@ export default function Turn({ s, send, tools, paused }) {
                   type="button"
                   data-id={id}
                   className={cx('card', wordSize(name), locked && 'locked', out && 'out', s.justId === id && 'just')}
-                  disabled={locked}
+                  disabled={locked || (guessing && out)}
                   aria-label={`${name}${wrong ? ', guessed wrong' : locked ? ', ruled out' : out ? ', ruled out this turn, tap to undo' : ''}`}
                   onClick={() => send({ type: 'TAP_ITEM', id })}
                 >
@@ -280,7 +286,7 @@ export default function Turn({ s, send, tools, paused }) {
                 <Icon of={Stamp} /> Back to ruling out
               </button>
             ) : (
-              <button type="button" className="btn big" onClick={() => send({ type: 'END_TURN', ms: elapsed() })}>
+              <button type="button" className="btn big" disabled={!ready} onClick={() => send({ type: 'END_TURN', ms: elapsed() })}>
                 <Icon of={Lock} /> {pending ? `Lock ${pending} and end turn` : 'End turn'}
               </button>
             )}

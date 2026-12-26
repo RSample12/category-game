@@ -6,8 +6,10 @@ import {
   serialize,
   dealSecrets,
   remainingIds,
+  isAllOnOne,
   limitOf,
   midMatch,
+  revealing,
 } from './game/engine.js';
 import { getCategory } from './data/categories.js';
 import { buzz } from './lib/haptics.js';
@@ -46,8 +48,8 @@ function announcement(s) {
     case 'dealing': return 'Dealing cards.';
     case 'reveal':
       return s.revealStep % 2 === 0
-        ? `Hand the phone to ${nameOf(s, Math.floor(s.revealStep / 2))}.`
-        : `${nameOf(s, Math.floor(s.revealStep / 2))}, your secret is on screen.`;
+        ? `Hand the phone to ${nameOf(s, revealing(s))}.`
+        : `${nameOf(s, revealing(s))}, your secret is on screen.`;
     case 'handoff': return `Pass the phone to ${nameOf(s, s.current)}.`;
     case 'turn':
       return `${nameOf(s, s.current)}'s turn, questioning ${nameOf(s, s.targets[s.current])}. ${remainingIds(s, s.current).length} cards left.`;
@@ -168,11 +170,11 @@ export default function App() {
       play('open');
       go('rules');
     }} />; break;
-    case 'dealing': view = <Dealing count={state.count} categoryName={getCategory(state.categoryId).name} />; break;
+    case 'dealing': view = <Dealing one={isAllOnOne(state)} count={state.count} categoryName={getCategory(state.categoryId).name} />; break;
     case 'reveal': view = <Reveal s={state} send={send} tools={tools} />; break;
     case 'handoff': view = <Handoff s={state} send={send} tools={tools} />; break;
-    case 'turn': view = <Turn s={state} send={send} tools={tools} paused={leaving || !!page} />; break;
-    case 'over': view = <Over s={state} send={send} tools={tools} onRematch={() => deal('REMATCH')} onNextRound={() => send({ type: 'NEXT_ROUND', ...dealSecrets(state.categoryId, 2) })} />; break;
+    case 'turn': view = <Turn key={state.turn} s={state} send={send} tools={tools} paused={leaving || !!page} />; break;
+    case 'over': view = <Over s={state} send={send} tools={tools} onRematch={() => deal('REMATCH')} onNextRound={() => send({ type: 'NEXT_ROUND', ...dealSecrets(state.categoryId, state.count) })} />; break;
     default: view = null;
   }
 
@@ -191,7 +193,7 @@ export default function App() {
       {shownPage && <Info page={shownPage} go={go} onBack={close} closing={!page} />}
       {leaving && (
         <LeaveGame
-          p={state.screen === 'reveal' ? Math.floor(state.revealStep / 2) : state.current}
+          p={state.screen === 'reveal' ? revealing(state) : state.current}
           onStay={stay}
           onLeave={() => {
             setLeaving(false);

@@ -34,6 +34,7 @@ Each player hunts the next one in the list, and the last hunts the first. With t
 | 2 | Speed duel | One clock each for the whole game (2, 3 or 5 minutes), running only on your own turns. Run out and you lose. Replaces the turn timer. |
 | 3–4 | Last one standing (default) | A right guess knocks your target out and you take over their target. You choose to use their board or start fresh. If a player runs out of cards, their hunter gets their target with a fresh board. Last player in wins. |
 | 3–4 | First to solve | First right guess wins outright. A player who runs out of cards is skipped but still answers questions. If one player is left, they win. |
+| 3–4 | All against one | A round for each player, who holds the only secret. The others share one board, with the phone in the middle: no passing between turns. A turn is ask, rule out, then guess if you want. Right: 1 point and the round ends. Wrong: you miss your next turn. If the askers run out of cards the holder scores. Most points wins, then fewest wrong guesses, then the win is shared. |
 
 **Timer:** off, 30, 60 or 90 seconds a turn. At zero the turn ends, rule-outs are kept, and an open guess is cancelled. It ticks for the last five seconds.
 

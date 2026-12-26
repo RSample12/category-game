@@ -34,8 +34,10 @@ export default function Deck({ cards, chosen, choose, onPlay }) {
   const going = useRef(false); // moving by itself: the cards it passes are not choices
 
   const xOf = (i) => {
-    const { firstChild: a, lastChild: z } = row.current; // exact: a card can be 212.4px wide
-    return (i * (z.getBoundingClientRect().left - a.getBoundingClientRect().left)) / (cards.length - 1);
+    // From the first card to the last, because a card can be 212.4px wide and offsetLeft is whole.
+    // Not getBoundingClientRect: that changes while the opening animation scales the screen.
+    const { firstChild: a, lastChild: z } = row.current;
+    return (i * (z.offsetLeft - a.offsetLeft)) / (cards.length - 1);
   };
   const paint = () => {
     let pos = row.current.scrollLeft / xOf(1);

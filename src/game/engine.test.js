@@ -539,3 +539,68 @@ test('duel settings: kept through home, rematch and old saves, ignored with 3 pl
   t = run(t, { type: 'TIME_UP' });
   assert.deepEqual([t.screen, t.spent], ['handoff', 0]);
 });
+
+const three = (more) => {
+  const s = run(createInitialState({ count: 3, rules: 'one', ...more }), { type: 'DEAL', secrets: ITEMS.slice(0, 3) }, { type: 'DEAL_DONE' });
+  return run(s, { type: 'REVEAL_NEXT' }, { type: 'REVEAL_NEXT' }, { type: 'START_TURN' });
+};
+const nextRound = (s) => run(s, { type: 'NEXT_ROUND' }, { type: 'DEAL_DONE' }, { type: 'REVEAL_NEXT' }, { type: 'REVEAL_NEXT' }, { type: 'START_TURN' });
+
+test('all against one: only the holder sees a secret, askers share a board and go straight on', () => {
+  let s = three();
+  assert.deepEqual([s.screen, s.round, s.current, s.targets], ['turn', 0, 1, [0, 0, 0]]);
+  s = run(s, ...tap(ITEMS[5]), { type: 'END_TURN' });
+  assert.deepEqual([s.screen, s.current, s.spent], ['turn', 2, 0]);
+  assert.deepEqual(s.boards[2].locked, [ITEMS[5]]);
+  s = run(s, { type: 'END_TURN' });
+  assert.equal(s.current, 1); // never the holder
+  assert.equal(run(s, { type: 'TIME_UP' }).screen, 'handoff');
+});
+
+test('all against one: rule out and guess in one turn; a wrong guess misses a turn', () => {
+  let s = run(three(), ...tap(ITEMS[5]), ...guessIt(ITEMS[6]));
+  assert.deepEqual([s.screen, s.current, s.skip[1], s.wrongs[1]], ['handoff', 2, true, 1]);
+  assert.deepEqual(s.boards[0].locked, [ITEMS[5], ITEMS[6]]);
+  s = run(restoreState(serialize(s)), { type: 'START_TURN' }, { type: 'END_TURN' });
+  assert.deepEqual([s.current, s.skip[1]], [2, false]);
+  s = run(s, { type: 'END_TURN' });
+  assert.equal(s.current, 1);
+  // everyone skipped at once: it still goes round
+  s = run(three(), ...guessIt(ITEMS[6]), { type: 'START_TURN' }, ...guessIt(ITEMS[7]));
+  assert.deepEqual([s.current, s.skip], [1, [false, false, false, false]]);
+});
+
+test('all against one: a round each, points decide, one win at the end', () => {
+  let s = run(three(), ...guessIt(ITEMS[0]));
+  assert.deepEqual([s.screen, s.winner, s.points, midMatch(s), s.last], ['over', 1, [0, 1, 0, 0], true, null]);
+  s = nextRound(restoreState(serialize(s)));
+  assert.deepEqual([s.round, s.current, s.boards[0].locked], [1, 2, []]);
+  s = nextRound(run(s, { type: 'END_TURN' }, ...guessIt(ITEMS[1])));
+  assert.deepEqual([s.round, s.current, s.points], [2, 0, [1, 1, 0, 0]]);
+  s = run(s, ...guessIt(ITEMS[2]));
+  assert.deepEqual([midMatch(s), s.winner, s.tied, s.scores, s.last.rules], [false, 0, null, [1, 0, 0, 0], 'one']);
+  assert.equal(run(s, { type: 'NEXT_ROUND', secrets: ITEMS.slice(0, 3) }), s);
+});
+
+test('all against one: ties go to fewer wrong guesses, then are shared; out of cards scores for the holder', () => {
+  const level = (first) => {
+    let s = run(three(), ...first, ...guessIt(ITEMS[0]));
+    const one = s.winner;
+    s = nextRound(s);
+    s = nextRound(run(s, ...guessIt(ITEMS[1])));
+    return [one, run(s, { type: 'END_TURN' }, ...(one === 1 ? [] : [{ type: 'END_TURN' }]), ...guessIt(ITEMS[2]))];
+  };
+  let [, s] = level([]);
+  assert.deepEqual([s.points, s.winner], [[0, 2, 1, 0], 1]);
+  s = run(three(), ...guessIt(ITEMS[0]));
+  s = run(nextRound(s), ...guessIt(ITEMS[1]));
+  s = run(nextRound(s), ...guessIt(ITEMS[2]));
+  assert.deepEqual([s.points, s.tied, s.scores], [[1, 1, 1, 0], [0, 1, 2], [1, 1, 1, 0]]);
+  s = run(three(), ...guessIt(ITEMS[9]), { type: 'START_TURN' }, { type: 'END_TURN' }, { type: 'END_TURN' }, ...guessIt(ITEMS[0]));
+  s = run(nextRound(s), ...guessIt(ITEMS[1]));
+  s = run(nextRound(s), ...guessIt(ITEMS[2]));
+  assert.deepEqual([s.points, s.tied, s.winner], [[1, 1, 1, 0], [0, 2], 0]);
+  // the askers stamp the secret by mistake, down to one wrong card
+  s = run(three(), ...tap(...ITEMS.slice(0, -1)), ...guessIt(ITEMS.at(-1)));
+  assert.deepEqual([s.screen, s.winner, s.reason, s.points], ['over', 0, 'exhausted', [1, 0, 0, 0]]);
+});
