@@ -120,6 +120,8 @@ html:has(.home),body:has(.home),.home .fill{overscroll-behavior-y:auto}
 .home h2{font:400 24px/30px var(--display)}
 .ask{display:flex;align-items:center;gap:10px}
 .ask h2{flex:1;min-width:0;font-size:min(6vw,24px);line-height:1.2;white-space:nowrap}
+@media (max-width:374px){.ask h2{font-size:18px}}
+@media (max-width:350px){.ask h2{font-size:20px;white-space:normal}}
 .home .all{width:auto;min-height:48px;gap:6px;padding:0 12px 0 16px;font-size:16px;white-space:nowrap}
 .all .icon{width:16px;height:16px}
 /* The deck. Each card is a full-height button; what you see is the .face inside it, so shrinking
@@ -143,6 +145,27 @@ html:has(.home),body:has(.home),.home .fill{overscroll-behavior-y:auto}
 .row .big{flex:1;font-size:26px}
 .round{--lip:var(--shadow);flex:none;display:grid;place-items:center;width:62px;height:62px;border-radius:50%;background:var(--button);box-shadow:0 4px 0 0 var(--lip)}
 .round .icon{width:28px;height:28px}
+
+/* ---------- one phone or online ---------- */
+.btn.big.mint{background:var(--mint);--lip:var(--mint-lip)}
+.pair .big{gap:8px;padding:0 8px;font-size:clamp(17px,5.1vw,20px);white-space:nowrap}
+.pair .big .icon{width:26px;height:26px}
+.quiet{display:flex;margin:-8px 0 -14px}
+.quiet button{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;border-radius:14px;font-size:17px;font-weight:700}
+.quiet .icon{width:22px;height:22px}
+
+/* ---------- inside a category ---------- */
+.inside{position:fixed;z-index:4;inset:0;width:100%;animation:inside .24s cubic-bezier(.2,.9,.3,1)}
+@keyframes inside{from{opacity:0;transform:scale(.9)}}
+.inside .titlebar{gap:12px}
+.inside .titlebar h1{max-width:100%;font-size:21px;line-height:27px}
+.inside .titlebar .long{font-size:17px;line-height:21px}
+.inside .titlebar .two span{font-size:15px;line-height:19px}
+.inside .tile{flex:none;display:grid;place-items:center;width:48px;height:48px;border-radius:14px;background:var(--c);color:var(--night)}
+.inside .tile .icon{width:34px;height:34px}
+.inside .board{max-height:none}
+.inside .card{--lip:var(--shadow)}
+.inside .card:active{transform:none!important;box-shadow:0 4px 0 0 var(--lip)!important}
 
 /* ---------- category list ---------- */
 .picker-top{flex:none;display:grid;grid-template:"back title mix" 48px "search search search" 52px "filters filters filters" auto/48px 1fr 48px;gap:12px;padding:max(16px,env(safe-area-inset-top)) 16px 12px}
@@ -424,6 +447,56 @@ a.step:active{transform:translateY(3px);box-shadow:0 1px 0 0 var(--shadow)}
 .over .foot .big{min-height:60px}
 .over .foot .btn:not(.big){min-height:52px;padding:0 8px;font-size:16px}
 
+/* ---------- playing in a room ---------- */
+.room{display:flex;flex-direction:column;gap:14px;padding:10px 16px 16px}
+.room>*{flex:none}
+.room .say,.invite .say{font-size:16px;line-height:21px}
+.code{display:flex;justify-content:center;gap:8px;padding:4px 0 6px}
+.code b{display:grid;place-items:center;width:clamp(56px,17vw,72px);height:clamp(64px,10.6dvh,84px);border-radius:16px;background:#fff;color:var(--night);box-shadow:0 5px 0 0 var(--shadow);font:400 clamp(34px,10vw,44px)/1 var(--display);rotate:-4deg}
+.code b:nth-child(even){rotate:4deg}
+.code b:nth-child(3){rotate:-2deg}
+.code b:nth-child(1):not(.none){background:var(--mint)}
+.code b:nth-child(2):not(.none){background:var(--coral)}
+.code .none{background:var(--night);box-shadow:inset 0 0 0 3px var(--button)}
+.codebox{position:relative;display:block;padding-top:12px;text-align:center;font-size:19px;font-weight:700}
+.codebox .code{padding-top:16px}
+.codebox input{position:absolute;inset:0;width:100%;height:100%;border:0;opacity:0;font-size:18px}
+.codebox:focus-within .none{box-shadow:inset 0 0 0 3px var(--mint)}
+.who{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.who li{display:flex;flex-direction:column;align-items:center;min-width:0;padding:12px 8px;border-radius:18px;background:var(--night);font-size:15px;font-weight:600;line-height:20px;text-align:center}
+.who .critter,.who .empty{width:clamp(56px,9.4dvh,80px);height:clamp(56px,9.4dvh,80px);margin-bottom:6px}
+.who .empty{display:grid;place-items:center;color:var(--off-text);font:400 40px/1 var(--display)}
+.who .wait{background:none;box-shadow:inset 0 0 0 2px #6a53c4}
+.who b,.who input{width:100%;height:32px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:18px;font-weight:800;line-height:32px}
+.who input{padding:0 4px;border:0;border-radius:8px;outline:none;background:var(--button);text-align:center}
+.who input:focus{box-shadow:0 0 0 3px var(--mint)}
+.option{display:flex;align-items:center;gap:12px;width:100%;min-height:62px;padding:8px 14px;border-radius:16px;background:var(--button);box-shadow:0 4px 0 0 var(--shadow);text-align:left}
+.option .icon:first-child{width:32px;height:32px}
+.option .two span{font-size:14px;line-height:18px}
+.option b{font-size:18px;font-weight:800;line-height:23px}
+.btn.big:disabled{background:var(--button);color:#cfc4f2;--lip:var(--shadow);font-size:18px}
+.invite{--y:32dvh}
+.invite .fill{display:flex;flex-direction:column;align-items:center;gap:0;padding:0 16px 12px;text-align:center}
+.invite .fill>*{flex:none}
+.invite h1{width:100%;padding:8px 0 12px;font:400 32px/40px var(--display)}
+.invite .fill>.critter{width:clamp(84px,16dvh,140px)}
+.lot{display:flex;align-items:center;gap:14px;width:100%;padding:10px 12px;border-radius:18px;background:var(--panel)}
+.lot .tile{flex:none;display:grid;place-items:center;width:58px;height:58px;border-radius:14px;background:var(--c);color:var(--night)}
+.lot .tile .icon{width:40px;height:40px}
+.lot b{font-size:20px;line-height:25px}
+.lot .two span{font-size:15px;line-height:20px}
+.invite .names{width:100%;grid-template-columns:1fr;padding:18px 0 14px}
+.news{font-weight:700;line-height:21px;overflow-wrap:anywhere}
+.waiting .card{--lip:#a393db}
+.waiting .card:active{transform:none!important;box-shadow:0 4px 0 0 var(--lip)!important}
+.waiting .card.locked:active{box-shadow:none!important}
+.next{display:flex;align-items:center;justify-content:center;gap:8px;min-height:52px;border-radius:16px;background:var(--panel);font-size:17px;font-weight:700}
+.flash{position:fixed;z-index:6;top:max(12px,env(safe-area-inset-top));left:50%;width:min(calc(100% - 32px),488px);translate:-50% 0;padding:14px 16px;border-radius:16px;background:var(--mint);color:var(--night);box-shadow:0 5px 0 0 var(--mint-lip);font-size:18px;font-weight:800;line-height:23px;text-align:center;pointer-events:none;overflow-wrap:anywhere;animation:drop .3s cubic-bezier(.2,1.3,.4,1)}
+.flash.bad{background:#fff;box-shadow:0 5px 0 0 var(--shadow)}
+@keyframes drop{from{transform:translateY(-120%)}}
+.ready{display:flex;align-items:center;justify-content:center;gap:8px;padding:10px 16px;border-radius:14px;background:var(--mint);color:var(--night);font-weight:800;line-height:21px;animation:drop .3s ease-out}
+.over .ready{flex:none}
+
 /* ---------- small and odd screens ---------- */
 @media (max-height:800px){
   .form{gap:11px}
@@ -490,7 +563,7 @@ a.step:active{transform:translateY(3px);box-shadow:0 1px 0 0 var(--shadow)}
 /* A phone on its side: let the whole screen scroll instead of squeezing the middle. */
 @media (max-height:480px){
   .screen{height:auto;min-height:100dvh;overflow:visible}
-  .leave,.info{height:100dvh;overflow:auto}
+  .leave,.info,.inside{height:100dvh;overflow:auto}
   .fill,.confirm{flex:none}
   .fill{overflow:visible}
   .board{max-height:none;grid-template-rows:none;grid-auto-rows:44px}

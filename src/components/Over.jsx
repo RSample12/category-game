@@ -41,7 +41,8 @@ function Stats({ s }) {
 /** All against one: level on points, but fewer wrong guesses. */
 const winsOnGuesses = (s) => s.points.filter((n) => n === s.points[s.winner]).length > 1;
 
-export default function Over({ s, send, onRematch, onNextRound, tools }) {
+/** `children` replace the buttons, for a game in a room. */
+export default function Over({ s, send, onRematch, onNextRound, tools, children }) {
   const w = s.winner;
   const solved = s.reason === 'solved';
   const players = playersOf(s);
@@ -145,7 +146,9 @@ export default function Over({ s, send, onRematch, onNextRound, tools }) {
         )}
         {!one && <Stats s={s} />}
       </div>
-      {more ? (
+      {children ? (
+        <div className="foot">{children}</div>
+      ) : more ? (
         <div className="foot">
           <button type="button" className="btn big" onClick={onNextRound}>
             <Icon of={Cards} /> Deal round {nextUp}

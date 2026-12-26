@@ -1,11 +1,11 @@
 # Guesswork
 
-Pass-and-play guessing game for 2–4 people on one phone. React + Vite, no backend, hosted on Vercel.
+Guessing game for 2–4 people on one phone, or 2 people with a phone each. React + Vite on Vercel; online rooms run on Supabase (project `guesswork`).
 What the game does today: `docs/CURRENT_GAME.md`. The README is out of date; trust that file instead.
 
 ## Rules
 
-- Work on `redesign-v2`. Never push to or merge into `main`: it is the live game.
+- Work on a branch. Never push to or merge into `main` unless the owner says to ship: it is the live game.
 - `backup-before-redesign-v2` is the untouched copy of the game before the redesign. Never push to it.
 - Keep React + Vite. No game engine.
 - The owner reads on a phone: keep summaries short and in plain words.
@@ -39,6 +39,9 @@ Before every push: `npm run build`, `npm run test:all`.
 src/game/engine.js        every rule, as a pure reducer. No React, no randomness.
 src/data/categories.js    all category content; categoryIcons.js holds one Phosphor icon per category
 src/components/           one component per screen, plus shared buttons
+src/online/               playing in a room: screens (Online.jsx), this phone's seat (useRoom.js), the server's address (api.js)
+server/rooms.js           the room server's logic; the only code that sees both secrets. server/dev.js runs it locally
+supabase/                 the database table and the deployed function around server/rooms.js. See docs/ONLINE.md
 src/lib/                  sound, haptics, sharing, analytics, category search
 src/styles/app.css        all styles
 src/assets/               the game's Critters, sun rays and recorded sounds

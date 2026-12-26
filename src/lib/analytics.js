@@ -10,7 +10,7 @@ import { inject, track } from '@vercel/analytics';
 
 export function startAnalytics() {
   try {
-    if (import.meta.env.PROD) inject({ mode: 'production' });
+    if (import.meta.env.PROD) inject({ mode: 'production', beforeSend: (e) => ({ ...e, url: e.url.replace(/([?&])room=[^&#]*/i, '$1room') }) }); // a room's code stays private;
   } catch {
     /* analytics is optional */
   }

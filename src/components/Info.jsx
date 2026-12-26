@@ -41,6 +41,7 @@ function Rules() {
       <p><b>Last one standing:</b> guess right to knock a player out, then question the next one. For 3 or 4 players.</p>
       <p><b>First to solve:</b> the first right guess wins, even with 3 or 4 players.</p>
       <p><b>All against one:</b> you take turns holding the only secret. The others share one board, with the phone in the middle. Ask, rule out, and guess in the same turn if you dare: right is a point, wrong misses you a turn. Most points wins. For 3 or 4 players.</p>
+      <p><b>Online:</b> a phone each, for 2 players. Pick a category, tap Online and send your friend the link. Ask your questions out loud, in the same room or on a call.</p>
       <div className="end">
         <ShareButton where="setup">Share the game</ShareButton>
       </div>
@@ -51,7 +52,7 @@ function Rules() {
 function About() {
   return (
     <>
-      <p className="lede">A guessing game for 2–4 players. One phone, passed around the table. Work out someone’s secret card before someone works out yours.</p>
+      <p className="lede">A guessing game for 2–4 players. Pass one phone around the table, or play a friend with a phone each. Work out someone’s secret card before someone works out yours.</p>
       <p>Free to play, with no account and no ads.</p>
       <h2>Made with</h2>
       <p>
@@ -66,17 +67,19 @@ function About() {
 function Privacy() {
   return (
     <>
-      <p className="lede">Your game stays on your phone. We only count anonymous visits.</p>
-      <p>Guesswork has no accounts, no ads and no sign-up. It does not ask for or collect personal information.</p>
+      <p className="lede">On one phone, your game stays on your phone. Playing online, the room is kept only while it’s open.</p>
+      <p>Guesswork has no accounts, no ads and no sign-up. The only thing you type is a name for yourself, and it can be anything.</p>
       <h2>What stays on your phone</h2>
-      <p>To let you resume a game after a refresh, the game saves its current state in your browser’s local storage: the player names you typed, the category, the current round, and who won your last game and everyone’s wins. Your sound setting is saved the same way. This information never leaves your device. You can erase it any time by clearing this site’s data in your browser settings.</p>
+      <p>To let you resume a game after a refresh, the game saves its current state in your browser’s local storage: the player names you typed, the category, the current round, and who won your last game and everyone’s wins. Your sound setting is saved the same way. None of that leaves your device. You can erase it any time by clearing this site’s data in your browser settings.</p>
+      <h2>When you play online</h2>
+      <p>Two phones need somewhere to meet, so a room is kept on a server run by Supabase, in the United States. It holds the names you both typed, the category, the cards and boards, and who won. It is not used for anything but your game. A room is deleted when everyone leaves it, or after a day without a move. Anyone with a room’s link or code can join it while there is a free seat. Your phone remembers the name you used and the room you are in.</p>
       <h2>Anonymous analytics</h2>
-      <p>We use Vercel Web Analytics to understand how many people visit and which parts of the game get used. It records page views and a few simple events, such as a game starting or finishing, which category was picked, and when someone taps Share. It also sees rough information your browser sends, like country, device type and browser.</p>
+      <p>We use Vercel Web Analytics to understand how many people visit and which parts of the game get used. It records page views and a few simple events, such as a game starting or finishing, which category was picked, and when someone taps Share or opens a room. It also sees rough information your browser sends, like country, device type and browser.</p>
       <p>No cookies are used. No names, and nothing you type, is sent. Visitors are not tracked across other websites, and the data is not sold.</p>
       <h2>Hosting</h2>
-      <p>The game is hosted by Vercel. Like any web host, Vercel may keep standard server logs, such as IP address and request time, for security and operation.</p>
+      <p>The game is hosted by Vercel, and online rooms by Supabase. Like any web host, they may keep standard server logs, such as IP address and request time, for security and operation.</p>
       <h2>Changes</h2>
-      <p>If this policy changes, the date here will change with it. Last updated October 3, 2026.</p>
+      <p>If this policy changes, the date here will change with it. Last updated December 26, 2026.</p>
     </>
   );
 }

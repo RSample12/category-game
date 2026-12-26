@@ -1,14 +1,18 @@
 # The game today
 
-What Guesswork does on `redesign-v2`. The rules are the same as the live game (`main` at `3cbe583`); the screens are new. Behavior only, not looks. Source of truth: `src/game/engine.js`.
+What Guesswork does. Behavior only, not looks. Source of truth: `src/game/engine.js`.
 
 ## A game in short
 
-1. Pick one of 40 categories. Each has 21 cards.
+1. Pick one of 40 categories. Each has 21 cards. Tapping a category, on Home or in See all, shows its cards and starts nothing.
 2. Choose 2, 3 or 4 players, optional names (14 characters), a game mode and a turn timer, all on one page.
 3. Everyone is dealt a different secret card from the same category and sees it privately, one at a time.
 4. Players take turns with the phone. Questions and answers are spoken out loud; the app does not record them.
 5. Guess your target's card before someone guesses yours.
+
+## Online
+
+A Duel for 2 players with a phone each. Pick a category, tap **Online**: the room opens with a 4-letter code and a link to send. The host (first one in) picks the category and deals. Questions are still asked out loud. Each phone shows its own secret, its own board, and whose turn it is; peeking is only for your own card, on the other player's turn. The two take turns to start. After a game either can ask for a rematch, and it deals once both have; "Change game" goes back to the room. If one leaves, the other keeps the room. No clock yet. How it works: `docs/ONLINE.md`.
 
 ## Who questions whom
 
@@ -53,7 +57,7 @@ Each player hunts the next one in the list, and the last hunts the first. With t
 
 ## Starting again
 
-Rematch keeps the category, players and points, and deals new cards. Every game starts with player 1. Home's rematch button (the round arrow beside Play) brings back the last finished game's players, category and settings, whatever is picked now. It is not there until a game has been finished.
+Rematch keeps the category, players and points, and deals new cards. Every game starts with player 1. Home's Rematch button (under One phone and Online) brings back the last finished game's players, category and settings, whatever is picked now. It is not there until a game has been finished.
 
 ## Category format
 
