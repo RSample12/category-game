@@ -68,6 +68,7 @@ export default function Deck({ cards, chosen, choose, onPlay }) {
             </span>
             <b className={cx(c.name.length > 15 && 'long')}>{c.name}</b>
             <span className="blurb">{c.blurb}</span>
+            <Icon of={CATEGORY_ICONS[c.id]} className="mark" />
           </span>
         </button>
       ))}
