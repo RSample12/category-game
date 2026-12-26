@@ -20,8 +20,10 @@ A Duel for 2 players with a phone each. Pick a category, tap **Online**: the roo
 - Making one: name (20 characters), color, picture, then cards. 12 to 21 cards, 22 characters each, no word over 13 letters, no doubles. A pasted list (lines or commas) adds many at once.
 - Everything is kept as you type. With fewer than 12 cards it shows as "Not finished" and can't be played.
 - Home's deck starts with the ones you made, then saved ones, both with a heart, then the rest A to Z.
-- Kept in this phone's `localStorage` (`guesswork:yours`, see `src/lib/yours.js`). No account, no backup: clearing the site's data deletes them.
-- Online, the room holds a copy of the cards until it closes. The friend can play it but doesn't get to keep it. Categories can't be made or changed while in a room.
+- Kept in this phone's `localStorage` (`guesswork:yours`, see `src/lib/yours.js`). Without an account, clearing the site's data deletes them.
+- **Signing in** is optional: one Google button, offered quietly at the bottom of Yours and when you send a category. Your categories are then on every phone you sign in on. The first time you pick a name and a monster for friends to see. Signing out empties the phone; deleting the account keeps the phone's copy.
+- **Send to a friend** (needs an account) is under the play buttons of a category you made. The friend opens the link without signing in, looks inside, and can keep a copy under "From friends". They can't change it or send it on. The link shows your newest cards and stops when you delete the category. Copies already kept stay as they were.
+- Online, the room holds a copy of the cards until it closes. The friend can play it there; to keep it they need the link above. Categories can't be made or changed while in a room.
 - Analytics only ever sees `own`, never a name or a card.
 
 ## Who questions whom

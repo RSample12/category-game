@@ -227,6 +227,41 @@ html:has(.home),body:has(.home),.home .fill{overscroll-behavior-y:auto}
 .blank .critter{width:68px;align-self:flex-end}
 .blank p{padding-bottom:8px}
 
+.mine{display:flex;align-items:center;gap:12px;margin-top:8px;padding:12px 12px 12px 16px;overflow:hidden;border-radius:16px;background:var(--night)}
+.mine .critter{width:52px;margin:0 0 -12px -8px;align-self:flex-end}
+.mine b{font-weight:800;overflow-wrap:anywhere}
+.mine .two span{font-size:15px;line-height:20px}
+.mine .btn{flex:none;width:auto;min-height:48px;padding:0 16px;font-size:16px}
+
+/* ---------- the account: slides up over the screen ---------- */
+.over-all{position:fixed;z-index:6;inset:0;display:flex;flex-direction:column;justify-content:flex-end;background:#0f0730b8;animation:dim .2s}
+@keyframes dim{from{background:transparent}}
+.slip{width:100%;max-width:520px;max-height:100dvh;margin-inline:auto;overflow:hidden auto;display:grid;gap:14px;padding:22px 16px max(24px,env(safe-area-inset-bottom));border-radius:26px 26px 0 0;outline:none;background:var(--panel);text-align:center;animation:slip .26s cubic-bezier(.2,.9,.3,1)}
+@keyframes slip{from{transform:translateY(60%)}}
+.slip form{display:grid;gap:14px}
+.slip h2{font:400 23px/30px var(--display);text-wrap:balance;overflow-wrap:anywhere}
+.slip p{line-height:22px;text-wrap:balance;overflow-wrap:anywhere}
+.slip p:empty{display:none}
+.slip .small{font-size:15px;line-height:20px}
+.slip .wrong{padding:8px 12px;border-radius:10px;background:#fff;color:#b3142e;font-weight:700}
+.slip .quiet{margin:-4px 0 -8px}
+.slip .write{text-align:center}
+.slip .btn.google{background:#fff;color:#1f1f1f;--lip:#b9aee6;font-size:20px}
+.slip .btn:disabled{opacity:.65}
+.monsters{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.monsters button{display:grid;place-items:end center;height:84px;overflow:hidden;border-radius:16px;background:var(--night)}
+.monsters .critter{width:64px}
+.monsters [aria-checked=true]{box-shadow:inset 0 0 0 4px var(--mint)}
+
+/* ---------- a category from a friend ---------- */
+.gift{--y:50dvh}
+.gift .fill{gap:clamp(8px,2.4dvh,20px);padding:max(16px,env(safe-area-inset-top)) 20px 12px;justify-content:safe center}
+.gift h1{font:400 28px/36px var(--display);text-wrap:balance;overflow-wrap:anywhere}
+.gift .say{font-size:17px;font-weight:600;line-height:23px;text-wrap:balance}
+.held{--d:0;--a:0;display:flex;flex-direction:column;align-items:center}
+.held .critter{width:clamp(76px,16dvh,128px);animation:rise .4s .1s backwards cubic-bezier(.2,.8,.3,1)}
+.held .face{z-index:1;width:210px;height:clamp(180px,30dvh,244px)}
+
 /* ---------- making a category ---------- */
 .maker{display:flex;flex-direction:column;gap:18px;padding:4px 16px 20px}
 .maker>*{flex:none}
@@ -624,6 +659,7 @@ a.step:active{transform:translateY(3px);box-shadow:0 1px 0 0 var(--shadow)}
 @media (max-height:480px){
   .screen{height:auto;min-height:100dvh;overflow:visible}
   .leave,.info,.inside{height:100dvh;overflow:auto}
+  .slip .monsters button{height:64px}
   .fill,.confirm{flex:none}
   .fill{overflow:visible}
   .board{max-height:none;grid-template-rows:none;grid-auto-rows:44px}

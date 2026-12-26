@@ -38,11 +38,13 @@ Before every push: `npm run build`, `npm run test:all`.
 ```
 src/game/engine.js        every rule, as a pure reducer. No React, no randomness.
 src/data/categories.js    all category content; categoryIcons.js holds one Phosphor icon per category
-src/data/own.js           rules for categories players make; src/lib/yours.js keeps them on the phone
+src/data/own.js           rules for categories players make; src/lib/yours.js keeps them on the phone; keep.js merges two phones' copies
 src/components/           one component per screen, plus shared buttons
 src/online/               playing in a room: screens (Online.jsx), this phone's seat (useRoom.js), the server's address (api.js)
-server/rooms.js           the room server's logic; the only code that sees both secrets. server/dev.js runs it locally
-supabase/                 the database table and the deployed function around server/rooms.js. See docs/ONLINE.md
+src/lib/account.js        the optional account: Google sign-in (google.js), syncing, links. Screens: components/Account.jsx, Gift.jsx
+server/people.js          the account server's logic
+server/rooms.js           the room server's logic; the only code that sees both secrets. server/dev.js runs both locally
+supabase/                 the database tables and the deployed functions around server/rooms.js and people.js. See docs/ONLINE.md
 src/lib/                  sound, haptics, sharing, analytics, category search
 src/styles/app.css        all styles
 src/assets/               the game's Critters, sun rays and recorded sounds

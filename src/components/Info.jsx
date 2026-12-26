@@ -37,7 +37,8 @@ function Rules() {
       <p>With 3 or 4 players, you question the next player in the list. The game always tells you who.</p>
       <h2>Your own categories</h2>
       <p>Tap See all, then Yours, to make one with 12 to 21 cards. Tap the heart on any category to keep it there too. Both come first when you swipe on Home.</p>
-      <p>They’re kept on this phone only. Clearing your browser’s data for this site deletes them.</p>
+      <p>They’re kept on this phone only, so clearing your browser’s data for this site deletes them. Sign in with Google under Yours to have them on any phone.</p>
+      <p>To send one you made, open it and tap Send to a friend. They don’t need to sign in.</p>
       <h2>Game modes</h2>
       <p><b>Best of 3:</b> the first to win two rounds wins the match.</p>
       <p><b>Speed duel:</b> you each get one clock for the whole game. It only runs on your turns. Run out and you lose.</p>
@@ -56,7 +57,7 @@ function About() {
   return (
     <>
       <p className="lede">A guessing game for 2–4 players. Pass one phone around the table, or play a friend with a phone each. Work out someone’s secret card before someone works out yours.</p>
-      <p>Free to play, with no account and no ads.</p>
+      <p>Free to play, with no ads and no account needed.</p>
       <h2>Made with</h2>
       <p>
         Characters are Critters by DiceBear. Icons are Phosphor. Some sounds are by Kenney. The fonts are Rammetto One and Figtree. <a href="/licenses.txt">Read the licenses</a>
@@ -71,16 +72,23 @@ function Privacy() {
   return (
     <>
       <p className="lede">On one phone, your game stays on your phone. Playing online, the room is kept only while it’s open.</p>
-      <p>Guesswork has no accounts, no ads and no sign-up. You type a name for yourself, which can be anything, and the cards of any category you make.</p>
+      <p>Guesswork has no ads, and you never need an account to play. You type a name for yourself, which can be anything, and the cards of any category you make.</p>
       <h2>What stays on your phone</h2>
-      <p>To let you resume a game after a refresh, the game saves its current state in your browser’s local storage: the player names you typed, the category, the current round, and who won your last game and everyone’s wins. Your sound setting, the categories you make and the ones you save are kept the same way. None of that leaves your device, unless you play a category you made online. You can erase it any time by clearing this site’s data in your browser settings.</p>
+      <p>To let you resume a game after a refresh, the game saves its current state in your browser’s local storage: the player names you typed, the category, the current round, and who won your last game and everyone’s wins. Your sound setting, the categories you make and the ones you save are kept the same way. None of that leaves your device, unless you play a category you made online or sign in. You can erase it any time by clearing this site’s data in your browser settings.</p>
+      <h2>If you sign in</h2>
+      <p>Signing in is optional. It keeps your categories in an account, so they’re on every phone you sign in on, and lets you send them to friends.</p>
+      <p>You sign in with Google, through Google’s Firebase Authentication. It keeps your Google name, email address, profile picture link and an account number, so it knows you next time. We use them only to sign you in, and never send marketing email.</p>
+      <p>Our own server, run by Supabase in the United States, keeps the account number, the name and monster you pick for friends, the categories you made or kept, and the ones you saved. It does not keep your email address or your Google name.</p>
+      <p>When you send a category, anyone with its link can see its cards and the name and monster you picked. The link stops working when you delete the category or your account.</p>
+      <p>To delete your account, go to See all, Yours, Account, then Delete account. That removes everything above from both places right away, though backups may take a few weeks to clear.</p>
+      <p>Accounts aren’t meant for children under 13.</p>
       <h2>When you play online</h2>
       <p>Two phones need somewhere to meet, so a room is kept on a server run by Supabase, in the United States. It holds the names you both typed, the category (with its cards, if you made it), the boards, and who won. It is not used for anything but your game. A room is deleted when everyone leaves it, or after a day without a move. Anyone with a room’s link or code can join it while there is a free seat. Your phone remembers the name you used and the room you are in.</p>
       <h2>Anonymous analytics</h2>
-      <p>We use Vercel Web Analytics to understand how many people visit and which parts of the game get used. It records page views and a few simple events, such as a game starting or finishing, which of our categories was picked, and when someone taps Share or opens a room. It also sees rough information your browser sends, like country, device type and browser.</p>
-      <p>No cookies are used. No names, and nothing you type, is sent. A category you made is only counted as “own”. Visitors are not tracked across other websites, and the data is not sold.</p>
+      <p>We use Vercel Web Analytics to understand how many people visit and which parts of the game get used. It records page views and a few simple events, such as a game starting or finishing, which of our categories was picked, and when someone taps Share opens a room, signs in, or sends or keeps a friend’s category. It also sees rough information your browser sends, like country, device type and browser.</p>
+      <p>Analytics uses no cookies. No names, and nothing you type, is sent. A category you made is only counted as “own”. Visitors are not tracked across other websites, and the data is not sold.</p>
       <h2>Hosting</h2>
-      <p>The game is hosted by Vercel, and online rooms by Supabase. Like any web host, they may keep standard server logs, such as IP address and request time, for security and operation.</p>
+      <p>The game is hosted by Vercel, online rooms and accounts by Supabase, and Google sign-in by Google. Like any web host, they may keep standard server logs, such as IP address and request time, for security and operation.</p>
       <h2>Changes</h2>
       <p>If this policy changes, the date here will change with it. Last updated December 26, 2026.</p>
     </>
