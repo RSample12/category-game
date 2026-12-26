@@ -6,7 +6,7 @@ import { play } from '../lib/sound.js';
 import { usePull } from '../lib/usePull.js';
 import Critter from './Critter.jsx';
 import Icon from './Icon.jsx';
-import LastGame, { PickOfTheDay } from './LastGame.jsx';
+import LastGame, { EmptyThrone } from './LastGame.jsx';
 import { cx } from './shared.jsx';
 import { SoundButton } from './TopButtons.jsx';
 import Picker from './Picker.jsx';
@@ -80,16 +80,7 @@ function Home({ s, choose, open, onRules, onRematch }) {
             <Icon of={Shuffle} /> Surprise me
           </button>
         </div>
-        {s.last ? (
-          <LastGame last={s.last} onRematch={onRematch} />
-        ) : (
-          <PickOfTheDay
-            onTry={(id) => {
-              choose(id);
-              open('players');
-            }}
-          />
-        )}
+        {s.last ? <LastGame last={s.last} onRematch={onRematch} /> : <EmptyThrone />}
       </section>
       <div className="foot dark">
         <button type="button" className="btn big" onClick={() => open('players')}>

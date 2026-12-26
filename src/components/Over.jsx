@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { ArrowCounterClockwise, SquaresFour } from '@phosphor-icons/react';
 import { getCategory, getItem } from '../data/categories.js';
-import { cx, nameOf, playersOf } from './shared.jsx';
+import { cx, nameOf, playersOf, plural } from './shared.jsx';
 import { play } from '../lib/sound.js';
 import Critter from './Critter.jsx';
 import FitName from './FitName.jsx';
@@ -89,6 +89,18 @@ export default function Over({ s, send, onRematch, tools }) {
             </li>
           ))}
         </ul>
+        <section className="wins">
+          <h2 id="wins">Wins so far</h2>
+          <ul aria-labelledby="wins">
+            {players.map((p) => (
+              <li key={p}>
+                <Critter p={p} />
+                <span aria-hidden="true">{s.scores[p]}</span>
+                <span className="sr-only">{`${nameOf(s, p)}, ${plural(s.scores[p], 'win')}`}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
         {s.count > 2 && s.knockouts.length > 0 && (
           <ol className="story" aria-label="How it went">
             {s.knockouts.map((k) => (

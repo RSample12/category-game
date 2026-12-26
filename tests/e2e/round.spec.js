@@ -124,18 +124,19 @@ test('picking a category: filters, search, nothing found', async ({ page }) => {
   await expect(page.getByRole('radio', { name: 'Sea Creatures' })).toBeChecked();
 });
 
-test('home shows the pick of the day, then who won, their wins and a rematch', async ({ page }) => {
+test('home shows an empty throne, then the leaders face to face and a rematch', async ({ page }) => {
   await page.goto('/');
-  await expect(page.getByRole('heading', { name: 'Pick of the day' })).toBeVisible();
-  const { mine, theirs } = await playRound(page);
+  await expect(page.getByRole('heading', { name: 'Nobody’s won yet' })).toBeVisible();
+  await playRound(page);
+  await expect(page.getByRole('list', { name: 'Wins so far' }).getByRole('listitem').first()).toContainText('Player 1, 1 win');
   await page.getByRole('button', { name: 'Home' }).click();
-  const last = page.getByRole('region', { name: 'Last game' });
-  await expect(last).toContainText('Player 1 won Dog Breeds');
-  await expect(last.getByRole('listitem').first()).toContainText('1 win');
-  for (const secret of [mine, theirs]) await expect(last).not.toContainText(secret);
+  const again = page.getByRole('button', { name: 'Rematch, Dog Breeds. Player 1 1 win, Player 2 0 wins.' });
+  await expect(again).toBeVisible();
+  await expect(again.locator('.side').first().locator('.crown')).toBeVisible();
+  await expect(again.locator('.crown')).toHaveCount(1);
   await page.reload();
   await page.getByRole('button', { name: 'Surprise me' }).click();
-  await last.getByRole('button', { name: 'Rematch' }).click();
+  await again.click();
   await expect(page.getByRole('button', { name: 'Show my secret' })).toBeVisible();
   expect((await stored(page).then((x) => x.state ?? x)).categoryId).toBe('dogs');
 
@@ -144,7 +145,7 @@ test('home shows the pick of the day, then who won, their wins and a rematch', a
   await page.getByRole('button', { name: /^Play Dog/ }).click();
   await page.getByRole('button', { name: /wins to 0/ }).click();
   await page.getByRole('button', { name: 'Back' }).click();
-  await expect(last.getByRole('listitem').first()).toContainText('0 wins');
+  await expect(page.getByRole('button', { name: /^Rematch.*Player 1 0 wins/ })).toBeVisible();
 });
 
 test('main buttons stay on screen and nothing scrolls sideways', async ({ page }) => {

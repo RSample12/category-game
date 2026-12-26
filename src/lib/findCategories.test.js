@@ -1,7 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { findCategories } from './findCategories.js';
-import { pickOfTheDay } from './pickOfTheDay.js';
 import { CATEGORIES } from '../data/categories.js';
 
 const ids = (q) => findCategories(CATEGORIES, q).map((r) => r.category.id);
@@ -21,10 +20,4 @@ test('category names come before card matches, and the matching card is named', 
 test('accents do not matter, and nonsense finds nothing', () => {
   assert.ok(ids('pokemon').includes('pokemon'));
   assert.deepEqual(ids('zzzz'), []);
-});
-
-test('the pick of the day lasts all day and gets round to every category', () => {
-  assert.equal(pickOfTheDay(new Date(2027, 0, 5, 0, 1)), pickOfTheDay(new Date(2027, 0, 5, 23, 59)));
-  const seen = new Set(CATEGORIES.map((_, i) => pickOfTheDay(new Date(2027, 0, 1 + i, 12)).id));
-  assert.equal(seen.size, CATEGORIES.length);
 });
