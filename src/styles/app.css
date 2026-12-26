@@ -116,32 +116,35 @@ html:has(.home),body:has(.home),.home .fill{overscroll-behavior-y:auto}
 @keyframes flip-up{50%{transform:translateY(-8px) scaleX(0)}}
 @keyframes face-down{from,99%{visibility:visible}}
 @keyframes pop-up{from{transform:translateY(115%)}65%{transform:scale(.94,1.14)}}
+.home .sheet{gap:clamp(12px,1.9dvh,18px)}
 .home h2{font:400 24px/30px var(--display)}
-.chosen{--lip:var(--shadow);display:flex;align-items:center;gap:12px;width:100%;min-height:84px;padding:8px 12px;border-radius:18px;background:#fff;color:var(--night);box-shadow:0 4px 0 0 var(--lip)}
-.chosen b{font-size:20px;font-weight:800;line-height:25px}
+.chosen{--lip:var(--shadow);flex:1 0 auto!important;max-height:150px;display:flex;align-items:center;gap:12px;width:100%;min-height:84px;padding:8px 12px;border-radius:18px;background:#fff;color:var(--night);box-shadow:0 4px 0 0 var(--lip)}
+.chosen .tile{width:clamp(60px,9.5dvh,84px);height:clamp(60px,9.5dvh,84px)}
+.chosen .tile .icon{width:60%;height:60%}
+.chosen b{font-size:clamp(20px,2.85dvh,25px);font-weight:800;line-height:1.2}
 .chosen .two span{color:var(--muted);font-size:15px;line-height:20px}
-/* The leaders face to face, or an empty throne. Takes the height that is left on the sheet. */
-.last{position:relative;flex:1 0 84px!important;max-height:170px;border-radius:18px}
+/* The leaders face to face, or an empty throne. Kept low so the category above stays the main thing. */
+.last{position:relative;flex:0 0 clamp(84px,10.7dvh,96px)!important;border-radius:18px}
 .a0{--a:#ffb56b} .a1{--a:#63e6c4} .a2{--a:#e9a6f7} .a3{--a:#ff9ba6}
 .b0{--b:#ffb56b} .b1{--b:#63e6c4} .b2{--b:#e9a6f7} .b3{--b:#ff9ba6}
 .faceoff-card{width:100%;overflow:hidden;background:linear-gradient(105deg,var(--a) 49.6%,#fff 49.8% 50.8%,var(--b) 51%);box-shadow:0 4px 0 var(--shadow);color:var(--night)}
 .side{position:absolute;inset:0 14px 0 auto;display:flex;flex-direction:row-reverse;align-items:flex-end;gap:6px}
 .side:first-child{inset:0 auto 0 14px;flex-direction:row}
 .side .head{position:relative;display:flex}
-.side .critter{width:62px;margin-bottom:-6px;filter:drop-shadow(2px 0 0 #fff) drop-shadow(-2px 0 0 #fff) drop-shadow(0 -2px 0 #fff)}
-.side b{align-self:center;font:400 40px/1 var(--display)}
+.side .critter{width:46px;margin-bottom:-6px;filter:drop-shadow(2px 0 0 #fff) drop-shadow(-2px 0 0 #fff) drop-shadow(0 -2px 0 #fff)}
+.side b{align-self:center;font:400 34px/1 var(--display)}
 .side.long{gap:3px}
-.side.long b{font-size:27px}
+.side.long b{font-size:24px}
 .crown{position:absolute;left:50%;color:#ffd24a;rotate:-8deg;filter:drop-shadow(0 2px 0 var(--night))}
-.side .crown{z-index:1;top:-37px;width:38px;height:38px;margin-left:-19px;filter:drop-shadow(2px 0 0 #fff) drop-shadow(-2px 0 0 #fff) drop-shadow(0 2px 0 #fff) drop-shadow(0 -2px 0 #fff)}
-.again{position:absolute;left:50%;top:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;width:92px;height:92px;margin:-46px;border:4px solid #fff;border-radius:50%;background:var(--night);color:#fff;font-size:15px;font-weight:800;line-height:18px}
-.again svg{width:28px;height:28px}
+.side .crown{z-index:1;top:-28px;width:27px;height:27px;margin-left:-14px;filter:drop-shadow(2px 0 0 #fff) drop-shadow(-2px 0 0 #fff) drop-shadow(0 2px 0 #fff) drop-shadow(0 -2px 0 #fff)}
+.again{position:absolute;left:50%;top:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;width:78px;height:78px;margin:-39px;border:3px solid #fff;border-radius:50%;background:var(--night);color:#fff;font-size:14px;font-weight:800;line-height:16px}
+.again svg{width:24px;height:24px}
 .throne{display:flex;align-items:center;gap:14px;padding:0 12px;border:3px dashed #8f78e6}
-.cushion{position:relative;flex:none;width:92px;height:92px}
-.cushion::after{content:"";position:absolute;inset:auto 0 4px;height:22px;border-radius:12px;background:var(--coral);box-shadow:0 5px 0 var(--coral-lip)}
-.cushion .crown{top:4px;width:74px;height:74px;margin-left:-37px}
-.throne h3{font:400 min(4.9vw,20px)/26px var(--display);white-space:nowrap}
-.throne p{padding-top:4px;font-size:16px;font-weight:600;line-height:21px}
+.cushion{position:relative;flex:none;width:64px;height:62px}
+.cushion::after{content:"";position:absolute;inset:auto 0 4px;height:14px;border-radius:12px;background:var(--coral);box-shadow:0 5px 0 var(--coral-lip)}
+.cushion .crown{top:4px;width:50px;height:50px;margin-left:-25px}
+.throne h3{font:400 min(4.9vw,20px)/24px var(--display);white-space:nowrap}
+.throne p{padding-top:2px;font-size:15px;font-weight:600;line-height:19px}
 
 /* ---------- category list ---------- */
 .picker-top{flex:none;display:grid;grid-template:"back title mix" 48px "search search search" 52px "filters filters filters" auto/48px 1fr 48px;gap:12px;padding:max(16px,env(safe-area-inset-top)) 16px 12px}
@@ -401,6 +404,10 @@ a.step:active{transform:translateY(3px);box-shadow:0 1px 0 0 var(--shadow)}
 .over .foot .btn:not(.big){min-height:52px;padding:0 8px;font-size:16px}
 
 /* ---------- small and odd screens ---------- */
+@media (max-height:800px){
+  .home .sheet{gap:8px;padding-top:14px;padding-bottom:8px}
+  .home h2{font-size:21px;line-height:26px}
+}
 @media (max-height:720px){
   .foot{gap:12px;padding-bottom:max(16px,env(safe-area-inset-bottom))!important}
   .btn:not(.choice){min-height:50px}
@@ -413,18 +420,7 @@ a.step:active{transform:translateY(3px);box-shadow:0 1px 0 0 var(--shadow)}
   .pass header .critter{width:clamp(56px,12dvh,128px)}
   .home .sheet{gap:8px;padding-bottom:6px}
   .home h2{font-size:21px;line-height:26px}
-  .side .critter{width:46px}
-  .side b{font-size:34px}
-  .side.long b{font-size:24px}
-  .side .crown{top:-28px;width:27px;height:27px;margin-left:-14px}
-  .again{width:78px;height:78px;margin:-39px;border-width:3px;font-size:14px;line-height:16px}
-  .again svg{width:24px;height:24px}
-  .cushion{width:62px;height:62px}
-  .cushion::after{height:14px}
-  .cushion .crown{width:50px;height:50px;margin-left:-25px}
-  .throne h3{line-height:22px}
-  .throne p{padding-top:2px;font-size:15px;line-height:19px}
-  .chosen{min-height:70px}
+  .chosen{min-height:70px;padding-block:3px}
   .chosen .tile{width:52px;height:52px}
   .hero .lineup .critter{width:50px}
   .report{font-size:17px;line-height:22px}
