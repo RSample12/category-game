@@ -11,7 +11,8 @@ import {
   midMatch,
   revealing,
 } from './game/engine.js';
-import { getCategory } from './data/categories.js';
+import { getCategory, publicId } from './data/categories.js';
+import './lib/yours.js'; // before a saved game is read: it may be of a category made on this phone
 import { buzz } from './lib/haptics.js';
 import { play, unlock } from './lib/sound.js';
 import { trackEvent } from './lib/analytics.js';
@@ -89,7 +90,7 @@ export default function App() {
     (type) => {
       const game = type === 'REMATCH' && state.screen === 'setup' ? state.last : state; // Home rematches the last finished game
       trackEvent(type === 'REMATCH' ? 'rematch' : 'game_started', {
-        category: game.categoryId,
+        category: publicId(game.categoryId),
         players: game.count,
         rules: game.count > 2 ? game.rules : game.duel,
         timer: limitOf(game),
@@ -101,7 +102,7 @@ export default function App() {
 
   // Anonymous count of finished games (no names, no personal data).
   useEffect(() => {
-    if (state.screen === 'over' && !midMatch(state)) trackEvent('game_finished', { category: state.categoryId });
+    if (state.screen === 'over' && !midMatch(state)) trackEvent('game_finished', { category: publicId(state.categoryId) });
   }, [state.screen]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Persist so an accidental refresh can resume the game (secrets stay hidden on restore).

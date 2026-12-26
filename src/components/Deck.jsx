@@ -1,5 +1,6 @@
 import { memo, useLayoutEffect, useRef } from 'react';
-import { CATEGORY_ICONS } from '../data/categoryIcons.js';
+import { Heart } from '@phosphor-icons/react';
+import { iconOf } from '../data/categoryIcons.js';
 import Icon from './Icon.jsx';
 import { cx } from './shared.jsx';
 
@@ -7,14 +8,19 @@ const STEP = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 };
 
 const SIDE_ICON = 46; // px, the picture on a card at the side
 
-const Card = memo(function Card({ c, on }) {
+const Card = memo(function Card({ c, on, kept }) {
   return (
     <button type="button" role="radio" aria-checked={on} aria-label={c.name} tabIndex={on ? 0 : -1}>
       <span className={cx('face', c.themes[0])}>
         <span className="art">
-          <Icon of={CATEGORY_ICONS[c.id]} />
+          <Icon of={iconOf(c)} />
         </span>
         <b className={cx(c.name.length > 15 && 'long')}>{c.name}</b>
+        {kept && (
+          <i className="kept">
+            <Heart weight="fill" aria-hidden="true" />
+          </i>
+        )}
       </span>
     </button>
   );
@@ -24,13 +30,15 @@ const Card = memo(function Card({ c, on }) {
  * The categories as a row of cards to swipe through. The one in the middle is the chosen one, always,
  * even mid-swipe, so the play buttons never mean a card you can't see. Tapping it opens it.
  * It moves to `chosen` by itself when that changes from outside (Surprise me).
+ * The first `kept` cards are the player's own and saved ones, and wear a heart.
  * How a card looks follows the finger: --d is how far it is from the middle, from -1 to 1, and the CSS
  * works out its size, colour and where its picture sits from that. Nothing switches halfway.
  */
-export default function Deck({ cards, chosen, choose, onOpen }) {
+export default function Deck({ cards, kept, chosen, choose, onOpen }) {
   const row = useRef(null);
   const at = cards.findIndex((c) => c.id === chosen);
   const middle = useRef(null); // the card in the middle, or the one the row is on its way to
+  const shown = useRef(null); // the cards it was last placed for
   const going = useRef(false); // moving by itself: the cards it passes are not choices
 
   const xOf = (i) => {
@@ -63,17 +71,18 @@ export default function Deck({ cards, chosen, choose, onOpen }) {
     const watch = new ResizeObserver(measure);
     watch.observe(row.current);
     return () => watch.disconnect();
-  }, []);
+  }, [cards]);
 
   useLayoutEffect(() => {
-    if (at === middle.current) return;
-    const first = middle.current === null;
-    const calm = first || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (at === middle.current && shown.current === cards) return;
+    const moved = shown.current !== cards; // the first time, or cards came and went: nothing to slide past
+    shown.current = cards;
+    const calm = moved || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     middle.current = at;
     going.current = !calm;
     row.current.scrollTo({ left: xOf(at), behavior: calm ? 'instant' : 'smooth' });
     paint();
-  }, [at]);
+  }, [at, cards]);
 
   const onScroll = () => {
     paint();
@@ -104,7 +113,7 @@ export default function Deck({ cards, chosen, choose, onOpen }) {
   return (
     <div className="deck" role="radiogroup" aria-label="Category" ref={row} onScroll={onScroll} onClick={onClick} onTouchStart={letGo} onWheel={letGo} onKeyDown={onKeyDown}>
       {cards.map((c, i) => (
-        <Card key={c.id} c={c} on={i === at} />
+        <Card key={c.id} c={c} on={i === at} kept={i < kept} />
       ))}
     </div>
   );

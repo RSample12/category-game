@@ -13,6 +13,8 @@
  *   list directly except through `getCategory(id).items`.
  */
 
+import { toCategory } from './own.js';
+
 const slug = (s) =>
   s
     .toLowerCase()
@@ -431,6 +433,25 @@ export const A_TO_Z = [...CATEGORIES].sort((a, b) => a.name.localeCompare(b.name
 /** Selected on a first visit. */
 export const DEFAULT_CATEGORY_ID = 'dogs';
 
-export const getCategory = (id) => CATEGORIES.find((c) => c.id === id);
+/**
+ * Categories people made. `setYours` holds the ones on this phone (lib/yours.js keeps it up to date).
+ * `lend` holds the one being played in a room, which may be somebody else's, and wins over yours: the
+ * room plays the cards it was opened with. The server lends one before each request. A phone also
+ * keeps earlier ones until it leaves the room, because answers can arrive out of order.
+ */
+let yours = new Map();
+let lent = new Map();
+export const setYours = (list) => {
+  yours = new Map(list.map((own) => [own.id, toCategory(own)]));
+};
+export const lend = (own, keep = false) => {
+  if (!keep) lent = new Map();
+  if (own) lent.set(own.id, toCategory(own));
+};
+
+export const isOurs = (id) => CATEGORIES.some((c) => c.id === id);
+export const getCategory = (id) => CATEGORIES.find((c) => c.id === id) ?? lent.get(id) ?? yours.get(id);
+/** What analytics may know: never anything about a category somebody made. */
+export const publicId = (id) => (isOurs(id) ? id : 'own');
 export const getItem = (categoryId, itemId) =>
   getCategory(categoryId)?.items.find((i) => i.id === itemId);

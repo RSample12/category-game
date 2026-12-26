@@ -9,6 +9,9 @@ import { devRooms } from './server/dev.js';
  */
 const withLab = process.env.VERCEL_ENV ? process.env.VERCEL_ENV === 'preview' : process.env.ASSET_LAB === '1';
 
+// Test versions talk to a room server of their own, so trying something new never touches live games.
+if (process.env.VERCEL_ENV === 'preview') process.env.VITE_ROOMS ??= 'rooms-preview';
+
 /**
  * Chat apps need full addresses for the share card in index.html (%SITE%). Previews point at
  * themselves, so a preview link shows its own card and not the live game's.

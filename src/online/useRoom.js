@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { lend } from '../data/categories.js';
 import { ask, codeInUrl, listen, putInUrl, saveName, saveSeat, savedSeat } from './api.js';
 
 /** This phone's place in a room, kept up to date. `room` is the server's view for this player. */
@@ -21,6 +22,7 @@ export function useRoom() {
     saveSeat(next);
     putInUrl(next?.code ?? null);
     if (!next) {
+      lend(null);
       setRoom(null);
       setHere(null);
     }

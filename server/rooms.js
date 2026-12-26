@@ -9,7 +9,8 @@
  * A move is checked against the turn it was made on, so a request sent twice counts once.
  */
 import { createInitialState, dealSecrets, reducer, remainingIds } from '../src/game/engine.js';
-import { getCategory } from '../src/data/categories.js';
+import { getCategory, isOurs, lend } from '../src/data/categories.js';
+import { cleanOwn, isPlayable } from '../src/data/own.js';
 
 export const SEATS = 2;
 const NAME_MAX = 14;
@@ -22,8 +23,16 @@ const cleanCode = (c) => (typeof c === 'string' && /^[A-Za-z]{4}$/.test(c) ? c.t
 const cleanName = (n, seat) => (typeof n === 'string' ? n.replace(/[\p{C}\p{Z}\s]+/gu, ' ').trim().slice(0, NAME_MAX).trim() : '') || `Player ${seat + 1}`;
 const newPlayer = (name, seat) => ({ id: crypto.randomUUID(), token: crypto.randomUUID(), name: cleanName(name, seat), wins: 0 });
 
+/** The category a phone asked for: one of the game's by id, or one of the player's own, cards and all. */
+function chosen({ categoryId, own }) {
+  const made = cleanOwn(own);
+  if (made) return isPlayable(made) ? { categoryId: made.id, own: { ...made, name: made.name || 'My category' } } : null;
+  return isOurs(categoryId) ? { categoryId, own: null } : null;
+}
+
 /** What one player's phone may know. */
 export function viewFor({ code, v, data }, seat) {
+  lend(data.own); // other rooms may have been served since this one was read
   const { game: g, phase } = data;
   const mine = (list, none) => list.map((x, i) => (i === seat ? x : none));
   return {
@@ -34,6 +43,7 @@ export function viewFor({ code, v, data }, seat) {
     phase,
     deal: data.deal,
     categoryId: data.categoryId,
+    own: data.own ?? null,
     players: data.players.map(({ id, name, wins }) => ({ id, name, wins })),
     again: data.again,
     left: data.left,
@@ -65,9 +75,9 @@ function after(data, g) {
 
 /** Each takes the room and the player's seat, and returns the new room, or null if it changes nothing. */
 const MOVES = {
-  category(data, seat, { categoryId }) {
-    if (seat !== 0 || data.phase !== 'lobby' || !getCategory(categoryId)) return null;
-    return { ...data, categoryId };
+  category(data, seat, body) {
+    const next = seat === 0 && data.phase === 'lobby' && chosen(body);
+    return next ? { ...data, ...next } : null;
   },
   name(data, seat, { name }) {
     if (data.phase !== 'lobby') return null;
@@ -109,9 +119,10 @@ export async function handle(body, { db, notify }) {
   const { op } = body;
 
   if (op === 'create') {
-    if (!getCategory(body.categoryId)) return fail('bad');
+    const pick = chosen(body);
+    if (!pick) return fail('bad');
     const me = newPlayer(body.name, 0);
-    const data = { id: crypto.randomUUID(), players: [me], categoryId: body.categoryId, phase: 'lobby', deal: 0, again: [], left: null, game: null };
+    const data = { id: crypto.randomUUID(), players: [me], ...pick, phase: 'lobby', deal: 0, again: [], left: null, game: null };
     for (let i = 0; i < 6; i += 1) {
       const code = newCode();
       if (await db.insert(code, data)) return { token: me.token, room: viewFor({ code, v: 1, data }, 0) };
@@ -125,8 +136,9 @@ export async function handle(body, { db, notify }) {
     const row = await db.get(code);
     if (!row) return fail('gone');
     const { v, data } = row;
+    lend(data.own); // everything until the next await is about this room
 
-    if (op === 'look') return { host: data.players[0].name, categoryId: data.categoryId, full: data.players.length >= SEATS };
+    if (op === 'look') return { host: data.players[0].name, categoryId: data.categoryId, ...(data.own && { own: data.own }), full: data.players.length >= SEATS };
 
     let next;
     let token = body.token;

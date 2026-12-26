@@ -1,6 +1,9 @@
+import { lend } from '../data/categories.js';
+
 /** The room server. Both of these are meant to be public: the key only says which project to ask. */
 const SITE = 'https://tlzvlvwasjjxgaiqpopj.supabase.co';
 const KEY = 'sb_publishable_ugldKxmO1U5_H-5ocbxeMg_AAPP_6Og';
+const ROOMS = import.meta.env.VITE_ROOMS || 'rooms'; // test versions have a server of their own: see vite.config.js
 const LOCAL = import.meta.env.DEV; // the dev server and the tests have a room server of their own (server/dev.js)
 
 /** Sends one request to the room server. No answer in time counts as { error: 'offline' }. */
@@ -8,13 +11,16 @@ export async function ask(body) {
   const stop = new AbortController();
   const t = setTimeout(() => stop.abort(), 12000);
   try {
-    const res = await fetch(LOCAL ? '/__rooms' : `${SITE}/functions/v1/rooms`, {
+    const res = await fetch(LOCAL ? '/__rooms' : `${SITE}/functions/v1/${ROOMS}`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', apikey: KEY },
       body: JSON.stringify(body),
       signal: stop.signal,
     });
-    return res.ok ? await res.json() : { error: 'offline' };
+    if (!res.ok) return { error: 'offline' };
+    const answer = await res.json();
+    lend(answer.room?.own ?? answer.own, true); // before anything draws it
+    return answer;
   } catch {
     return { error: 'offline' };
   } finally {

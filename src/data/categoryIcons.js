@@ -1,5 +1,6 @@
 /** One Phosphor icon per category id, drawn in duotone by <Icon>. MIT license, see docs/ASSETS.md. */
 import {
+  Airplane, Backpack, Bicycle, BookOpenText, Camera, CookingPot, Flower, Football, Gift, MusicNotes, Rocket, Sneaker, Tent, Tree,
   Bank, Basketball, Bird, Bone, Buildings, Butterfly, Cake, Car,
   CastleTurret, Coffee, Compass, Cookie, Crown, DiceFive, Dog, FilmSlate,
   Fish, Flag, GameController, Ghost, Guitar, Hamburger, Lightning, MagicWand,
@@ -49,3 +50,13 @@ export const CATEGORY_ICONS = {
   boardgames: DiceFive,
   cars: Car,
 };
+
+/** The pictures to choose from for a category you make. The names are saved with it, so keep them. */
+export const OWN_ICONS = {
+  cake: Cake, paw: PawPrint, pot: CookingPot, coffee: Coffee, backpack: Backpack, book: BookOpenText,
+  music: MusicNotes, guitar: Guitar, controller: GameController, television: Television, camera: Camera, popcorn: Popcorn,
+  airplane: Airplane, car: Car, bike: Bicycle, tent: Tent, tree: Tree, flower: Flower,
+  football: Football, sneaker: Sneaker, crown: Crown, rocket: Rocket, ghost: Ghost, gift: Gift,
+};
+
+export const iconOf = (category) => CATEGORY_ICONS[category.id] ?? OWN_ICONS[category.icon] ?? Cake;

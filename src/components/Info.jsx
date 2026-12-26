@@ -35,6 +35,9 @@ function Rules() {
       <p>Down to one card? End your turn, then guess it on your next one.</p>
       <p>A wrong guess ends your turn and rules that card out. Run out of cards and you’re out.</p>
       <p>With 3 or 4 players, you question the next player in the list. The game always tells you who.</p>
+      <h2>Your own categories</h2>
+      <p>Tap See all, then Yours, to make one with 12 to 21 cards. Tap the heart on any category to keep it there too. Both come first when you swipe on Home.</p>
+      <p>They’re kept on this phone only. Clearing your browser’s data for this site deletes them.</p>
       <h2>Game modes</h2>
       <p><b>Best of 3:</b> the first to win two rounds wins the match.</p>
       <p><b>Speed duel:</b> you each get one clock for the whole game. It only runs on your turns. Run out and you lose.</p>
@@ -68,14 +71,14 @@ function Privacy() {
   return (
     <>
       <p className="lede">On one phone, your game stays on your phone. Playing online, the room is kept only while it’s open.</p>
-      <p>Guesswork has no accounts, no ads and no sign-up. The only thing you type is a name for yourself, and it can be anything.</p>
+      <p>Guesswork has no accounts, no ads and no sign-up. You type a name for yourself, which can be anything, and the cards of any category you make.</p>
       <h2>What stays on your phone</h2>
-      <p>To let you resume a game after a refresh, the game saves its current state in your browser’s local storage: the player names you typed, the category, the current round, and who won your last game and everyone’s wins. Your sound setting is saved the same way. None of that leaves your device. You can erase it any time by clearing this site’s data in your browser settings.</p>
+      <p>To let you resume a game after a refresh, the game saves its current state in your browser’s local storage: the player names you typed, the category, the current round, and who won your last game and everyone’s wins. Your sound setting, the categories you make and the ones you save are kept the same way. None of that leaves your device, unless you play a category you made online. You can erase it any time by clearing this site’s data in your browser settings.</p>
       <h2>When you play online</h2>
-      <p>Two phones need somewhere to meet, so a room is kept on a server run by Supabase, in the United States. It holds the names you both typed, the category, the cards and boards, and who won. It is not used for anything but your game. A room is deleted when everyone leaves it, or after a day without a move. Anyone with a room’s link or code can join it while there is a free seat. Your phone remembers the name you used and the room you are in.</p>
+      <p>Two phones need somewhere to meet, so a room is kept on a server run by Supabase, in the United States. It holds the names you both typed, the category (with its cards, if you made it), the boards, and who won. It is not used for anything but your game. A room is deleted when everyone leaves it, or after a day without a move. Anyone with a room’s link or code can join it while there is a free seat. Your phone remembers the name you used and the room you are in.</p>
       <h2>Anonymous analytics</h2>
-      <p>We use Vercel Web Analytics to understand how many people visit and which parts of the game get used. It records page views and a few simple events, such as a game starting or finishing, which category was picked, and when someone taps Share or opens a room. It also sees rough information your browser sends, like country, device type and browser.</p>
-      <p>No cookies are used. No names, and nothing you type, is sent. Visitors are not tracked across other websites, and the data is not sold.</p>
+      <p>We use Vercel Web Analytics to understand how many people visit and which parts of the game get used. It records page views and a few simple events, such as a game starting or finishing, which of our categories was picked, and when someone taps Share or opens a room. It also sees rough information your browser sends, like country, device type and browser.</p>
+      <p>No cookies are used. No names, and nothing you type, is sent. A category you made is only counted as “own”. Visitors are not tracked across other websites, and the data is not sold.</p>
       <h2>Hosting</h2>
       <p>The game is hosted by Vercel, and online rooms by Supabase. Like any web host, they may keep standard server logs, such as IP address and request time, for security and operation.</p>
       <h2>Changes</h2>
