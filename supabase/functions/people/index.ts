@@ -53,6 +53,25 @@ const db = {
     if (down) must(await table('links').update({ down }).eq('code', code));
     must(await table('reports').delete().eq('code', code));
   },
+  invite: async (uid: string) => must(await table('invites').select('code').eq('uid', uid).maybeSingle())?.code ?? null,
+  setInvite: async (uid: string, code: string) => added(await table('invites').upsert({ uid, code })),
+  inviter: async (code: string) => must(await table('invites').select('uid').eq('code', code).maybeSingle())?.uid ?? null,
+  friends: async (uid: string) => {
+    const rows = must(await table('friends').select('key, uid:friend, who:people!friends_friend_fkey(name:data->>name, monster:data->monster)').eq('uid', uid).order('created_at'));
+    return (rows as unknown as { key: string; uid: string; who: object }[]).map(({ who, ...row }) => ({ ...row, ...who }));
+  },
+  befriend: async (a: string, b: string) => void must(await table('friends').upsert([{ uid: a, friend: b }, { uid: b, friend: a }], { onConflict: 'uid,friend', ignoreDuplicates: true })),
+  unfriend: async (a: string, b: string) => {
+    for (const [x, y] of [[a, b], [b, a]]) {
+      must(await table('friends').delete().eq('uid', x).eq('friend', y));
+      must(await table('sends').delete().eq('uid', x).eq('sender', y));
+    }
+  },
+  blocks: async (uid: string, blocked: string) => !!must(await table('blocks').select('uid').eq('uid', uid).eq('blocked', blocked).maybeSingle()),
+  block: async (uid: string, blocked: string, on: boolean) => void must(on ? await table('blocks').upsert({ uid, blocked }) : await table('blocks').delete().eq('uid', uid).eq('blocked', blocked)),
+  send: async (uid: string, sender: string, code: string) => void must(await table('sends').upsert({ uid, sender, code, created_at: new Date().toISOString() })),
+  gifts: async (uid: string) => must(await table('sends').select('code, from:sender').eq('uid', uid).order('created_at', { ascending: false }).limit(50)),
+  got: async (uid: string, code: string) => void must(await table('sends').delete().eq('uid', uid).eq('code', code)),
 };
 
 const hit = async (k: string, secs: number) => must(await client().rpc('hit', { k, secs }));

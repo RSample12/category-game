@@ -21,6 +21,10 @@ Optional. Google sign-in is Firebase Authentication (project `playguesswork`, fr
 - The dev server and tests use a stand-in for Google (`src/lib/googleDev.js`), which is never in a build.
 - `people-preview` is to `people` what `rooms-preview` is to `rooms`, below. It uses the same tables, so test accounts are real accounts. Deploy again after changing `limits.js`, `people.js`, `keep.js`, `own.js` or `categories.js`.
 
+## Friends
+
+`server/friends.js`, part of the `people` function. Tables: `invites` (one code each), `friends` (a row each way), `blocks`, `sends` (what hasn't been looked at; it points at the category's link, so newest cards and takedowns apply). A phone knows a friend only by `key`, never by account number. Nothing about friends is stored on the phone except which gifts were already announced.
+
 ## Limits and reports
 
 - **`server/limits.js`** caps how often one connection may open or look for rooms, open links, sign in, sync and report. Counts are in the table `hits`, keyed by a scrambled address, and swept hourly. Moves in a game only meet a rough limit kept in memory. Over the limit, phones get `slow`. The dev server has no limits.

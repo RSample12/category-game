@@ -166,10 +166,11 @@ test('signing in from Home puts your monster there', async ({ browser }, info) =
   await expect(page.getByRole('dialog')).toHaveCount(0);
   await snap(page, 'home-in');
   await page.reload();
-  await button(page, 'Your account').click();
+  await button(page, 'Friends and account').click();
+  await button(page, 'Account').click();
   await expect(page.getByRole('textbox', { name: 'Your name' })).toHaveValue('Bo');
   await button(page, 'Sign out').click();
-  await expect(button(page, 'Sign in')).toBeVisible();
+  await expect(button(page, 'Sign in')).toBeVisible(); // back on Home
 });
 
 test('reporting a link, and the owner taking it down', async ({ browser }, info) => {
@@ -204,7 +205,8 @@ test('reporting a link, and the owner taking it down', async ({ browser }, info)
   await owner.getByRole('textbox', { name: 'Your name' }).fill('Me');
   await button(owner, 'Done').click();
   await snap(owner, 'owner-home');
-  await button(owner, 'Your account, reports to check').click();
+  await button(owner, 'Friends and account, something new').click();
+  await button(owner, /^Reports: /).click();
   await snap(owner, 'owner-account');
   await button(owner, /^Reports to check/).click();
   const mine = owner.getByRole('heading', { name: `Bad ${id.slice(-6)}` });

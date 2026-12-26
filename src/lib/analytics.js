@@ -10,7 +10,7 @@ import { inject, track } from '@vercel/analytics';
 
 export function startAnalytics() {
   try {
-    if (import.meta.env.PROD) inject({ mode: 'production', beforeSend: (e) => ({ ...e, url: e.url.replace(/([?&])(room|gift)=[^&#]*/i, '$1$2') }) }); // a room's code and a friend's link stay private;
+    if (import.meta.env.PROD) inject({ mode: 'production', beforeSend: (e) => ({ ...e, url: e.url.replace(/([?&])(room|gift|friend)=[^&#]*/i, '$1$2') }) }); // a room's code and a friend's links stay private;
   } catch {
     /* analytics is optional */
   }

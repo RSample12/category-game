@@ -42,7 +42,8 @@ src/data/own.js           rules for categories players make; src/lib/yours.js ke
 src/components/           one component per screen, plus shared buttons
 src/online/               playing in a room: screens (Online.jsx), this phone's seat (useRoom.js), the server's address (api.js)
 src/lib/account.js        the optional account: Google sign-in (google.js), syncing, links. Screens: components/Account.jsx, Gift.jsx
-server/people.js          the account server's logic, with links and reports. server/limits.js stops floods
+src/lib/friends.js        friends and what they sent. Screens: components/Friends.jsx, Invite.jsx
+server/people.js          the account server's logic, with links and reports; friends.js is its friends part. server/limits.js stops floods
 server/rooms.js           the room server's logic; the only code that sees both secrets. server/dev.js runs both locally
 supabase/                 the database tables and the deployed functions around server/rooms.js and people.js. See docs/ONLINE.md
 src/lib/                  sound, haptics, sharing, analytics, category search

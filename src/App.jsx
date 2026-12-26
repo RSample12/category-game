@@ -31,6 +31,8 @@ import { usePage } from './lib/usePage.js';
 import Online from './online/Online.jsx';
 import { codeInUrl } from './online/api.js';
 import Gift from './components/Gift.jsx';
+import Invite from './components/Invite.jsx';
+import { got, inviteInUrl } from './lib/friends.js';
 import { giftInUrl, hold } from './lib/account.js';
 
 const STORAGE_KEY = 'category-detectives:v2';
@@ -68,6 +70,11 @@ export default function App() {
   // Playing in a room takes the place of everything here. The one-phone game waits as it was.
   const [online, setOnline] = useState(() => (codeInUrl() ? { how: 'link', code: codeInUrl() } : null));
   const [gift, setGift] = useState(giftInUrl); // a friend's category, opened from a link
+  const [invite, setInvite] = useState(inviteInUrl); // somebody wants to be friends
+  const [toFriends, setToFriends] = useState(false); // Setup opens at the friends page
+  useEffect(() => {
+    if (toFriends) setToFriends(false); // once: Setup has started there by now
+  }, [toFriends]);
   useEffect(() => hold(state.screen !== 'setup' || !!online), [state.screen, online]);
   const [leaving, setLeaving] = useState(false);
   const root = useRef(null);
@@ -174,7 +181,7 @@ export default function App() {
 
   let view;
   switch (state.screen) {
-    case 'setup': view = <Setup s={state} send={send} onDeal={() => deal('DEAL')} onRematch={() => deal('REMATCH')} onOnline={(categoryId) => setOnline({ how: 'host', categoryId })} onJoin={() => {
+    case 'setup': view = <Setup startFriends={toFriends} onGift={setGift} s={state} send={send} onDeal={() => deal('DEAL')} onRematch={() => deal('REMATCH')} onOnline={(categoryId) => setOnline({ how: 'host', categoryId })} onJoin={() => {
       play('open');
       setOnline({ how: 'code' });
     }} onRules={() => {
@@ -190,12 +197,25 @@ export default function App() {
     default: view = null;
   }
 
+  if (invite) {
+    return (
+      <Invite
+        code={invite}
+        onDone={(friends) => {
+          window.history.replaceState(null, '', '/');
+          setInvite(null);
+          setToFriends(friends);
+        }}
+      />
+    );
+  }
   if (gift) {
     return (
       <Gift
         code={gift}
         onDone={(id) => {
           window.history.replaceState(null, '', '/');
+          got(gift);
           setGift(null);
           if (id && state.screen === 'setup') send({ type: 'SET_CATEGORY', id }); // a game that's on isn't touched
         }}

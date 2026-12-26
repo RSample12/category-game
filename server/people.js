@@ -8,10 +8,12 @@
  *         dropPerson(uid) (their links go too), link(code) -> { uid, own, down, reports: how many } | null, linkFor(uid, own) -> code | null,
  *         addLink(code, uid, own) -> bool, addReport(code, who, reason, own), reports() -> [{ code, reason, own }] oldest first,
  *         review(code, down): forgets a link's reports, and takes it down if `down`
+ *         and more for friends (see friends.js)
  * A person is { name, monster, keep }. No email and no real name: those stay with Google's sign-in.
  */
 import { EMPTY, cleanKeep, merge } from '../src/data/keep.js';
 import { MAX_PERSON, isPlayable, tidy } from '../src/data/own.js';
+import { friendOps, meet } from './friends.js';
 
 const LETTERS = 'bcdfghjkmnpqrstvwxz23456789'; // no vowels, so a link never spells anything
 const fail = (error) => ({ error });
@@ -82,6 +84,8 @@ async function opened({ code }, db) {
   return own && isPlayable(own) ? { own: { ...own, from: person.data.name }, by: about(person.data) } : null;
 }
 
+Object.assign(OPS, friendOps({ newCode, link: OPS.link, opened }));
+
 /** For the owner only. */
 const OWNER = {
   /** Every reported link, with the category as it was when somebody reported it. */
@@ -102,6 +106,7 @@ const OWNER = {
 export async function handlePeople(body, { uid, who, owner = false, db }) {
   if (!body || typeof body !== 'object') return fail('bad');
   if (body.op === 'open') return (await opened(body, db)) ?? fail('gone');
+  if (body.op === 'meet') return meet(body, db);
   if (body.op === 'report') {
     const gift = REASONS.includes(body.reason) && (await opened(body, db));
     if (!gift) return fail('gone');

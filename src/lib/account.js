@@ -35,6 +35,11 @@ const subscribe = (f) => {
   listeners.add(f);
   return () => listeners.delete(f);
 };
+export const watchAccount = (f) => {
+  subscribe(f);
+  f();
+};
+export const getMe = () => me;
 export const useAccount = () => useSyncExternalStore(subscribe, () => me);
 
 /** Google's part, loaded on first use. Its popup only opens straight from a tap, so load before that. */
@@ -69,8 +74,10 @@ async function ask(op, body, token) {
     clearTimeout(t);
   }
 }
+/** For what needs no account. */
+export const askAnyone = (op, body) => ask(op, body);
 /** Asks as whoever is signed in. If the account is gone, this phone goes back to keeping its own. */
-async function askAsMe(op, body) {
+export async function askAsMe(op, body) {
   let token;
   try {
     const g = await prepare();

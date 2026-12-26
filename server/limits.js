@@ -8,7 +8,7 @@
 const MINUTE = 60;
 const LIMITS = {
   rooms: { create: [40, 10 * MINUTE], look: [120, 10 * MINUTE], join: [120, 10 * MINUTE] },
-  people: { hello: [60, 10 * MINUTE], name: [60, 10 * MINUTE], link: [120, 10 * MINUTE], open: [120, 10 * MINUTE], sync: [600, 10 * MINUTE], report: [10, 60 * MINUTE] },
+  people: { hello: [60, 10 * MINUTE], name: [60, 10 * MINUTE], link: [120, 10 * MINUTE], open: [120, 10 * MINUTE], sync: [600, 10 * MINUTE], report: [10, 60 * MINUTE], meet: [120, 10 * MINUTE], invite: [60, 10 * MINUTE], befriend: [60, 10 * MINUTE], unfriend: [120, 10 * MINUTE], send: [300, 10 * MINUTE], got: [300, 10 * MINUTE], friends: [600, 10 * MINUTE] },
 };
 
 export async function tooMany(server, op, who, hit) {

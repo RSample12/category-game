@@ -5,6 +5,7 @@ import { play } from '../lib/sound.js';
 import { usePull } from '../lib/usePull.js';
 import Account from './Account.jsx';
 import Critter from './Critter.jsx';
+import Friends from './Friends.jsx';
 import Deck from './Deck.jsx';
 import Icon from './Icon.jsx';
 import Inside from './Inside.jsx';
@@ -15,6 +16,7 @@ import Picker from './Picker.jsx';
 import Players from './Players.jsx';
 import { isPlayable } from '../data/own.js';
 import { useAccount } from '../lib/account.js';
+import { news, useCircle } from '../lib/friends.js';
 import { getMade, useYours } from '../lib/yours.js';
 
 /** Any of these categories but the one just seen. */
@@ -63,8 +65,34 @@ function Ways({ name, onPhone, onOnline }) {
   );
 }
 
-function Home({ s, deck, choose, open, ways, onInside, onRules, onRematch, onJoin, onAccount }) {
+/** Drops in over the top of Home when a friend sent something, once, then goes. The dot stays. */
+function Note({ onGift, onFriends }) {
+  const { friends, gifts } = useCircle();
+  const [note, setNote] = useState(null); // the gifts it's about
+  useEffect(() => {
+    if (!gifts.length) return;
+    const fresh = news(gifts);
+    if (fresh.length) setNote(fresh);
+  }, [gifts]);
+  useEffect(() => {
+    const t = note && setTimeout(() => setNote(null), 8000);
+    return () => clearTimeout(t);
+  }, [note]);
+  if (!note) return null;
+  const from = friends.find((f) => f.key === note[0].key);
+  const one = note.length === 1 && from;
+  return (
+    <div className="drop" role="status">
+      {from && <span className="tile face-of"><Critter p={from.monster} /></span>}
+      <span className="grow">{one ? `${from.name} sent you ${note[0].name}` : `${note.length} new categories from friends`}</span>
+      <button type="button" className="btn mint" onClick={() => (one ? onGift(note[0].code) : onFriends())}>Open</button>
+    </div>
+  );
+}
+
+function Home({ s, deck, choose, open, ways, onInside, onRules, onRematch, onJoin, onAccount, onGift }) {
   const me = useAccount();
+  const waiting = useCircle().gifts.length > 0 || me?.reports > 0;
   const [hello] = useState(!greeted);
   const screen = useRef(null);
   usePull(screen);
@@ -73,11 +101,12 @@ function Home({ s, deck, choose, open, ways, onInside, onRules, onRematch, onJoi
   }, []);
   return (
     <div className={cx('screen rays home', hello && 'hello')} ref={screen}>
+      <Note onGift={onGift} onFriends={() => open('friends')} />
       <header className="hero">
         <div className="topbar">
           <span className="grow">2–4 players</span>
-          <button type="button" className={cx('square', me && 'me')} aria-label={me ? `Your account${me.reports ? ', reports to check' : ''}` : 'Sign in'} onClick={() => onAccount(me ? 'me' : 'keep')}>
-            {me?.reports > 0 && <span className="dot" />}
+          <button type="button" className={cx('square', me && 'me')} aria-label={me ? `Friends and account${waiting ? ', something new' : ''}` : 'Sign in'} onClick={() => (me?.name ? open('friends') : onAccount('keep'))}>
+            {me && waiting && <span className="dot" />}
             {me ? <Critter p={me.monster} /> : <Icon of={User} />}
           </button>
           <button type="button" className="square" aria-label="How to play" onClick={onRules}>
@@ -124,7 +153,7 @@ function Home({ s, deck, choose, open, ways, onInside, onRules, onRematch, onJoi
 }
 
 /** Everything before the deal: home, the category list, making a category and who's playing. */
-export default function Setup({ s: state, send, onDeal, onRules, onRematch, onOnline, onJoin }) {
+export default function Setup({ s: state, send, onDeal, onRules, onRematch, onOnline, onJoin, onGift, startFriends }) {
   const [inside, setInside] = useState(null); // the category whose cards are open. Looking picks nothing; playing it does
   const [seen, setSeen] = useState(null); // the last one opened from the list, to come back to
   // One you made can be deleted, or lose cards until it can't be played, while it is the chosen one.
@@ -135,7 +164,7 @@ export default function Setup({ s: state, send, onDeal, onRules, onRematch, onOn
   const deck = useDeck();
   const [making, setMaking] = useState(null); // the category being changed, or null for a new one
   const [fresh, setFresh] = useState(false); // it couldn't be played before, so finishing it picks it
-  const [view, setView] = useState('home');
+  const [view, setView] = useState(startFriends ? 'friends' : 'home');
   const [made, setMade] = useState(false); // back from making one: the list opens at Yours
   const [account, setAccount] = useState(null); // the account sheet: { why, id }
   const openAccount = (why) => {
@@ -190,6 +219,7 @@ export default function Setup({ s: state, send, onDeal, onRules, onRematch, onOn
 
   let screen;
   if (view === 'list') screen = <Picker start={seen} surprise={() => surprise(deck.cards, seen)} onBack={() => back()} onOpen={look} onMake={make} onAccount={openAccount} startYours={made} />;
+  else if (view === 'friends') screen = <Friends onBack={() => back()} onAccount={openAccount} onGift={onGift} onMake={() => make(null)} />;
   else if (view === 'make') {
     screen = (
       <Maker
@@ -203,7 +233,7 @@ export default function Setup({ s: state, send, onDeal, onRules, onRematch, onOn
       />
     );
   } else if (view === 'players') screen = <Players s={s} send={send} onBack={() => back(from)} onDeal={onDeal} />;
-  else screen = <Home s={s} deck={deck} choose={choose} open={open} ways={ways(s.categoryId)} onInside={() => look(s.categoryId)} onRules={onRules} onRematch={onRematch} onJoin={onJoin} onAccount={openAccount} />;
+  else screen = <Home s={s} deck={deck} choose={choose} open={open} ways={ways(s.categoryId)} onInside={() => look(s.categoryId)} onRules={onRules} onRematch={onRematch} onJoin={onJoin} onAccount={openAccount} onGift={onGift} />;
   return (
     <>
       <div

@@ -11,18 +11,21 @@ import Critter from './Critter.jsx';
 import Icon from './Icon.jsx';
 import { Reports } from './Report.jsx';
 import Sheet from './Sheet.jsx';
+import { SendList } from './Friends.jsx';
+import { useCircle } from '../lib/friends.js';
 import { EMAIL } from '../lib/contact.js';
 
 const TROUBLE = {
   offline: 'No connection. Try again in a moment.',
   blocked: 'Your browser stopped the Google window. Open the game in Safari or Chrome and try again.',
   failed: 'Google couldn’t sign you in here. Open the game in Safari or Chrome and try again.',
+  over: 'You’re not friends anymore.',
   slow: 'That was a lot at once. Wait a few minutes and try again.',
   down: `This category was reported, so its link is off. If that’s a mistake, write to ${EMAIL}.`,
   gone: 'You’ve been signed out. Sign in and try again.',
   who: 'You’ve been signed out. Sign in and try again.',
 };
-const trouble = (error) => (error && error !== 'closed' ? (TROUBLE[error] ?? 'That didn’t work. Try again.') : '');
+export const trouble = (error) => (error && error !== 'closed' ? (TROUBLE[error] ?? 'That didn’t work. Try again.') : '');
 const MONSTERS = ['Orange', 'Mint', 'Purple', 'Pink'];
 
 /** Google's own mark, as its rules for sign-in buttons ask. */
@@ -49,8 +52,8 @@ function SignIn({ why, onClose }) {
   const [busy, setBusy] = useState(false);
   const google = useGoogle(setError);
   return (
-    <Sheet title={why === 'send' ? 'Send it to a friend' : 'Keep them safe'} onClose={onClose}>
-      <p>{why === 'send' ? 'Sign in and your category gets a link. Your friend can open it without signing in.' : 'Your categories will be waiting on any phone you sign in on. You can send them to friends, too.'}</p>
+    <Sheet title={why === 'send' ? 'Send it to a friend' : why === 'friend' ? 'Sign in to be friends' : 'Keep them safe'} onClose={onClose}>
+      <p>{why === 'send' ? 'Sign in and your category gets a link. Your friend can open it without signing in.' : why === 'friend' ? 'So the game knows who to send things to. It’s one tap.' : 'Your categories will be waiting on any phone you sign in on. You can send them to friends, too.'}</p>
       <button
         type="button"
         className="btn big google"
@@ -140,7 +143,7 @@ function Delete({ onClose, onDone }) {
   const google = useGoogle(setError);
   return (
     <Sheet title="Delete your account?" onClose={onClose}>
-      <p>Your name, your account’s copy of your categories and every link you sent are deleted for good. This phone keeps its own copy.</p>
+      <p>Your name, your friends, your account’s copy of your categories and every link you sent are deleted for good. This phone keeps its own copy.</p>
       <p>Google will ask you to sign in once more, to make sure it’s you.</p>
       <button type="button" className="btn big" onClick={onClose}>Keep my account</button>
       <button
@@ -171,12 +174,15 @@ function Send({ id, onClose }) {
     linkTo(id).then(setLink);
   };
   useEffect(get, [id]);
+  const friends = useCircle().friends.length > 0;
+  const [problem, setProblem] = useState(null);
   return (
     <Sheet title={`Send ${name}`} onClose={onClose}>
-      <p>Your friend can look inside and keep a copy. Anyone with the link can open it.</p>
+      {friends && link.error !== 'down' ? <SendList id={id} onTrouble={setProblem} /> : <p>Your friend can look inside and keep a copy. Anyone with the link can open it.</p>}
+      <p className="wrong" role="status">{trouble(problem)}</p>
       <button
         type="button"
-        className="btn big mint"
+        className={friends ? 'btn' : 'btn big mint'}
         disabled={!link.url && (!link.error || link.error === 'down')}
         onClick={async () => {
           if (link.error) return get();
@@ -187,7 +193,7 @@ function Send({ id, onClose }) {
           return undefined;
         }}
       >
-        {link.error === 'down' ? 'Link is off' : link.error ? 'Try again' : link.url ? <><Icon of={ShareNetwork} /> Send the link</> : 'One moment…'}
+        {link.error === 'down' ? 'Link is off' : link.error ? 'Try again' : link.url ? <><Icon of={ShareNetwork} /> {friends ? 'Send a link instead' : 'Send the link'}</> : 'One moment…'}
       </button>
       <p className={link.error ? 'wrong' : ''} role="status">{trouble(link.error) || note}</p>
       <p className="small">Change your cards later and the link shows the new ones. Delete the category and it stops working.</p>
@@ -198,7 +204,7 @@ function Send({ id, onClose }) {
   );
 }
 
-/** Everything about the account, one step at a time. `why`: 'keep', 'me', or 'send' with a category's id. */
+/** Everything about the account, one step at a time. `why`: 'keep', 'me', 'friend' (from an invite), or 'send' with a category's id. */
 export default function Account({ why, id, onClose }) {
   const me = useAccount();
   const [deleting, setDeleting] = useState(false);

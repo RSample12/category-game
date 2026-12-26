@@ -18,6 +18,10 @@ export function memoryPeople() {
   const people = memoryDb();
   const links = new Map();
   let reports = [];
+  const invites = new Map();
+  let pairs = []; // { uid, friend, key }
+  let blocks = [];
+  let sends = []; // { uid, sender, code }
   const linkFor = async (uid, own) => [...links].find(([, l]) => l.uid === uid && l.own === own)?.[0] ?? null;
   return {
     person: people.get,
@@ -27,6 +31,37 @@ export function memoryPeople() {
       await people.remove(uid);
       for (const [code, l] of links) if (l.uid === uid) links.delete(code);
       reports = reports.filter((r) => links.has(r.code));
+      invites.delete(uid);
+      pairs = pairs.filter((x) => x.uid !== uid && x.friend !== uid);
+      blocks = blocks.filter((x) => x.uid !== uid && x.other !== uid);
+      sends = sends.filter((x) => x.uid !== uid && x.sender !== uid);
+    },
+    invite: async (uid) => invites.get(uid) ?? null,
+    setInvite: async (uid, code) => ![...invites.values()].includes(code) && !!invites.set(uid, code),
+    inviter: async (code) => [...invites].find(([, c]) => c === code)?.[0] ?? null,
+    friends: async (uid) =>
+      Promise.all(pairs.filter((x) => x.uid === uid).map(async ({ key, friend }) => {
+        const { name, monster } = (await people.get(friend)).data;
+        return { key, uid: friend, name, monster };
+      })),
+    befriend: async (a, b) => {
+      for (const [uid, friend] of [[a, b], [b, a]]) if (!pairs.some((x) => x.uid === uid && x.friend === friend)) pairs.push({ uid, friend, key: crypto.randomUUID() });
+    },
+    unfriend: async (a, b) => {
+      pairs = pairs.filter((x) => !(x.uid === a && x.friend === b) && !(x.uid === b && x.friend === a));
+      sends = sends.filter((x) => !(x.uid === a && x.sender === b) && !(x.uid === b && x.sender === a));
+    },
+    blocks: async (uid, other) => blocks.some((x) => x.uid === uid && x.other === other),
+    block: async (uid, other, on) => {
+      blocks = blocks.filter((x) => !(x.uid === uid && x.other === other));
+      if (on) blocks.push({ uid, other });
+    },
+    send: async (uid, sender, code) => {
+      sends = [{ uid, sender, code }, ...sends.filter((x) => !(x.uid === uid && x.code === code))];
+    },
+    gifts: async (uid) => sends.filter((x) => x.uid === uid).map((x) => ({ code: x.code, from: x.sender })),
+    got: async (uid, code) => {
+      sends = sends.filter((x) => !(x.uid === uid && x.code === code));
     },
     link: async (code) => (links.has(code) ? { ...links.get(code), reports: reports.filter((r) => r.code === code).length } : null),
     linkFor,
