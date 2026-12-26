@@ -4,7 +4,7 @@ What Guesswork does. Behavior only, not looks. Source of truth: `src/game/engine
 
 ## A game in short
 
-1. Pick one of 40 categories. Each has 21 cards. Tapping a category, on Home or in See all, shows its cards and starts nothing. Or make your own: see below.
+1. Pick one of 40 categories. Each has 21 cards. Tapping a category, on Home or in See all, shows its cards and starts nothing. In See all it doesn't pick it either: going Back leaves Home as it was, and only One phone or Online picks it. Or make your own: see below.
 2. Choose 2, 3 or 4 players, optional names (14 characters), a game mode and a turn timer, all on one page.
 3. Everyone is dealt a different secret card from the same category and sees it privately, one at a time.
 4. Players take turns with the phone. Questions and answers are spoken out loud; the app does not record them.

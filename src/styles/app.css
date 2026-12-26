@@ -194,8 +194,6 @@ html:has(.home),body:has(.home),.home .fill{overscroll-behavior-y:auto}
 .cats button,.results button{--lip:var(--shadow);display:flex;align-items:center;gap:8px;min-height:60px;padding:6px 12px;border-radius:14px;background:#fff;color:var(--night);box-shadow:0 3px 0 0 var(--lip);text-align:left;font-weight:800;line-height:18px;scroll-margin:12px}
 .cats span{flex:1;min-width:0}
 .cats .icon:first-child{width:28px;height:28px;color:var(--panel)}
-.cats [aria-checked=true]{background:var(--coral);--lip:var(--coral-lip)}
-.cats [aria-checked=true] .icon{color:inherit}
 .results{display:grid;gap:12px}
 .results button{gap:12px;min-height:72px;padding:8px 16px}
 .results .icon{width:34px;height:34px;color:var(--panel)}

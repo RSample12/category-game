@@ -170,7 +170,7 @@ export default function App() {
 
   let view;
   switch (state.screen) {
-    case 'setup': view = <Setup s={state} send={send} onDeal={() => deal('DEAL')} onRematch={() => deal('REMATCH')} onOnline={() => setOnline({ how: 'host', categoryId: state.categoryId })} onJoin={() => {
+    case 'setup': view = <Setup s={state} send={send} onDeal={() => deal('DEAL')} onRematch={() => deal('REMATCH')} onOnline={(categoryId) => setOnline({ how: 'host', categoryId })} onJoin={() => {
       play('open');
       setOnline({ how: 'code' });
     }} onRules={() => {

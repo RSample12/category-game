@@ -15,7 +15,7 @@ import Players from './Players.jsx';
 import { isPlayable } from '../data/own.js';
 import { useYours } from '../lib/yours.js';
 
-/** Any of these categories but the one already chosen. */
+/** Any of these categories but the one just seen. */
 function surprise(cards, currentId) {
   const others = cards.filter((c) => c.id !== currentId);
   return others[Math.floor(Math.random() * others.length)].id;
@@ -118,7 +118,8 @@ function Home({ s, deck, choose, open, ways, onInside, onRules, onRematch, onJoi
 
 /** Everything before the deal: home, the category list, making a category and who's playing. */
 export default function Setup({ s: state, send, onDeal, onRules, onRematch, onOnline, onJoin }) {
-  const [inside, setInside] = useState(false); // looking at the chosen category's cards
+  const [inside, setInside] = useState(null); // the category whose cards are open. Looking picks nothing; playing it does
+  const [seen, setSeen] = useState(null); // the last one opened from the list, to come back to
   // One you made can be deleted, or lose cards until it can't be played, while it is the chosen one.
   const s = getCategory(state.categoryId) ? state : { ...state, categoryId: DEFAULT_CATEGORY_ID };
   useEffect(() => {
@@ -126,6 +127,7 @@ export default function Setup({ s: state, send, onDeal, onRules, onRematch, onOn
   });
   const deck = useDeck();
   const [making, setMaking] = useState(null); // the category being changed, or null for a new one
+  const [fresh, setFresh] = useState(false); // it couldn't be played before, so finishing it picks it
   const [view, setView] = useState('home');
   const [made, setMade] = useState(false); // back from making one: the list opens at Yours
   const [from, setFrom] = useState('home'); // where "Who's playing?" goes back to
@@ -140,8 +142,9 @@ export default function Setup({ s: state, send, onDeal, onRules, onRematch, onOn
     play('open');
     if (next === 'players') setFrom(view);
     setMade(next === 'make');
+    if (next === 'list') setSeen(null);
     setView(next);
-    setInside(false);
+    setInside(null);
   };
   const back = (to = 'home') => {
     play('close');
@@ -149,38 +152,52 @@ export default function Setup({ s: state, send, onDeal, onRules, onRematch, onOn
   };
   const choose = (id) => send({ type: 'SET_CATEGORY', id });
 
-  const look = () => {
+  const look = (id) => {
     play('open');
-    setInside(true);
+    setSeen(id);
+    setInside(id);
   };
   const make = (id) => {
     setMaking(id);
+    setFresh(!getCategory(id));
     open('make');
   };
-  const ways = <Ways name={getCategory(s.categoryId).name} onPhone={() => open('players')} onOnline={onOnline} />;
+  const ways = (id) => (
+    <Ways
+      name={getCategory(id).name}
+      onPhone={() => {
+        choose(id);
+        open('players');
+      }}
+      onOnline={() => {
+        choose(id);
+        onOnline(id);
+      }}
+    />
+  );
 
   let screen;
-  if (view === 'list') screen = <Picker s={s} choose={choose} surprise={() => surprise(deck.cards, s.categoryId)} onBack={() => back()} onOpen={look} onMake={make} startYours={made} />;
+  if (view === 'list') screen = <Picker start={seen} surprise={() => surprise(deck.cards, seen)} onBack={() => back()} onOpen={look} onMake={make} startYours={made} />;
   else if (view === 'make') {
     screen = (
       <Maker
         id={making}
         onBack={() => back('list')}
         onDone={(id) => {
-          choose(id);
+          if (fresh) choose(id);
           setView('list');
-          look();
+          look(id);
         }}
       />
     );
   } else if (view === 'players') screen = <Players s={s} send={send} onBack={() => back(from)} onDeal={onDeal} />;
-  else screen = <Home s={s} deck={deck} choose={choose} open={open} ways={ways} onInside={look} onRules={onRules} onRematch={onRematch} onJoin={onJoin} />;
+  else screen = <Home s={s} deck={deck} choose={choose} open={open} ways={ways(s.categoryId)} onInside={() => look(s.categoryId)} onRules={onRules} onRematch={onRematch} onJoin={onJoin} />;
   return (
     <>
       <div
         ref={(el) => {
           ref.current = el;
-          if (el) el.inert = inside; // React 18 drops the attribute
+          if (el) el.inert = !!inside; // React 18 drops the attribute
         }}
         tabIndex={-1}
         className="view"
@@ -189,14 +206,14 @@ export default function Setup({ s: state, send, onDeal, onRules, onRematch, onOn
       </div>
       {inside && (
         <Inside
-          id={s.categoryId}
-          onEdit={() => make(s.categoryId)}
+          id={inside}
+          onEdit={() => make(inside)}
           onBack={() => {
             play('close');
-            setInside(false);
+            setInside(null);
           }}
         >
-          {ways}
+          {ways(inside)}
         </Inside>
       )}
     </>

@@ -84,7 +84,7 @@ test('make a category, play it, change it, delete it', async ({ page }) => {
 test('saving with the heart: kept, first on Home, and easy to take back', async ({ page }) => {
   await page.goto('/');
   await button(page, /^See all/).click();
-  await page.getByRole('radio', { name: 'Sea Creatures' }).click();
+  await button(page, 'Sea Creatures').click();
   const inside = page.getByRole('dialog');
   await inside.getByRole('button', { name: 'Save Sea Creatures' }).click();
   await inside.getByRole('button', { name: 'Back' }).click();
@@ -92,8 +92,8 @@ test('saving with the heart: kept, first on Home, and easy to take back', async 
   const deck = page.getByRole('radiogroup', { name: 'Category' });
   await expect(deck.getByRole('radio')).toHaveCount(40);
   await expect(deck.getByRole('radio').first()).toHaveAttribute('aria-label', 'Sea Creatures');
-  await expect(deck.getByRole('radio').first()).toHaveAttribute('data-d', /^-?0\.000$/); // it moved, and stayed in the middle
-  await expect(button(page, 'One phone, play Sea Creatures')).toBeVisible();
+  await expect(deck.getByRole('radio', { checked: true })).toHaveAttribute('data-d', /^-?0\.000$/); // still in the middle
+  await expect(button(page, 'One phone, play Dog Breeds')).toBeVisible(); // saving isn't picking
   await page.reload();
   await openYours(page);
   const heart = button(page, 'Save Sea Creatures');
@@ -129,7 +129,7 @@ test('one you made can be played online by a friend who doesn’t have it', asyn
   await button(bo, /^Category/).click();
   await expect(button(bo, 'Make a category')).toHaveCount(0);
   await button(bo, 'Ours').click();
-  await bo.getByRole('radio', { name: 'Birds' }).click();
+  await button(bo, 'Birds').click();
   await button(bo, 'Play this one').click();
   await expect(button(priya, /Birds/)).toBeVisible();
   await button(bo, /^Category/).click();

@@ -4,7 +4,7 @@ import { A_TO_Z, GROUPS, getCategory } from '../data/categories.js';
 import { iconOf } from '../data/categoryIcons.js';
 import { findCategories } from '../lib/findCategories.js';
 import Critter from './Critter.jsx';
-import Icon, { Tick } from './Icon.jsx';
+import Icon from './Icon.jsx';
 import { cx } from './shared.jsx';
 import { isPlayable } from '../data/own.js';
 import { useYours } from '../lib/yours.js';
@@ -16,19 +16,20 @@ const FILTERS = [{ id: 'all', name: 'All' }, ...[...GROUPS].sort((a, b) => a.nam
 /**
  * Every category. "Ours" is one A to Z list: themes are filters, not folders, so uneven themes never
  * leave gaps. "Yours" is what you made and saved. Search looks through both. `onMake(id or null)` opens
- * the maker; without it, categories can only be picked.
+ * the maker; it is absent while in a room. A tap only opens a category (`onOpen(id)`): nothing here is picked,
+ * so nothing is marked as picked. `start` is the one to come back to, after playing or changing it.
  */
-export default function Picker({ s, choose, surprise, onBack, onOpen, onMake, startYours }) {
+export default function Picker({ start, startYours, surprise, onBack, onOpen: open, onMake }) {
   const { made } = useYours();
   const mine = useMemo(() => made.filter(isPlayable).map((c) => getCategory(c.id)), [made]);
-  const [tab, setTab] = useState(() => (startYours || getCategory(s.categoryId).own ? 'yours' : 'ours'));
+  const [tab, setTab] = useState(() => (startYours || getCategory(start)?.own ? 'yours' : 'ours'));
   const [theme, setTheme] = useState('all');
   const [query, setQuery] = useState('');
   // Stays on until Back or X, so the list never moves under a finger when the keyboard closes.
   const [searching, setSearching] = useState(false);
   const input = useRef(null);
   const list = useRef(null);
-  const [goTo, setGoTo] = useState(s.categoryId); // scroll this one into view
+  const [goTo, setGoTo] = useState(start); // scroll this one into view
 
   useEffect(() => {
     if (goTo) list.current?.querySelector(`[data-id="${goTo}"]`)?.scrollIntoView({ block: 'nearest' });
@@ -39,10 +40,6 @@ export default function Picker({ s, choose, surprise, onBack, onOpen, onMake, st
     setQuery('');
     setSearching(false);
     input.current?.blur();
-  };
-  const open = (id) => {
-    choose(id);
-    onOpen();
   };
   const openAny = () => {
     const id = surprise();
@@ -99,19 +96,11 @@ export default function Picker({ s, choose, surprise, onBack, onOpen, onMake, st
     body = (
       <>
         <p className="count">{shown.length} categories, A to Z</p>
-        <div className="cats" role="radiogroup" aria-label="Categories">
+        <div className="cats" role="group" aria-label="Categories">
           {shown.map((c) => (
-            <button
-              key={c.id}
-              type="button"
-              role="radio"
-              aria-checked={c.id === s.categoryId}
-              data-id={c.id}
-              onClick={() => open(c.id)}
-            >
+            <button key={c.id} type="button" data-id={c.id} onClick={() => open(c.id)}>
               <Icon of={iconOf(c)} />
               <span>{c.name}</span>
-              {c.id === s.categoryId && <Tick />}
             </button>
           ))}
         </div>

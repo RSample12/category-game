@@ -228,7 +228,7 @@ function Lobby({ room, here, move, busy, onLeave }) {
   const category = getCategory(room.categoryId);
   const [name, setName] = useState(players[you].name);
   const [view, setView] = useState(null); // null | 'list' | 'inside', on top of the room
-  const [pick, setPick] = useState(room.categoryId);
+  const [pick, setPick] = useState(null); // the one open in the list
   const shut = () => {
     play('close');
     setView(null);
@@ -254,15 +254,14 @@ function Lobby({ room, here, move, busy, onLeave }) {
         {/* The key matters: without it React keeps this element, still inert, for the room itself. */}
         <div key="list" ref={(el) => { if (el) el.inert = view === 'pick'; }}>
           <Picker
-            s={{ categoryId: pick }}
-            choose={setPick}
             surprise={() => {
               const others = CATEGORIES.filter((c) => c.id !== pick);
               return others[Math.floor(Math.random() * others.length)].id;
             }}
             onBack={shut}
-            onOpen={() => {
+            onOpen={(id) => {
               play('open');
+              setPick(id);
               setView('pick');
             }}
           />
@@ -327,7 +326,7 @@ function Lobby({ room, here, move, busy, onLeave }) {
           className="option"
           onClick={() => {
             play('open');
-            setPick(room.categoryId);
+            setPick(null);
             setView(host ? 'list' : 'inside');
           }}
         >

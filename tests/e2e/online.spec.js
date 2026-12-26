@@ -51,7 +51,7 @@ test('two phones: link, a whole game, a rematch, and goodbye', async ({ page: bo
 
   // The host changes the category; the friend sees it, and can look inside but not change it.
   await button(bo, /^Category/).click();
-  await bo.getByRole('radio').nth(3).click();
+  await bo.getByRole('group', { name: 'Categories', exact: true }).getByRole('button').nth(3).click();
   const picked = await bo.getByRole('dialog').getByRole('heading').textContent();
   await snap(bo, 'pick');
   await button(bo, 'Play this one').click();
