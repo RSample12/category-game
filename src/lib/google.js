@@ -17,7 +17,7 @@ import {
  */
 const app = initializeApp({
   apiKey: 'AIzaSyCArVmLJVVNhAkaDKOZnv9ntr__VnntBUs',
-  authDomain: 'playguesswork.firebaseapp.com',
+  authDomain: 'playguesswork.app', // what Google's window says. vercel.json passes /__/auth on to Firebase; Google's client lists the address
   projectId: 'playguesswork',
   appId: '1:485891868723:web:59091fdd7cb9ac15f1fb46',
 });
