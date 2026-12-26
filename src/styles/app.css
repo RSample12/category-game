@@ -127,7 +127,7 @@ html:has(.home),body:has(.home),.home .fill{overscroll-behavior-y:auto}
    Deck.jsx sets --d (-1 left, 0 middle, 1 right) and --a (the same without the sign) while it moves. */
 .home .sheet .deck{--w:min(228px,59vw);position:relative;flex:1 1 0;min-height:0;max-height:330px;display:flex;margin:auto -16px;padding:8px calc(50% + 16px - var(--w)/2) 8px;overflow:auto hidden;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scrollbar-width:none}
 .deck::-webkit-scrollbar{display:none}
-.deck button{flex:0 0 var(--w);height:100%;scroll-snap-align:center;border-radius:28px}
+.deck button{flex:0 0 var(--w);min-width:0;height:100%;scroll-snap-align:center;border-radius:28px}
 .deck button:focus-visible{outline:none}
 .deck button:focus-visible .face{outline:3px solid var(--night);outline-offset:-6px}
 .face{position:relative;isolation:isolate;overflow:hidden;display:flex;flex-direction:column;align-items:center;height:100%;padding:11px;border-radius:28px;background:#fff;color:var(--night);box-shadow:0 6px 0 var(--shadow);text-align:center;transform:scale(calc(1 - .12*var(--a)))}
@@ -137,6 +137,7 @@ html:has(.home),body:has(.home),.home .fill{overscroll-behavior-y:auto}
 .face .icon{--in:clamp(54px,var(--w)*.818 - 28.4vw,90px);height:min(76%,92px);width:auto;aspect-ratio:1;transform:translate(calc(var(--d)*var(--in)*-1),calc(var(--a)*var(--y))) scale(calc(1 - var(--a)*(1 - var(--s))))}
 .face b{padding-top:6px;font:400 24px/28px var(--display);opacity:calc(1 - var(--a)*1.8)}
 .face b.long{font-size:19px;line-height:23px}
+@media (max-width:340px){.face b:not(.long){font-size:21px;line-height:25px}}
 .characters{--c:#63e6c4} .animals{--c:#ffb56b} .food{--c:#ffd24a} .people{--c:#e9a6f7} .places{--c:#8fd0ff} .movies{--c:#ff9ba6} .fun{--c:#ffd24a}
 .foot.row{flex-direction:row;align-items:center;gap:14px}
 .row .big{flex:1;font-size:26px}

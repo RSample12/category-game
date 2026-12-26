@@ -172,6 +172,20 @@ test('home: the card in the middle of the deck is the one Play names', async ({ 
   await expect(page.getByRole('radio', { name: '2 players' })).toBeVisible();
 });
 
+test('home: every card is the same width and holds its name, on the narrowest phone too', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.goto('/');
+  const cards = await page.getByRole('radiogroup', { name: 'Category' }).evaluate((d) =>
+    [...d.children].map((c) => {
+      const words = document.createRange();
+      words.selectNodeContents(c.querySelector('b'));
+      return { name: c.ariaLabel, width: c.offsetWidth, fits: words.getBoundingClientRect().width <= c.firstChild.getBoundingClientRect().width - 12 };
+    }),
+  );
+  expect(Math.max(...cards.map((c) => c.width)) - Math.min(...cards.map((c) => c.width))).toBeLessThanOrEqual(1);
+  expect(cards.filter((c) => !c.fits)).toEqual([]);
+});
+
 test('home offers a rematch of the last game, whatever is picked now', async ({ page }) => {
   await page.goto('/');
   await expect(page.getByRole('button', { name: /^Rematch/ })).toHaveCount(0);
