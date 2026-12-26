@@ -2,7 +2,7 @@
 // Supabase's own JWT check is off, because the proof comes from Google's Firebase Authentication and is checked here.
 import { createClient } from 'jsr:@supabase/supabase-js@2';
 import { createRemoteJWKSet, errors, jwtVerify } from 'npm:jose@5.9.6';
-import { handlePeople } from 'https://raw.githubusercontent.com/RSample12/category-game/__COMMIT__/server/people.js';
+import { handlePeople } from 'https://raw.githubusercontent.com/RSample12/category-game/5785f47d055906f1faa2e5b1088bae9b7e981a09/server/people.js';
 
 const FIREBASE = 'playguesswork';
 const google = createRemoteJWKSet(new URL('https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com'));
