@@ -1,8 +1,8 @@
 // The deployed room server. The logic is server/rooms.js, fetched at one fixed commit: see docs/ONLINE.md.
 // Players have no accounts, so there is no JWT to check: each request proves its seat with the room's own token.
 import { createClient } from 'jsr:@supabase/supabase-js@2';
-import { handle } from 'https://raw.githubusercontent.com/RSample12/category-game/__COMMIT__/server/rooms.js';
-import { connectionOf, flood, tooMany } from 'https://raw.githubusercontent.com/RSample12/category-game/__COMMIT__/server/limits.js';
+import { handle } from 'https://raw.githubusercontent.com/RSample12/category-game/9c769115e47fc399abd0045af94936f4ca014994/server/rooms.js';
+import { connectionOf, flood, tooMany } from 'https://raw.githubusercontent.com/RSample12/category-game/9c769115e47fc399abd0045af94936f4ca014994/server/limits.js';
 
 const URL_ = Deno.env.get('SUPABASE_URL')!;
 const KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
