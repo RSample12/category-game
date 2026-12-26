@@ -1,0 +1,232 @@
+import { expect, test } from '@playwright/test';
+import { deal, endTurn, guess, playRound, ruleOut, startTurn } from './play.js';
+
+const stored = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('category-detectives:v2')));
+
+test('two players can finish a round', async ({ page }) => {
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await page.goto('/');
+  const { theirs } = await playRound(page);
+  await expect(page.getByText(`Player 1 guessed ${theirs}.`)).toBeVisible();
+  await expect(page.getByRole('button', { name: /^Rematch/ })).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+test('the last card: guessing it waits a turn, and a miss loses a duel', async ({ page }) => {
+  await page.goto('/');
+  const [, theirs] = await deal(page);
+  await startTurn(page);
+  const names = await page.locator('.board .nm').allTextContents();
+  const keep = names.find((n) => n !== theirs);
+  await ruleOut(page, names.length - 1, keep);
+  await expect(page.getByText('One card left. End your turn')).toBeVisible();
+  await endTurn(page);
+  await startTurn(page);
+  await endTurn(page);
+  await startTurn(page);
+  await expect(page.getByText('Wrong, and you lose.')).toBeVisible();
+  await page.getByRole('button', { name: 'Not yet' }).click();
+  await guess(page, keep, { snap: () => expect(page.getByText('It’s your last card.')).toBeVisible() });
+  await expect(page.getByRole('heading', { name: 'Player 2 wins!' })).toBeVisible();
+  await expect(page.getByText('Out of cards! Player 1 had none left to guess.')).toBeVisible();
+});
+
+test('last one standing: a knockout asks which board to use', async ({ page }) => {
+  await page.goto('/');
+  const secrets = await deal(page, { players: 3 });
+  await startTurn(page);
+  await guess(page, secrets[1]);
+  await expect(page.getByRole('heading', { name: 'Player 2 is out!' })).toBeVisible();
+  await page.getByRole('button', { name: /^Start fresh/ }).click();
+  await expect(page.locator('.faceoff')).toContainText('You’re questioning Player 1');
+});
+
+test('leaving asks first, stops the clock and can be called off', async ({ page }) => {
+  await page.clock.install();
+  await page.goto('/');
+  await page.getByRole('button', { name: /^Play / }).click();
+  await page.getByRole('radio', { name: '30 seconds' }).click();
+  await page.getByRole('button', { name: /^Deal/ }).click();
+  await page.clock.runFor(2000);
+  for (let i = 0; i < 2; i += 1) {
+    await page.getByRole('button', { name: 'Show my secret' }).click();
+    await page.clock.runFor(1000);
+    await page.getByRole('button', { name: /^Hide it/ }).click();
+    await page.clock.runFor(1000);
+  }
+  await startTurn(page);
+  await page.clock.runFor(5000);
+  await page.getByRole('button', { name: /^Home/ }).click();
+  await expect(page.getByRole('alertdialog')).toBeVisible();
+  await page.clock.runFor(60000);
+  await page.getByRole('button', { name: 'Keep playing' }).click();
+  await page.clock.runFor(200);
+  await expect(page.locator('.clock b')).toHaveText(/^2[45]$/);
+  await page.clock.runFor(26000);
+  await expect(page.getByText('Time’s up! Player 1 ruled nothing out.')).toBeVisible();
+  await page.getByRole('button', { name: /^Home/ }).click();
+  await page.getByRole('button', { name: 'Leave and go home' }).click();
+  await expect(page.getByRole('heading', { name: 'Guesswork' })).toBeVisible();
+});
+
+test('a secret never shows to the wrong player', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: /^Play / }).click();
+  await page.getByRole('button', { name: /^Deal/ }).click();
+  const show = page.getByRole('button', { name: 'Show my secret' });
+  const hide = page.getByRole('button', { name: /^Hide it/ });
+  await show.click();
+  await expect(page.locator('.secret')).toHaveAttribute('aria-label', /^Your secret is/);
+
+  // A refresh comes back hidden.
+  await page.reload();
+  await expect(show).toBeVisible();
+  await expect(page.getByText('Your secret', { exact: true })).toHaveCount(0);
+
+  // A double tap on "Hide it and pass" must not open the next player's card.
+  await show.click();
+  await expect(hide).toBeEnabled();
+  await hide.dblclick();
+  await expect(page.getByText('Secret 2 of 2')).toBeVisible();
+  await expect(show).toBeVisible();
+  await show.click();
+  await hide.click();
+  await expect(page.getByRole('button', { name: /peek/ })).toHaveCount(0); // not while the phone changes hands
+  await startTurn(page);
+
+  // Peeking: hidden, shown while held, hidden on release, and never in the button's spoken name.
+  const { secrets } = await stored(page).then((x) => x.state ?? x);
+  const word = new RegExp(secrets[1].split('-').pop(), 'i');
+  const peek = page.getByRole('button', { name: /hold to peek at your secret/ });
+  await expect(peek).not.toContainText(word);
+  const box = await peek.boundingBox();
+  await page.mouse.move(box.x + 50, box.y + 20);
+  await page.mouse.down();
+  await expect(peek).toContainText(word);
+  expect(await peek.getAttribute('aria-label')).not.toMatch(word);
+  await page.mouse.up();
+  await expect(peek).not.toContainText(word);
+});
+
+test('picking a category: filters, search, nothing found', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: /^See all/ }).click();
+  await page.getByRole('button', { name: 'Food' }).click();
+  await expect(page.getByRole('radio')).toHaveCount(6);
+  const search = page.getByRole('textbox');
+  await search.fill('robots');
+  await expect(page.getByRole('heading', { name: 'No robots here yet' })).toBeVisible();
+  await search.fill('poodle');
+  await expect(page.getByText('1 category has a match')).toBeVisible();
+  await search.fill('sea');
+  await page.getByRole('button', { name: /^Sea Creatures/ }).click();
+  await expect(page.getByRole('radio', { name: 'Sea Creatures' })).toBeChecked();
+});
+
+test('home shows an empty throne, then the leaders face to face and a rematch', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.getByRole('heading', { name: 'Nobody’s won yet' })).toBeVisible();
+  await playRound(page);
+  await expect(page.getByRole('list', { name: 'Wins so far' }).getByRole('listitem').first()).toContainText('Player 1, 1 win');
+  await page.getByRole('button', { name: 'Home' }).click();
+  const again = page.getByRole('button', { name: 'Rematch, Dog Breeds. Player 1 1 win, Player 2 0 wins.' });
+  await expect(again).toBeVisible();
+  await expect(again.locator('.side').first().locator('.crown')).toBeVisible();
+  await expect(again.locator('.crown')).toHaveCount(1);
+  await page.reload();
+  await page.getByRole('button', { name: 'Surprise me' }).click();
+  await again.click();
+  await expect(page.getByRole('button', { name: 'Show my secret' })).toBeVisible();
+  expect((await stored(page).then((x) => x.state ?? x)).categoryId).toBe('dogs');
+
+  await page.getByRole('button', { name: /^Home/ }).click();
+  await page.getByRole('button', { name: 'Leave and go home' }).click();
+  await page.getByRole('button', { name: /^Play Dog/ }).click();
+  await page.getByRole('button', { name: /wins to 0/ }).click();
+  await page.getByRole('button', { name: 'Back' }).click();
+  await expect(page.getByRole('button', { name: /^Rematch.*Player 1 0 wins/ })).toBeVisible();
+});
+
+test('main buttons stay on screen and nothing scrolls sideways', async ({ page }) => {
+  await page.goto('/');
+  const check = async (where) => {
+    const bad = await page.evaluate(() => ({
+      boardScrolls: [...document.querySelectorAll('.board')].some((b) => b.scrollHeight > b.clientHeight),
+      off: [...document.querySelectorAll('.foot button')].filter((b) => b.getBoundingClientRect().bottom > window.innerHeight).length,
+      sideways: document.documentElement.scrollWidth - window.innerWidth,
+      small: [...document.querySelectorAll('button')].filter((b) => b.offsetHeight < (b.matches('.card') ? 36 : 44) || b.offsetWidth < 44).map((b) => b.innerText),
+    }));
+    expect(bad, where).toEqual({ boardScrolls: false, off: 0, sideways: 0, small: [] });
+  };
+  await playRound(page, { snap: check });
+  await check('winner');
+});
+
+test('rules, about, privacy and feedback slide between each other without reloading', async ({ page }) => {
+  await page.goto('/');
+  await page.evaluate(() => { window.sameVisit = true; });
+  await page.getByRole('button', { name: 'How to play' }).click();
+  for (const [tab, title] of [['Feedback', 'Feedback'], ['About', 'About'], ['Privacy', 'Privacy'], ['Rules', 'How to play']]) {
+    await page.getByRole('link', { name: tab, exact: true }).click();
+    await expect(page.getByRole('heading', { name: title, level: 1 })).toBeVisible();
+    await expect(page.getByRole('region', { name: title, exact: true })).toBeInViewport({ ratio: 0.9 });
+    await expect(page).toHaveURL(new RegExp(`/${tab.toLowerCase()}$`));
+  }
+
+  // A swipe moves the strip; the page it rests on becomes the current tab.
+  await page.locator('.strip').evaluate((el) => el.scrollTo({ left: el.clientWidth, behavior: 'smooth' }));
+  await expect(page.getByRole('link', { name: 'About', exact: true })).toHaveAttribute('aria-current', 'page');
+
+  // One step back, from the phone or the button, returns to the game.
+  await page.goBack();
+  await expect(page.locator('.info')).toHaveCount(0);
+  await expect(page.getByRole('heading', { name: 'Guesswork' })).toBeVisible();
+  await page.getByRole('button', { name: 'How to play' }).click();
+  await page.getByRole('button', { name: 'Back to the game' }).click();
+  await expect(page).toHaveURL(/\/$/);
+  expect(await page.evaluate(() => window.sameVisit)).toBe(true);
+});
+
+test('dragging down on Home moves the lineup card a little, and it springs back', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('.home.hello')).toBeVisible();
+  const top = () => page.locator('.home .sheet').evaluate((el) => el.getBoundingClientRect().top);
+  const rest = await top();
+  const cdp = await page.context().newCDPSession(page);
+  const touch = (type, y) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: y ? [{ x: 180, y }] : [] });
+  await touch('touchStart', 200);
+  for (const y of [215, 240, 280]) await touch('touchMove', y);
+  await expect.poll(top).toBeGreaterThan(rest + 5);
+  expect(await top()).toBeLessThan(rest + 35);
+  await touch('touchEnd');
+  await expect.poll(top).toBeCloseTo(rest, 0);
+});
+
+test('the share card is a full address to a picture that exists', async ({ page, request }) => {
+  await page.goto('/');
+  const image = await page.locator('meta[property="og:image"]').getAttribute('content');
+  expect(image).toMatch(/^https:\/\/[^/]+\/share-card\.png$/);
+  const res = await request.get(new URL(image).pathname);
+  expect(res.headers()['content-type']).toBe('image/png');
+});
+
+test('a link straight to a page works, and Back leads to the game', async ({ page }) => {
+  await page.goto('/privacy');
+  await expect(page.getByRole('region', { name: 'Privacy', exact: true })).toBeInViewport({ ratio: 0.9 });
+  await page.getByRole('button', { name: 'Back to the game' }).click();
+  await expect(page.getByRole('button', { name: /^Play / })).toBeVisible();
+});
+
+test('the asset lab opens and every tab renders', async ({ page }) => {
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await page.goto('/asset-lab');
+  for (const tab of ['Fonts', 'Icons', 'Characters', 'Motion', 'Sound', 'Textures']) {
+    await page.getByRole('link', { name: tab }).click();
+    await expect(page.getByRole('main', { name: tab }).getByRole('heading').first()).toBeVisible();
+    const spill = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    expect(spill, `${tab} scrolls sideways`).toBeLessThanOrEqual(0);
+  }
+  expect(errors).toEqual([]);
+});

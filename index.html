@@ -4,28 +4,44 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="dark" />
-    <meta name="theme-color" content="#0f1f1a" />
+    <meta name="theme-color" content="#2a1866" />
     <meta name="description" content="A pass-and-play deduction game for 2–4 players on one phone. Get dealt a secret pick, ask yes/no questions, rule cards out, and guess first." />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Guesswork" />
-    <meta property="og:title" content="Guesswork" />
-    <meta property="og:description" content="Everyone’s got a secret. Guess theirs first. A pass-and-play guessing game for 2–4 players on one phone." />
-    <meta property="og:url" content="https://category-game-woad.vercel.app/" />
-    <meta property="og:image" content="https://category-game-woad.vercel.app/og-guesswork.png" />
+    <meta property="og:title" content="Guesswork: the pass-and-play guessing game" />
+    <meta property="og:description" content="2–4 players, one phone, 40 categories. Everyone gets a secret card. Ask, rule out, and guess theirs before they guess yours." />
+    <meta property="og:url" content="%SITE%/" />
+    <meta property="og:image" content="%SITE%/share-card.png" />
+    <meta property="og:image:type" content="image/png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="Guesswork: the title, the tagline Everyone’s got a secret. Guess theirs first., and a fan of cards with Poodle ruled out." />
+    <meta property="og:image:alt" content="The Guesswork title and four small monsters, each hiding behind a card with a question mark." />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Guesswork" />
-    <meta name="twitter:description" content="Everyone’s got a secret. Guess theirs first. A pass-and-play guessing game for 2–4 players on one phone." />
-    <meta name="twitter:image" content="https://category-game-woad.vercel.app/og-guesswork.png" />
+    <meta name="twitter:title" content="Guesswork: the pass-and-play guessing game" />
+    <meta name="twitter:description" content="2–4 players, one phone, 40 categories. Everyone gets a secret card. Ask, rule out, and guess theirs before they guess yours." />
+    <meta name="twitter:image" content="%SITE%/share-card.png" />
     <link rel="canonical" href="https://category-game-woad.vercel.app/" />
+    <!-- Fetched before the page draws, so text never appears in another font first. See main.jsx. -->
+    <link rel="preload" as="font" type="font/woff2" crossorigin href="./node_modules/@fontsource/rammetto-one/files/rammetto-one-latin-400-normal.woff2" />
+    <link rel="preload" as="font" type="font/woff2" crossorigin href="./node_modules/@fontsource-variable/figtree/files/figtree-latin-wght-normal.woff2" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="preload" href="/fonts/young-serif.woff" as="font" type="font/woff" crossorigin />
     <title>Guesswork</title>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <!-- Shown only when loading takes over a third of a second. React replaces it. -->
+      <style>
+        html{background:#2a1866}
+        .loading{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;gap:12px;animation:loading-in .2s .35s backwards}
+        .loading i{width:44px;height:58px;box-sizing:border-box;border:4px solid #fff;border-radius:12px;background:#5a3fbf;box-shadow:0 5px 0 #1a0d45;animation:loading-hop .9s ease-in-out infinite}
+        .loading i:nth-child(2){background:#63e6c4;animation-delay:.12s}
+        .loading i:nth-child(3){background:#ff7f8e;animation-delay:.24s}
+        @keyframes loading-in{from{opacity:0}}
+        @keyframes loading-hop{0%,60%,to{transform:none}30%{transform:translateY(-18px) rotate(8deg)}}
+        @media (prefers-reduced-motion:reduce){.loading i{animation:none}}
+      </style>
+      <div class="loading" role="status" aria-label="Loading"><i></i><i></i><i></i></div>
+    </div>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

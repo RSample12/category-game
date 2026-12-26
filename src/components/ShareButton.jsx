@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
-import { Share2 } from 'lucide-react';
+import { ShareNetwork } from '@phosphor-icons/react';
 import { shareGame, shareUrl } from '../lib/share.js';
 import { play } from '../lib/sound.js';
+import Icon from './Icon.jsx';
 
-/** "Share the game" button. Shows a short confirmation when the link was copied instead of shared. */
-export default function ShareButton({ where, className = 'btn btn-ghost' }) {
+/** Shows a short confirmation when the link was copied instead of shared. */
+export default function ShareButton({ where, children }) {
   const [note, setNote] = useState('');
   const timer = useRef(0);
   useEffect(() => () => clearTimeout(timer.current), []);
@@ -20,10 +21,10 @@ export default function ShareButton({ where, className = 'btn btn-ghost' }) {
 
   return (
     <>
-      <button type="button" className={className} onClick={onClick}>
-        <Share2 className="ico" aria-hidden="true" /> Share the game
+      <button type="button" className="btn" onClick={onClick}>
+        <Icon of={ShareNetwork} /> {children}
       </button>
-      <p className="share-note" role="status" aria-live="polite">{note}</p>
+      <p className="toast" role="status">{note}</p>
     </>
   );
 }

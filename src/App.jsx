@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useReducer, useRef } from 'react';
+import { useCallback, useEffect, useReducer, useRef, useState } from 'react';
 import {
   reducer,
   createInitialState,
@@ -11,11 +11,9 @@ import { getCategory } from './data/categories.js';
 import { buzz } from './lib/haptics.js';
 import { play, unlock } from './lib/sound.js';
 import { trackEvent } from './lib/analytics.js';
-import { saveLastGame } from './lib/lastGame.js';
-import { getItem } from './data/categories.js';
 import { soundFor } from './lib/soundEvents.js';
-import SoundToggle from './components/SoundToggle.jsx';
-import HomeButton from './components/HomeButton.jsx';
+import TopButtons from './components/TopButtons.jsx';
+import LeaveGame from './components/LeaveGame.jsx';
 import { nameOf } from './components/shared.jsx';
 import Setup from './components/Setup.jsx';
 import Dealing from './components/Dealing.jsx';
@@ -23,8 +21,11 @@ import Reveal from './components/Reveal.jsx';
 import Handoff from './components/Handoff.jsx';
 import Turn from './components/Turn.jsx';
 import Over from './components/Over.jsx';
+import Info, { useLeaving } from './components/Info.jsx';
+import { usePage } from './lib/usePage.js';
 
 const STORAGE_KEY = 'category-detectives:v2';
+const DEALING_MS = 1500; // long enough for four cards to land
 
 function init() {
   try {
@@ -43,9 +44,9 @@ function announcement(s) {
     case 'dealing': return 'Dealing cards.';
     case 'reveal':
       return s.revealStep % 2 === 0
-        ? `Hand the device to ${nameOf(s, Math.floor(s.revealStep / 2))}.`
+        ? `Hand the phone to ${nameOf(s, Math.floor(s.revealStep / 2))}.`
         : `${nameOf(s, Math.floor(s.revealStep / 2))}, your secret is on screen.`;
-    case 'handoff': return `Pass the device to ${nameOf(s, s.current)}.`;
+    case 'handoff': return `Pass the phone to ${nameOf(s, s.current)}.`;
     case 'turn':
       return `${nameOf(s, s.current)}'s turn, questioning ${nameOf(s, s.targets[s.current])}. ${remainingIds(s, s.current).length} cards left.`;
     case 'over': return `${nameOf(s, s.winner)} wins.`;
@@ -55,7 +56,18 @@ function announcement(s) {
 
 export default function App() {
   const [state, dispatch] = useReducer(reducer, undefined, init);
+  const [leaving, setLeaving] = useState(false);
   const root = useRef(null);
+  const { page, go, close } = usePage();
+  const shownPage = useLeaving(page);
+  const opener = useRef(null);
+  useEffect(() => {
+    document.title = page ? `${page[0].toUpperCase()}${page.slice(1)} | Guesswork` : 'Guesswork';
+    if (page || !opener.current) return;
+    play('close');
+    opener.current.focus({ preventScroll: true });
+    opener.current = null;
+  }, [page]);
 
   // Stable dispatch with small haptic cues.
   const send = useCallback((action) => {
@@ -66,37 +78,22 @@ export default function App() {
   }, []);
 
   const deal = useCallback(
-    (type, caseNo, categoryId = state.categoryId) => {
+    (type) => {
+      const game = type === 'REMATCH' && state.screen === 'setup' ? state.last : state; // Home rematches the last finished game
       trackEvent(type === 'REMATCH' ? 'rematch' : 'game_started', {
-        category: categoryId,
-        players: state.count,
-        rules: state.count > 2 ? state.rules : 'duel',
-        timer: state.timer,
+        category: game.categoryId,
+        players: game.count,
+        rules: game.count > 2 ? game.rules : 'duel',
+        timer: game.timer,
       });
-      if (categoryId !== state.categoryId) send({ type: 'SET_CATEGORY', id: categoryId });
-      const dealt = dealSecrets(categoryId, state.count);
-      // The setup panel shows a case number before dealing; keep that same number.
-      send({ type, ...dealt, caseNo: caseNo || dealt.caseNo });
+      send({ type, ...dealSecrets(game.categoryId, game.count) });
     },
-    [send, state.categoryId, state.count, state.rules, state.timer],
+    [send, state],
   );
 
   // Anonymous count of finished games (no names, no personal data).
   useEffect(() => {
-    if (state.screen !== 'over') return;
-    trackEvent('game_finished', { category: state.categoryId });
-    // Remember a one-line summary for the setup screen's "Last game" recap.
-    const w = nameOf(state, state.winner);
-    let text;
-    if (state.reason === 'solved') {
-      const owner = state.secrets.indexOf(state.lastAccused);
-      const item = getItem(state.categoryId, state.lastAccused)?.name ?? '';
-      const turns = Math.max(1, Math.ceil(state.turn / state.count));
-      text = `guessed it in ${turns} turn${turns === 1 ? '' : 's'}${owner >= 0 && item ? ` · ${item}` : ''}`;
-    } else {
-      text = 'won when the others ran out of cards';
-    }
-    saveLastGame({ categoryId: state.categoryId, winner: w, text, count: state.count });
+    if (state.screen === 'over') trackEvent('game_finished', { category: state.categoryId });
   }, [state.screen]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Persist so an accidental refresh can resume the game (secrets stay hidden on restore).
@@ -130,7 +127,7 @@ export default function App() {
   // The "dealing" screen is a short beat before the first private reveal.
   useEffect(() => {
     if (state.screen !== 'dealing') return undefined;
-    const t = setTimeout(() => dispatch({ type: 'DEAL_DONE' }), 900);
+    const t = setTimeout(() => dispatch({ type: 'DEAL_DONE' }), DEALING_MS);
     return () => clearTimeout(t);
   }, [state.screen]);
 
@@ -142,14 +139,38 @@ export default function App() {
     if (state.screen === 'over') buzz([30, 60, 30]);
   }, [state.screen, state.revealStep, state.current]);
 
+  // Leaving asks first while a game is on. Once it is over there is nothing to lose.
+  const over = state.screen === 'over';
+  const stay = useCallback(() => {
+    play('close');
+    setLeaving(false);
+  }, []);
+  const tools = (
+    <TopButtons
+      homeLabel={over ? 'Home' : undefined}
+      onHome={() => {
+        if (over) {
+          send({ type: 'GO_HOME' });
+          return;
+        }
+        play('open');
+        setLeaving(true);
+      }}
+    />
+  );
+
   let view;
   switch (state.screen) {
-    case 'setup': view = <Setup s={state} send={send} onDeal={(caseNo) => deal('DEAL', caseNo)} onRematch={(categoryId) => deal('DEAL', undefined, categoryId)} />; break;
-    case 'dealing': view = <Dealing caseNo={state.caseNo} categoryName={getCategory(state.categoryId).name} />; break;
-    case 'reveal': view = <Reveal s={state} send={send} />; break;
-    case 'handoff': view = <Handoff s={state} send={send} />; break;
-    case 'turn': view = <Turn s={state} send={send} />; break;
-    case 'over': view = <Over s={state} send={send} onRematch={() => deal('REMATCH')} />; break;
+    case 'setup': view = <Setup s={state} send={send} onDeal={() => deal('DEAL')} onRematch={() => deal('REMATCH')} onRules={() => {
+      opener.current = document.activeElement;
+      play('open');
+      go('rules');
+    }} />; break;
+    case 'dealing': view = <Dealing count={state.count} categoryName={getCategory(state.categoryId).name} />; break;
+    case 'reveal': view = <Reveal s={state} send={send} tools={tools} />; break;
+    case 'handoff': view = <Handoff s={state} send={send} tools={tools} />; break;
+    case 'turn': view = <Turn s={state} send={send} tools={tools} paused={leaving || !!page} />; break;
+    case 'over': view = <Over s={state} send={send} tools={tools} onRematch={() => deal('REMATCH')} />; break;
     default: view = null;
   }
 
@@ -158,9 +179,24 @@ export default function App() {
       <p className="sr-only" role="status" aria-live="polite">
         {announcement(state)}
       </p>
-      <SoundToggle />
-      {state.screen !== 'setup' && <HomeButton send={send} />}
-      <main id="main">{view}</main>
+      <main
+        ref={(el) => {
+          if (el) el.inert = leaving || !!page; // React 18 drops the attribute
+        }}
+      >
+        {view}
+      </main>
+      {shownPage && <Info page={shownPage} go={go} onBack={close} closing={!page} />}
+      {leaving && (
+        <LeaveGame
+          p={state.screen === 'reveal' ? Math.floor(state.revealStep / 2) : state.current}
+          onStay={stay}
+          onLeave={() => {
+            setLeaving(false);
+            send({ type: 'GO_HOME' });
+          }}
+        />
+      )}
     </div>
   );
 }

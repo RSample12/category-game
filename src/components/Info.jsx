@@ -1,0 +1,215 @@
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { BookOpen, Bug, CaretLeft, ChatCircleDots, ChatText, Crosshair, Info as InfoIcon, Question, ShieldCheck, Stamp, SquaresFour } from '@phosphor-icons/react';
+import { PAGES } from '../lib/usePage.js';
+import { play } from '../lib/sound.js';
+import Icon from './Icon.jsx';
+import ShareButton from './ShareButton.jsx';
+import { cx } from './shared.jsx';
+
+/** TODO before launch: the owner's real address. */
+const FEEDBACK_EMAIL = 'feedback@example.com';
+
+const STEPS = [
+  { icon: ChatCircleDots, name: 'Ask', text: 'One yes/no question, out loud.' },
+  { icon: Stamp, name: 'Rule out', text: 'Stamp every card it can’t be.' },
+  { icon: Crosshair, name: 'Or guess', text: 'Name their secret before they name yours.', hot: true },
+];
+
+function Rules() {
+  return (
+    <>
+      {STEPS.map((x) => (
+        <div className="step" key={x.name}>
+          <span className={x.hot ? 'tile' : 'tile cool'}>
+            <Icon of={x.icon} />
+          </span>
+          <span className="two">
+            <b>{x.name}</b>
+            <span>{x.text}</span>
+          </span>
+        </div>
+      ))}
+      <h2>Good to know</h2>
+      <p>You rule out or guess in a turn, never both.</p>
+      <p>You can undo a stamp until your turn ends. Then it locks.</p>
+      <p>Down to one card? End your turn, then guess it on your next one.</p>
+      <p>A wrong guess ends your turn and rules that card out. Run out of cards and you’re out.</p>
+      <p>With 3 or 4 players, you question the next player in the list. The game always tells you who.</p>
+      <div className="end">
+        <ShareButton where="setup">Share the game</ShareButton>
+      </div>
+    </>
+  );
+}
+
+function About() {
+  return (
+    <>
+      <p className="lede">A guessing game for 2–4 players. One phone, passed around the table. Work out someone’s secret card before someone works out yours.</p>
+      <p>Free to play, with no account and no ads.</p>
+      <h2>Made with</h2>
+      <p>
+        Characters are Critters by DiceBear. Icons are Phosphor. Some sounds are by Kenney. The fonts are Rammetto One and Figtree. <a href="/licenses.txt">Read the licenses</a>
+      </p>
+      <h2>Names and trademarks</h2>
+      <p>Guesswork is an independent game. Names of people, characters, shows, games, restaurants and other brands on the cards are used only to identify them, and belong to their respective owners. This game is not affiliated with, sponsored by, or endorsed by any of them.</p>
+    </>
+  );
+}
+
+function Privacy() {
+  return (
+    <>
+      <p className="lede">Your game stays on your phone. We only count anonymous visits.</p>
+      <p>Guesswork has no accounts, no ads and no sign-up. It does not ask for or collect personal information.</p>
+      <h2>What stays on your phone</h2>
+      <p>To let you resume a game after a refresh, the game saves its current state in your browser’s local storage: the player names you typed, the category, the current round, and who won your last game and everyone’s wins. Your sound setting is saved the same way. This information never leaves your device. You can erase it any time by clearing this site’s data in your browser settings.</p>
+      <h2>Anonymous analytics</h2>
+      <p>We use Vercel Web Analytics to understand how many people visit and which parts of the game get used. It records page views and a few simple events, such as a game starting or finishing, which category was picked, and when someone taps Share. It also sees rough information your browser sends, like country, device type and browser.</p>
+      <p>No cookies are used. No names, and nothing you type, is sent. Visitors are not tracked across other websites, and the data is not sold.</p>
+      <h2>Hosting</h2>
+      <p>The game is hosted by Vercel. Like any web host, Vercel may keep standard server logs, such as IP address and request time, for security and operation.</p>
+      <h2>Changes</h2>
+      <p>If this policy changes, the date here will change with it. Last updated October 3, 2026.</p>
+    </>
+  );
+}
+
+const TOPICS = [
+  { icon: Bug, name: 'Something’s broken', text: 'Say which phone you’re playing on.', subject: 'Guesswork: something is broken' },
+  { icon: Question, name: 'A card is confusing', text: 'Tell us the card and its category.', subject: 'Guesswork: a confusing card' },
+  { icon: SquaresFour, name: 'A category idea', text: 'What would you like to play?', subject: 'Guesswork: a category idea' },
+];
+
+function Feedback() {
+  return (
+    <>
+      <p className="lede">What’s it about? Pick one to write us an email.</p>
+      {TOPICS.map((x) => (
+        <a className="step" key={x.name} href={`mailto:${FEEDBACK_EMAIL}?subject=${encodeURIComponent(x.subject)}`}>
+          <span className="tile cool">
+            <Icon of={x.icon} />
+          </span>
+          <span className="two">
+            <b>{x.name}</b>
+            <span>{x.text}</span>
+          </span>
+        </a>
+      ))}
+      <p>
+        Or write to <a className="mail" href={`mailto:${FEEDBACK_EMAIL}`}>{FEEDBACK_EMAIL}</a>
+      </p>
+    </>
+  );
+}
+
+const TABS = {
+  rules: { tab: 'Rules', title: 'How to play', icon: BookOpen, Body: Rules },
+  about: { tab: 'About', title: 'About', icon: InfoIcon, Body: About },
+  privacy: { tab: 'Privacy', title: 'Privacy', icon: ShieldCheck, Body: Privacy },
+  feedback: { tab: 'Feedback', title: 'Feedback', icon: ChatText, Body: Feedback },
+};
+
+/**
+ * Rules, About, Privacy and Feedback side by side in one strip. Tap a tab or swipe: the strip slides,
+ * the header and tabs stay put. It lies over the game, which is still there underneath.
+ */
+export default function Info({ page, go, onBack, closing }) {
+  const strip = useRef(null);
+  const settle = useRef(0);
+  const at = useRef(null); // the page the strip was last sent to, or settled on
+  const back = useRef(null);
+
+  const slideTo = (name, behavior) => {
+    at.current = name;
+    strip.current.scrollTo({ left: PAGES.indexOf(name) * strip.current.clientWidth, behavior });
+  };
+
+  useLayoutEffect(() => {
+    if (at.current === page) return;
+    const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    slideTo(page, at.current === null || calm ? 'instant' : 'smooth');
+  }, [page]);
+
+  useEffect(() => {
+    back.current?.focus({ preventScroll: true });
+    const onResize = () => slideTo(at.current, 'instant');
+    window.addEventListener('resize', onResize);
+    return () => {
+      clearTimeout(settle.current);
+      window.removeEventListener('resize', onResize);
+    };
+  }, []);
+
+  // After a swipe, the page that came to rest becomes the current one.
+  const onScroll = () => {
+    clearTimeout(settle.current);
+    settle.current = setTimeout(() => {
+      const el = strip.current;
+      if (!el || closing) return;
+      const name = PAGES[Math.round(el.scrollLeft / el.clientWidth)];
+      if (name === at.current) return;
+      at.current = name;
+      go(name);
+    }, 90);
+  };
+
+  return (
+    <div className={cx('screen panel info', closing && 'closing')} role="region" aria-label="About the game">
+      <header className="titlebar">
+        <button type="button" className="square" aria-label="Back to the game" ref={back} onClick={onBack}>
+          <Icon of={CaretLeft} />
+        </button>
+        <h1 key={page}>{TABS[page].title}</h1>
+      </header>
+      <div className="strip" ref={strip} onScroll={onScroll}>
+        {PAGES.map((name) => {
+          const { Body, title } = TABS[name];
+          return (
+            <section
+              key={name}
+              className="help"
+              aria-label={title}
+              ref={(el) => {
+                if (el) el.inert = name !== page; // React 18 drops the attribute
+              }}
+            >
+              <Body />
+            </section>
+          );
+        })}
+      </div>
+      <nav className="tabs" aria-label="Pages">
+        {PAGES.map((name) => (
+          <a
+            key={name}
+            href={`/${name}`}
+            aria-current={name === page ? 'page' : undefined}
+            onClick={(e) => {
+              if (e.metaKey || e.ctrlKey || e.shiftKey) return; // let the browser open a new tab
+              e.preventDefault();
+              if (name !== page) play('select');
+              go(name);
+            }}
+          >
+            <Icon of={TABS[name].icon} /> {TABS[name].tab}
+          </a>
+        ))}
+      </nav>
+    </div>
+  );
+}
+
+/** Keeps the pages on screen while they slide away. */
+export function useLeaving(page, ms = 260) {
+  const [shown, setShown] = useState(page);
+  useEffect(() => {
+    if (page) {
+      setShown(page);
+      return undefined;
+    }
+    const t = setTimeout(() => setShown(null), ms);
+    return () => clearTimeout(t);
+  }, [page, ms]);
+  return page ?? shown;
+}

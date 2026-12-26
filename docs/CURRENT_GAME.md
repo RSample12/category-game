@@ -1,0 +1,85 @@
+# The game today
+
+What Guesswork does on `redesign-v2`. The rules are the same as the live game (`main` at `3cbe583`); the screens are new. Behavior only, not looks. Source of truth: `src/game/engine.js`.
+
+## A game in short
+
+1. Pick one of 40 categories. Each has 21 cards.
+2. Choose 2, 3 or 4 players, optional names (14 characters), an ending rule (3–4 players) and a turn timer.
+3. Everyone is dealt a different secret card from the same category and sees it privately, one at a time.
+4. Players take turns with the phone. Questions and answers are spoken out loud; the app does not record them.
+5. Guess your target's card before someone guesses yours.
+
+## Who questions whom
+
+Each player hunts the next one in the list, and the last hunts the first. With two players you hunt each other.
+
+## A turn
+
+- Ask your target one yes/no question out loud, then **rule out** any number of cards **or guess** one. Never both.
+- Cards ruled out this turn can be undone until the turn ends. Then they lock.
+- Guessing is unavailable while this turn has unlocked rule-outs.
+- You cannot rule out all your cards. Ruling out down to one ends your turn as normal. Your next turn opens by asking if you want to guess that last card; you can decline.
+- Every guess asks for confirmation.
+- **Right guess:** see endings below.
+- **Wrong guess:** that card is ruled out and the turn ends. If it was your last card, you are out.
+- The app cannot tell if you rule out the correct card by mistake.
+
+## Modes
+
+| Players | Ending | How it works |
+| --- | --- | --- |
+| 1 | Duel | First right guess wins. If you run out of cards, the other player wins. |
+| 3–4 | Last one standing (default) | A right guess knocks your target out and you take over their target. You choose to use their board or start fresh. If a player runs out of cards, their hunter gets their target with a fresh board. Last player in wins. |
+| 3–4 | First to solve | First right guess wins outright. A player who runs out of cards is skipped but still answers questions. If one player is left, they win. |
+
+**Timer:** off, 30, 60 or 90 seconds a turn. At zero the turn ends, rule-outs are kept, and an open guess is cancelled. It ticks for the last five seconds.
+
+## Scoring
+
+- The winner gets 1 point. Nothing else scores.
+- Points follow the name, worked out at each deal from the last finished game. A new name starts at 0. Unnamed players keep them by seat.
+- The winner screen shows everyone's wins. Home shows the top two. "Set everyone's wins to 0" is at the bottom of "Who's playing?".
+- The end screen shows everyone's card, turns each, wrong guesses, and the fastest turn if the timer was on. With 3–4 players it also lists the knockouts.
+
+## Secrets
+
+- Two steps per player: a hidden "hand it over" step, then the card.
+- You can hold a button on the board to peek at your own card while you are being questioned. The "Pass to" screen never shows a secret.
+- A refresh never lands on a visible secret. Mid-turn goes back to the handoff, mid-reveal goes back to hidden.
+
+## Starting again
+
+Rematch keeps the category, players and points, and deals new cards. Every game starts with player 1. Home's Rematch card brings back the last finished game's players, category and settings, whatever is picked now. Until a game has been finished it says "Nobody's won yet".
+
+## Category format
+
+In `src/data/categories.js`, inside its main theme (Characters, Animals, Food, People, Places, Movies, Fun). `ALSO_IN` adds it to more themes:
+
+```js
+define('birds', 'Birds', 'Wings, beaks and feathers.', ['Bald Eagle', 'Hawk', /* 21 names */]),
+```
+
+- `id` is permanent: lowercase, unique. Saved games use it.
+- Card ids are made from the category id and name (`birds-bald-eagle`), so names must differ by more than case, accents or punctuation.
+- Exactly 21 names. Up to 22 characters each, no word over 13 letters.
+- One icon in `src/data/categoryIcons.js`: a Phosphor icon.
+- `npm run check:categories` checks all of this.
+
+## Known bugs
+
+| # | Bug | How to see it |
+| --- | --- | --- |
+| 2 | **The feedback address is a placeholder** (`feedback@example.com`), so feedback goes nowhere. | How to play, Feedback. |
+| 2 | Refreshing mid-turn restarts the timer from full. | Timer on, start a turn, refresh, start again. |
+| 4 | Refreshing on the winner screen counts the same game again in analytics. | By reading `App.jsx`; not observed live. |
+
+Fixed on this branch: refreshing to skip the wait before a final guess, the timer running behind "Leave this game?", the cut-off "Full table" label, and tap targets under 44 px. The live game still has all four.
+
+Out-of-date text: the README has the old name, says two players and says the starter alternates.
+
+## To decide before charging money
+
+- The About page and privacy text describe a free game.
+- On 25 December 2026 the owner chose to add categories built on films, brands and living people (Star Wars, Disney, Harry Potter, superheroes, NBA, candy, cars and more) and to replace any that turn out to be a legal problem later.
+- Categories use real brands and living people: Pokémon, cartoon and game characters, restaurants, actors, musicians, soccer players. Naming them in a free game and selling a game built on them are different risks. Get legal advice before launch, and never add their pictures or logos.
