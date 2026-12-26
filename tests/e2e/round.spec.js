@@ -46,6 +46,7 @@ test('leaving asks first, stops the clock and can be called off', async ({ page 
   await page.clock.install();
   await page.goto('/');
   await page.getByRole('button', { name: /^Play / }).click();
+  await page.getByRole('button', { name: /^Time per turn/ }).click();
   await page.getByRole('radio', { name: '30 seconds' }).click();
   await page.getByRole('button', { name: /^Deal/ }).click();
   await page.clock.runFor(2000);

@@ -6,6 +6,8 @@ import {
   serialize,
   dealSecrets,
   remainingIds,
+  limitOf,
+  midMatch,
 } from './game/engine.js';
 import { getCategory } from './data/categories.js';
 import { buzz } from './lib/haptics.js';
@@ -49,7 +51,7 @@ function announcement(s) {
     case 'handoff': return `Pass the phone to ${nameOf(s, s.current)}.`;
     case 'turn':
       return `${nameOf(s, s.current)}'s turn, questioning ${nameOf(s, s.targets[s.current])}. ${remainingIds(s, s.current).length} cards left.`;
-    case 'over': return `${nameOf(s, s.winner)} wins.`;
+    case 'over': return `${nameOf(s, s.winner)} wins${midMatch(s) ? ' the round' : ''}.`;
     default: return '';
   }
 }
@@ -74,7 +76,7 @@ export default function App() {
     dispatch(action);
     if (action.type === 'TAP_ITEM') buzz(8);
     else if (action.type === 'END_TURN' || action.type === 'SHEET_CONFIRM') buzz(18);
-    if (['SET_CATEGORY', 'SET_PLAYERS', 'SET_RULES', 'SET_TIMER'].includes(action.type)) play('select');
+    if (['SET_CATEGORY', 'SET_PLAYERS', 'SET_RULES', 'SET_DUEL', 'SET_TIMER', 'SET_CLOCK'].includes(action.type)) play('select');
   }, []);
 
   const deal = useCallback(
@@ -83,8 +85,8 @@ export default function App() {
       trackEvent(type === 'REMATCH' ? 'rematch' : 'game_started', {
         category: game.categoryId,
         players: game.count,
-        rules: game.count > 2 ? game.rules : 'duel',
-        timer: game.timer,
+        rules: game.count > 2 ? game.rules : game.duel,
+        timer: limitOf(game),
       });
       send({ type, ...dealSecrets(game.categoryId, game.count) });
     },
@@ -93,7 +95,7 @@ export default function App() {
 
   // Anonymous count of finished games (no names, no personal data).
   useEffect(() => {
-    if (state.screen === 'over') trackEvent('game_finished', { category: state.categoryId });
+    if (state.screen === 'over' && !midMatch(state)) trackEvent('game_finished', { category: state.categoryId });
   }, [state.screen]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Persist so an accidental refresh can resume the game (secrets stay hidden on restore).
@@ -140,7 +142,7 @@ export default function App() {
   }, [state.screen, state.revealStep, state.current]);
 
   // Leaving asks first while a game is on. Once it is over there is nothing to lose.
-  const over = state.screen === 'over';
+  const over = state.screen === 'over' && !midMatch(state);
   const stay = useCallback(() => {
     play('close');
     setLeaving(false);
@@ -170,7 +172,7 @@ export default function App() {
     case 'reveal': view = <Reveal s={state} send={send} tools={tools} />; break;
     case 'handoff': view = <Handoff s={state} send={send} tools={tools} />; break;
     case 'turn': view = <Turn s={state} send={send} tools={tools} paused={leaving || !!page} />; break;
-    case 'over': view = <Over s={state} send={send} tools={tools} onRematch={() => deal('REMATCH')} />; break;
+    case 'over': view = <Over s={state} send={send} tools={tools} onRematch={() => deal('REMATCH')} onNextRound={() => send({ type: 'NEXT_ROUND', ...dealSecrets(state.categoryId, 2) })} />; break;
     default: view = null;
   }
 

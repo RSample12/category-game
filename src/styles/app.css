@@ -39,7 +39,7 @@ a{color:inherit}
 .grow{flex:1;min-width:0}
 .topbar,.titlebar{position:relative;z-index:1;flex:none;display:flex;align-items:center;gap:12px;padding:max(16px,env(safe-area-inset-top)) 16px 0;font-weight:700}
 .titlebar{gap:16px;padding-bottom:12px}
-.titlebar h1{font:400 24px/30px var(--display)}
+.titlebar h1{font:400 24px/30px var(--display);flex:none;max-width:calc(100% - 64px)}
 .pair{display:flex;gap:12px;width:100%}
 .pair .btn{flex:1;min-width:0}
 .two{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;text-align:left}
@@ -194,12 +194,26 @@ html:has(.home),body:has(.home),.home .fill{overscroll-behavior-y:auto}
 .ring span+span{flex:1}
 .ring .critter{width:40px}
 .ring .icon{width:18px;height:18px;margin:auto}
-.rules{display:grid;gap:8px}
-.rules button{display:flex;align-items:center;gap:12px;padding:12px 16px;border-radius:14px;background:var(--night);margin-bottom:3px}
-.rules b{font-size:17px;font-weight:800;line-height:22px}
-.rules .two span{font-size:15px;line-height:19px}
-.rules [aria-checked=true]{background:var(--mint);color:var(--night);box-shadow:0 3px 0 0 var(--mint-lip)}
-.rules .tick{width:24px;height:24px}
+.chip{display:flex;align-items:center;gap:7px;min-width:0;margin-left:auto;padding:8px 12px 8px 9px;border-radius:12px;background:var(--night);font-size:15px;font-weight:700;line-height:18px}
+.chip .icon{flex:none;width:22px;height:22px;color:var(--c)}
+.modes{display:grid;gap:9px;padding-bottom:3px}
+.modes button{display:flex;align-items:center;gap:12px;padding:9px 14px 9px 9px;border-radius:16px;background:var(--night)}
+.modes .tile{width:48px;height:48px;border-radius:12px;background:var(--mint);color:var(--night)}
+.modes .yellow{background:#ffd24a} .modes .pink{background:#ff9ba6} .modes .violet,.btn.violet{background:#e9a6f7}
+.modes .tile .icon{width:30px;height:30px}
+.modes b{font-size:17px;font-weight:800;line-height:22px}
+.modes .two span{font-size:14px;line-height:18px}
+.modes [aria-checked=true]{background:#fff;color:var(--night);box-shadow:0 4px 0 0 var(--shadow)}
+.modes .tick{flex:none;width:24px;height:24px}
+.clockrow{border-radius:14px;background:var(--button);box-shadow:0 4px 0 0 var(--shadow)}
+.clockrow>button{display:flex;align-items:center;gap:12px;width:100%;min-height:58px;padding:8px 16px;border-radius:14px}
+.clockrow .two span{font-size:14px;line-height:17px}
+.clockrow .two b{font-size:17px;font-weight:800;line-height:21px}
+.clockrow .icon{flex:none;width:26px;height:26px}
+.clockrow .caret{width:18px;height:18px;transition:transform .2s}
+.clockrow [aria-expanded=true] .caret{transform:rotate(180deg)}
+.clockrow .seg{margin:0 8px 8px;scroll-margin:12px}
+.btn.violet{color:var(--night);--lip:#a35fb5}
 .info{position:fixed;z-index:4;inset:0;width:100%;box-shadow:0 0 0 100vmax var(--panel);animation:slide-in .26s cubic-bezier(.2,.8,.3,1)}
 .closing{pointer-events:none;box-shadow:none;transform:translateX(100%);transition:transform .24s ease-in}
 @keyframes slide-in{from{transform:translateX(100%);box-shadow:none}}
@@ -275,6 +289,7 @@ a.step:active{transform:translateY(3px);box-shadow:0 1px 0 0 var(--shadow)}
 .race .who .n{min-width:0;text-align:left;font:inherit;line-height:inherit}
 .race .track{flex:1;height:16px;border-radius:8px;background:var(--shadow);overflow:hidden}
 .race i{display:block;height:100%;border-radius:8px;background:var(--seat)}
+.race .time{flex:none;min-width:38px;text-align:right;font-size:16px;font-variant-numeric:tabular-nums;color:var(--mint)}
 .race .n{flex:none;min-width:52px;text-align:right;font-size:16px}
 .faceoff{flex:1 1 44px!important;min-height:44px;max-height:290px;container-type:size;margin-top:4px}
 .faceoff>div{position:relative;display:flex;align-items:flex-end;justify-content:space-between;height:100%;padding:0 8%;overflow:hidden;border-radius:20px;background:var(--night)}
@@ -322,7 +337,10 @@ a.step:active{transform:translateY(3px);box-shadow:0 1px 0 0 var(--shadow)}
 .tip.long .answerer{font-size:14px;line-height:16px}
 @media (max-width:374px){.answerer{gap:6px;padding:0 10px;font-size:15px}.answerer .icon{width:20px;height:20px}.tip{gap:8px;font-size:15px;line-height:18px}}
 .answerer{flex:none;width:auto;max-width:62%;min-height:44px!important;background:var(--seat);color:var(--night);box-shadow:none;font-size:16px;line-height:18px}
-.answerer.show{position:absolute;inset:0;width:100%;max-width:none;background:var(--seat)}
+.calls{flex:1 0 auto;width:auto;gap:6px;padding:0 10px;white-space:nowrap;min-height:44px!important;background:#e9a6f7;color:var(--night);--lip:#a35fb5;font-size:16px}
+.calls .icon{width:24px;height:24px}
+.calls+.answerer:not(.show){flex:0 1 auto}
+.answerer.show{z-index:1;position:absolute;inset:0;width:100%;max-width:none;background:var(--seat)}
 .answerer:active{transform:none;box-shadow:none}
 /* Every card is in view: rows share the height there is. Only a phone on its side has to scroll. */
 .board{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(var(--rows),minmax(36px,1fr));gap:8px;max-height:calc(var(--rows)*72px + 14px);margin-top:8px;padding:4px 16px 10px}
@@ -331,6 +349,7 @@ a.step:active{transform:translateY(3px);box-shadow:0 1px 0 0 var(--shadow)}
 .card.xs{font-size:13px;line-height:16px}
 .card.locked{background:var(--off);color:var(--off-text);box-shadow:none;font-size:14px;line-height:17px;font-weight:500;text-decoration:line-through}
 .card.locked.xs{font-size:13px;line-height:16px}
+.card.undoable{box-shadow:inset 0 0 0 2px #5a3fbf}
 .card.out{color:#6e6181;font-size:13px;line-height:14px;font-weight:600}
 .card .stamp{padding:0 8px;border-width:2px;border-radius:5px;font-size:14px;line-height:20px}
 .just .stamp{animation:land .22s cubic-bezier(.3,1.6,.6,1)}
@@ -402,6 +421,12 @@ a.step:active{transform:translateY(3px);box-shadow:0 1px 0 0 var(--shadow)}
 
 /* ---------- small and odd screens ---------- */
 @media (max-height:800px){
+  .form{gap:11px}
+  .modes{gap:6px}
+  .modes button{padding:5px 12px 5px 6px}
+  .modes .tile{width:44px;height:44px}
+  .form .names label,.form .names input{height:54px}
+  .clockrow>button{min-height:52px;padding-block:5px}
   .home .sheet{gap:8px;padding-top:14px;padding-bottom:8px}
 }
 @media (max-height:720px){

@@ -24,6 +24,14 @@
  *      'first' (first to solve): the first player to solve their target's suspect wins. A player
  *              who runs out of suspects is out (their turns are skipped) but still answers
  *              their hunter. If only one player is left in, they win.
+ *  - Four ways to play with two players (`duel`):
+ *      'duel'  the plain game above.
+ *      'bo3'   best of three: the match goes to the first to win two rounds. Players take turns starting.
+ *              Only the match counts as a win.
+ *      'speed' one clock each for the whole game. Whoever runs out of time loses.
+ *      'lie'   each player may lie once. Ruled-out cards never lock, so a player who was fooled can
+ *              bring them back. On your turn you can call a lie: a liar who is caught misses their
+ *              next turn, a wrong call ends yours. Players own up themselves, the game can't tell.
  *  - Out players' turns are skipped. Every game, rematch included, starts with player 1.
  */
 import { getCategory, DEFAULT_CATEGORY_ID } from '../data/categories.js';
@@ -32,6 +40,9 @@ export const STATE_VERSION = 3;
 export const MIN_PLAYERS = 2;
 export const MAX_PLAYERS = 4;
 export const RULES = ['last', 'first'];
+export const DUELS = ['duel', 'bo3', 'speed', 'lie'];
+/** Speed duel: seconds each player has for the whole game. */
+export const CLOCKS = [120, 180, 300];
 /** Turn timer choices, in seconds (0 = off). */
 export const TIMERS = [0, 30, 60, 90];
 
@@ -47,10 +58,12 @@ export function createInitialState(saved = {}) {
     screen: 'setup', // setup | dealing | reveal | handoff | turn | over
     count, // players in this game (2-4)
     rules: RULES.includes(saved.rules) ? saved.rules : 'last',
+    duel: DUELS.includes(saved.duel) ? saved.duel : 'duel',
     timer: TIMERS.includes(saved.timer) ? saved.timer : 0,
+    clock: CLOCKS.includes(saved.clock) ? saved.clock : 180,
     names: padTo(saved.names, MAX_PLAYERS, ''),
     scores: padTo(saved.scores, MAX_PLAYERS, 0),
-    last: saved.last ?? null, // the last finished game: { winner, categoryId, count, rules, timer, names, scores }
+    last: saved.last ?? null, // the last finished game: { winner, categoryId, count, rules, duel, timer, clock, names, scores }
     categoryId: saved.categoryId ?? DEFAULT_CATEGORY_ID,
     secrets: [],
     boards: [],
@@ -62,10 +75,14 @@ export function createInitialState(saved = {}) {
     current: 0,
     starter: Number.isInteger(saved.starter) ? saved.starter % count : 0,
     turn: 1,
-    spent: 0, // ms used of this turn's clock, so a refresh carries on from the same second
+    rounds: [0, 0], // best of three: rounds won in this match
+    used: [0, 0], // speed duel: ms each player has used, up to their last turn
+    caught: [false, false], // one lie: whose lie has been found out
+    skip: [false, false], // who misses their next turn
+    spent: 0, // ms used of this turn's clock, so a refresh carries on from the same second (speed duel: of the player's whole clock)
     revealStep: 0, // two steps per player: hide (hand over), then show
     mode: 'elim', // elim | guess
-    sheet: null, // { type: 'guess' | 'last', itemId, undo? }
+    sheet: null, // { type: 'guess' | 'last' | 'lie', itemId, undo? }
     justId: null, // last item eliminated this tap (drives the stamp animation)
     report: null, // what happened on the previous turn, shown at the handoff
     winner: null,
@@ -83,6 +100,15 @@ export function remainingIds(state, p) {
     .items.filter((i) => !b.locked.includes(i.id) && !b.pending.includes(i.id))
     .map((i) => i.id);
 }
+
+/** Which two-player game this is, or null with 3 or 4 players. */
+export const duelOf = (state) => (state.count === 2 ? state.duel : null);
+
+/** Seconds on the clock on a turn: the player's whole game in a speed duel, one turn otherwise. 0 = none. */
+export const limitOf = (state) => (duelOf(state) === 'speed' ? state.clock : state.timer);
+
+/** A round is over but the best-of-three match is not. */
+export const midMatch = (state) => state.screen === 'over' && duelOf(state) === 'bo3' && Math.max(...state.rounds) < 2;
 
 /** The player `p` is questioning. */
 export const targetOf = (state, p) => state.targets[p];
@@ -138,11 +164,15 @@ export function carriedScores({ last, names, count }) {
   return scores;
 }
 
-function startDeal(state, { secrets, caseNo }) {
+function startDeal(state, { type, secrets, caseNo }) {
   const n = state.count;
   if (!Array.isArray(secrets) || secrets.length !== n) return state;
   return {
     ...state,
+    rounds: type === 'NEXT_ROUND' ? state.rounds : [0, 0],
+    used: [0, 0],
+    caught: [false, false],
+    skip: [false, false],
     spent: 0,
     screen: 'dealing',
     scores: carriedScores(state),
@@ -182,32 +212,43 @@ function nextAlive(state, from) {
   return from;
 }
 
+/** `state` with this turn's clock brought up to date. */
+const clocked = (state, ms) => (Number.isFinite(ms) && ms > state.spent ? { ...state, spent: ms } : state);
+
 function passTurn(state) {
+  const p = state.current;
+  const used = state.used.map((ms, i) => (i === p ? state.spent : ms));
+  const next = nextAlive(state, p);
+  const missed = !!state.skip[next]; // caught lying: straight back to the player who caught them
+  const current = missed ? p : next;
   return {
     ...state,
-    current: nextAlive(state, state.current),
-    turn: state.turn + 1,
+    current,
+    turn: state.turn + (missed ? 2 : 1),
+    used,
+    skip: missed ? [false, false] : state.skip,
+    report: missed ? { ...state.report, missed: next } : state.report,
     mode: 'elim',
     sheet: null,
     justId: null,
-    spent: 0,
+    spent: duelOf(state) === 'speed' ? used[current] : 0,
     screen: 'handoff',
   };
 }
 
 function finish(state, winner, reason, itemId) {
+  const over = { winner, reason, lastAccused: itemId, sheet: null, justId: null, screen: 'over' };
+  if (duelOf(state) === 'bo3') {
+    state = { ...state, rounds: state.rounds.map((n, i) => n + (i === winner ? 1 : 0)) };
+    if (state.rounds[winner] < 2) return { ...state, ...over }; // the match goes on: no win yet
+  }
   const scores = [...state.scores];
   scores[winner] += 1;
   return {
     ...state,
     scores,
-    last: { winner, scores, categoryId: state.categoryId, count: state.count, rules: state.rules, timer: state.timer, names: state.names },
-    winner,
-    reason,
-    lastAccused: itemId,
-    sheet: null,
-    justId: null,
-    screen: 'over',
+    last: { winner, scores, categoryId: state.categoryId, count: state.count, rules: state.rules, duel: state.duel, timer: state.timer, clock: state.clock, names: state.names },
+    ...over,
   };
 }
 
@@ -311,6 +352,10 @@ export function reducer(state, action) {
       return TIMERS.includes(action.seconds) && state.screen === 'setup'
         ? { ...state, timer: action.seconds }
         : state;
+    case 'SET_CLOCK':
+      return CLOCKS.includes(action.seconds) && state.screen === 'setup' ? { ...state, clock: action.seconds } : state;
+    case 'SET_DUEL':
+      return DUELS.includes(action.duel) && state.screen === 'setup' ? { ...state, duel: action.duel } : state;
     case 'SET_RULES':
       return RULES.includes(action.rules) && state.screen === 'setup'
         ? { ...state, rules: action.rules }
@@ -324,10 +369,12 @@ export function reducer(state, action) {
       // From Home that means the last finished game, whatever has been picked since.
       if (state.screen === 'setup') {
         if (!state.last) return state;
-        const { categoryId, count, rules, timer, names } = state.last;
-        return startDeal({ ...state, categoryId, count, rules, timer, names, starter: 0 }, action);
+        const { categoryId, count, rules, duel, timer, clock, names } = state.last;
+        return startDeal({ ...state, categoryId, count, rules, duel, timer, clock, names, starter: 0 }, action);
       }
       return startDeal({ ...state, starter: 0 }, action);
+    case 'NEXT_ROUND':
+      return midMatch(state) ? startDeal({ ...state, starter: 1 - state.starter }, action) : state;
     case 'DEAL_DONE':
       return state.screen === 'dealing' ? { ...state, screen: 'reveal' } : state;
     case 'NEW_CATEGORY':
@@ -335,8 +382,8 @@ export function reducer(state, action) {
     case 'GO_HOME': {
       // Abandon the current game. Names, scores, category and who starts next are kept.
       if (state.screen === 'setup') return state;
-      const { names, scores, last, categoryId, starter, count, rules, timer } = state;
-      return createInitialState({ names, scores, last, categoryId, starter, count, rules, timer });
+      const { names, scores, last, categoryId, starter, count, rules, duel, timer, clock } = state;
+      return createInitialState({ names, scores, last, categoryId, starter, count, rules, duel, timer, clock });
     }
 
     case 'REVEAL_NEXT': {
@@ -378,7 +425,11 @@ export function reducer(state, action) {
       const p = state.current;
       const b = state.boards[p];
       const id = action.id;
-      if (b.locked.includes(id)) return state;
+      if (b.locked.includes(id)) {
+        // One lie: a card ruled out on a lie can come back. One that was guessed wrong can't.
+        if (duelOf(state) !== 'lie' || state.mode === 'guess' || b.wrong.includes(id)) return state;
+        return withBoard(state, p, { ...b, locked: b.locked.filter((x) => x !== id) }, { justId: null });
+      }
 
       if (state.mode === 'guess') {
         return { ...state, sheet: { type: 'guess', itemId: id }, justId: null };
@@ -404,6 +455,7 @@ export function reducer(state, action) {
     case 'SHEET_CANCEL': {
       const { sheet } = state;
       if (!sheet || sheet.type === 'takeover') return state;
+      if (sheet.type === 'lie') return { ...state, sheet: null };
       if (sheet.type === 'last' && sheet.undo) {
         const p = state.current;
         const b = state.boards[p];
@@ -418,7 +470,20 @@ export function reducer(state, action) {
     }
 
     case 'SHEET_CONFIRM':
-      return state.sheet && state.sheet.type !== 'takeover' ? accuse(state, state.sheet.itemId) : state;
+      return ['guess', 'last'].includes(state.sheet?.type) ? accuse(clocked(state, action.ms), state.sheet.itemId) : state;
+
+    case 'CALL_LIE':
+      if (state.screen !== 'turn' || state.sheet || duelOf(state) !== 'lie' || state.caught[state.targets[state.current]]) return state;
+      return { ...state, sheet: { type: 'lie' }, justId: null };
+    case 'LIE_ANSWER': {
+      if (state.screen !== 'turn' || state.sheet?.type !== 'lie') return state;
+      const p = state.current;
+      const liar = state.targets[p];
+      const mark = (list) => list.map((x, i) => x || i === liar);
+      if (action.lied) return { ...state, sheet: null, mode: 'elim', caught: mark(state.caught), skip: mark(state.skip) };
+      const b = state.boards[p];
+      return passTurn(withBoard(state, p, { ...b, locked: [...b.locked, ...b.pending], pending: [] }, { report: { p, kind: 'honest', by: liar } }));
+    }
 
     case 'TAKEOVER': {
       // After a knockout: keep the knocked-out player's board, or start fresh.
@@ -442,13 +507,16 @@ export function reducer(state, action) {
       const timeUp = action.type === 'TIME_UP';
       if (state.screen !== 'turn' || (state.sheet && !timeUp) || state.sheet?.type === 'takeover') return state;
       const p = state.current;
+      const speed = duelOf(state) === 'speed';
+      if (speed && timeUp) return finish(state, 1 - p, 'time', null);
       const b = state.boards[p];
+      const ms = action.ms - (speed ? state.used[p] : 0);
       // A "last card" prompt may have staged an undo; time-up keeps what is on the board.
       const next = withBoard(
-        state,
+        clocked(state, action.ms),
         p,
         { ...b, locked: [...b.locked, ...b.pending], pending: [] },
-        { report: { p, kind: 'ruled', count: b.pending.length, ...(timeUp && { timeUp }) }, fastest: quicker(state, p, action.ms) },
+        { report: { p, kind: 'ruled', count: b.pending.length, ...(timeUp && { timeUp }) }, fastest: quicker(state, p, ms) },
       );
       return passTurn(next);
     }
@@ -477,13 +545,15 @@ function checkLast(l) {
     l.winner < l.count &&
     RULES.includes(l.rules) &&
     TIMERS.includes(l.timer) &&
+    DUELS.includes(l.duel ?? 'duel') &&
+    CLOCKS.includes(l.clock ?? 180) &&
     Array.isArray(l.names) &&
     l.names.length === MAX_PLAYERS &&
     l.names.every((n) => typeof n === 'string') &&
     Array.isArray(l.scores) &&
     l.scores.length === MAX_PLAYERS &&
     l.scores.every((n) => Number.isInteger(n) && n >= 0);
-  return ok ? l : null;
+  return ok ? { duel: 'duel', clock: 180, ...l } : null; // saved before there were duels to pick
 }
 
 /** Saved games from the two-player-only version (v2) become two-player v3 games. */
@@ -531,7 +601,9 @@ export function restoreState(raw) {
       categoryId: cat?.id,
       count: count ?? 2,
       rules: s.rules,
+      duel: s.duel,
       timer: s.timer,
+      clock: s.clock,
       starter: Number.isInteger(s.starter) ? s.starter : 0,
     };
 
@@ -565,10 +637,18 @@ export function restoreState(raw) {
       s.current < count;
     if (!okBoards || !okSecrets || !okRing) return fresh(keep);
 
-    const base = s.screen === 'turn' && s.sheet?.type === 'takeover' ? reducer(s, { type: 'TAKEOVER', keep: false }) : s;
+    const base = s.screen === 'turn' && s.sheet?.type === 'takeover' ? reducer({ ...createInitialState(keep), ...s }, { type: 'TAKEOVER', keep: false }) : s;
     let next = { ...createInitialState(keep), ...base, last: keep.last, sheet: null, justId: null };
     next.timer = TIMERS.includes(s.timer) ? s.timer : 0;
-    next.spent = Number.isFinite(next.spent) && next.spent > 0 && next.spent < next.timer * 1000 ? next.spent : 0;
+    next.duel = DUELS.includes(s.duel) ? s.duel : 'duel';
+    next.clock = CLOCKS.includes(s.clock) ? s.clock : 180;
+    const pair = (list, ok, none) => (Array.isArray(list) && list.length === 2 && list.every(ok) ? list : [none, none]);
+    const used = (ms) => Number.isFinite(ms) && ms >= 0 && ms < next.clock * 1000;
+    next.rounds = pair(s.rounds, (n) => [0, 1, 2].includes(n), 0);
+    next.used = pair(s.used, used, 0);
+    next.caught = pair(s.caught, (x) => typeof x === 'boolean', false);
+    next.skip = pair(s.skip, (x) => typeof x === 'boolean', false);
+    next.spent = Number.isFinite(next.spent) && next.spent > 0 && next.spent < limitOf(next) * 1000 ? next.spent : 0;
     const f = s.fastest;
     next.misses = Number.isInteger(s.misses) && s.misses >= 0 ? s.misses : 0;
     next.fastest = f && Number.isInteger(f.p) && f.p < count && Number.isFinite(f.ms) && f.ms > 0 ? f : null;

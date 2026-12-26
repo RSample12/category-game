@@ -1,12 +1,22 @@
-import { carriedScores } from '../game/engine.js';
-import { ArrowCounterClockwise, CaretLeft, CaretRight, Cards } from '@phosphor-icons/react';
+import { useRef, useState } from 'react';
+import { ArrowCounterClockwise, CaretDown, CaretLeft, CaretRight, Cards, Crown, Lightning, MaskHappy, Sword, Timer, Trophy } from '@phosphor-icons/react';
+import { getCategory } from '../data/categories.js';
+import { CATEGORY_ICONS } from '../data/categoryIcons.js';
+import { carriedScores, duelOf, limitOf } from '../game/engine.js';
 import Critter from './Critter.jsx';
 import Icon, { Tick } from './Icon.jsx';
-import { nameOf, playersOf } from './shared.jsx';
+import { cx, nameOf, playersOf } from './shared.jsx';
 
+/** Every way to play. Each has the icon and colour it keeps wherever it is named. */
+const DUELS = [
+  { id: 'duel', name: 'Duel', blurb: 'First right guess wins.', icon: Sword, color: 'mint' },
+  { id: 'bo3', name: 'Best of 3', blurb: 'First to win two rounds.', icon: Trophy, color: 'yellow' },
+  { id: 'speed', name: 'Speed duel', blurb: 'A clock each. Run out and you lose.', icon: Timer, color: 'pink' },
+  { id: 'lie', name: 'One lie', blurb: 'Lie once. Get caught, miss a turn.', icon: MaskHappy, color: 'violet' },
+];
 const RULES = [
-  { id: 'last', name: 'Last one standing', blurb: 'Guess right to knock players out.' },
-  { id: 'first', name: 'First to solve', blurb: 'The first right guess wins.' },
+  { id: 'last', name: 'Last one standing', blurb: 'Guess right to knock players out.', icon: Crown, color: 'mint' },
+  { id: 'first', name: 'First to solve', blurb: 'The first right guess wins.', icon: Lightning, color: 'yellow' },
 ];
 const TIMERS = [
   { sec: 0, label: 'No limit', aria: 'No limit' },
@@ -14,24 +24,65 @@ const TIMERS = [
   { sec: 60, label: '60', aria: '60 seconds' },
   { sec: 90, label: '90', aria: '90 seconds' },
 ];
+const CLOCKS = [2, 3, 5].map((m) => ({ sec: m * 60, label: `${m} min`, aria: `${m} minutes` }));
 
-/** How many, their names, and for 3 or 4 players how it ends. */
+/** The clock, as one row that opens to its choices. A speed duel has its own: minutes for the whole game. */
+function Clock({ s, send }) {
+  const [open, setOpen] = useState(false);
+  const row = useRef(null);
+  const speed = duelOf(s) === 'speed';
+  const choices = speed ? CLOCKS : TIMERS;
+  const now = choices.find((t) => t.sec === limitOf(s));
+  const pick = (seconds) => {
+    send({ type: speed ? 'SET_CLOCK' : 'SET_TIMER', seconds });
+    setOpen(false);
+    row.current.focus({ preventScroll: true });
+  };
+  return (
+    <div className="clockrow">
+      <button type="button" ref={row} aria-expanded={open} onClick={() => setOpen(!open)}>
+        <Icon of={Timer} />
+        <span className="two">
+          <span id="secs">{speed ? 'Time each, for the whole game' : 'Time per turn'}</span>
+          <b>{now.aria}</b>
+        </span>
+        <CaretDown className="icon caret" weight="bold" aria-hidden="true" />
+      </button>
+      {open && (
+        <div className="seg" role="radiogroup" aria-labelledby="secs" ref={(el) => el?.scrollIntoView({ block: 'nearest' })}>
+          {choices.map((t) => (
+            <button key={t.sec} type="button" role="radio" aria-label={t.aria} aria-checked={t === now} onClick={() => pick(t.sec)}>
+              {t.label}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** Everything about a game but its category, on one page: who, which mode, and the clock. */
 export default function Players({ s, send, onBack, onDeal }) {
   const players = playersOf(s);
   const ring = [...players, players[0]];
+  const category = getCategory(s.categoryId);
+  const [modes, picked, set] = s.count === 2 ? [DUELS, s.duel, (duel) => ({ type: 'SET_DUEL', duel })] : [RULES, s.rules, (rules) => ({ type: 'SET_RULES', rules })];
   return (
     <div className="screen panel">
       <header className="titlebar">
         <button type="button" className="square" aria-label="Back" onClick={onBack}>
           <Icon of={CaretLeft} />
         </button>
-        <h1>Who’s playing?</h1>
+        <h1>Set up</h1>
+        <p className={cx('chip', category.themes[0])}>
+          <Icon of={CATEGORY_ICONS[category.id]} /> {category.name}
+        </p>
       </header>
       <div className="fill list form">
         <div className="seg" role="radiogroup" aria-label="Number of players">
           {[2, 3, 4].map((n) => (
-            <button key={n} type="button" role="radio" aria-checked={s.count === n} onClick={() => send({ type: 'SET_PLAYERS', count: n })}>
-              {n} players
+            <button key={n} type="button" role="radio" aria-label={`${n} players`} aria-checked={s.count === n} onClick={() => send({ type: 'SET_PLAYERS', count: n })}>
+              {n === s.count ? `${n} players` : n}
             </button>
           ))}
         </div>
@@ -54,45 +105,37 @@ export default function Players({ s, send, onBack, onDeal }) {
             </label>
           ))}
         </div>
-        {s.count > 2 && (
-          <>
-            <section>
-              <h2>Who questions who</h2>
-              <div className="ring" role="img" aria-label={players.map((p) => `${nameOf(s, p)} questions ${nameOf(s, ring[p + 1])}`).join(', ')}>
-                {ring.map((p, i) => (
-                  <span key={i}>
-                    {i > 0 && <Icon of={CaretRight} />}
-                    <Critter p={p} />
-                  </span>
-                ))}
-              </div>
-            </section>
-            <section>
-              <h2 id="ends">How it ends</h2>
-              <div className="rules" role="radiogroup" aria-labelledby="ends">
-                {RULES.map((r) => (
-                  <button key={r.id} type="button" role="radio" aria-checked={s.rules === r.id} onClick={() => send({ type: 'SET_RULES', rules: r.id })}>
-                    <span className="two">
-                      <b>{r.name}</b>
-                      <span>{r.blurb}</span>
-                    </span>
-                    {s.rules === r.id && <Tick />}
-                  </button>
-                ))}
-              </div>
-            </section>
-          </>
-        )}
         <section>
-          <h2 id="secs">Seconds per turn</h2>
-          <div className="seg" role="radiogroup" aria-labelledby="secs">
-            {TIMERS.map((t) => (
-              <button key={t.sec} type="button" role="radio" aria-label={t.aria} aria-checked={s.timer === t.sec} onClick={() => send({ type: 'SET_TIMER', seconds: t.sec })}>
-                {t.label}
+          <h2 id="mode">Game mode</h2>
+          <div className="modes" role="radiogroup" aria-labelledby="mode">
+            {modes.map((m) => (
+              <button key={m.id} type="button" role="radio" aria-checked={picked === m.id} onClick={() => send(set(m.id))}>
+                <span className={cx('tile', m.color)}>
+                  <Icon of={m.icon} />
+                </span>
+                <span className="two">
+                  <b>{m.name}</b>
+                  <span>{m.blurb}</span>
+                </span>
+                {picked === m.id && <Tick />}
               </button>
             ))}
           </div>
         </section>
+        <Clock key={s.count === 2 && s.duel === 'speed'} s={s} send={send} />
+        {s.count > 2 && (
+          <section>
+            <h2>Who questions who</h2>
+            <div className="ring" role="img" aria-label={players.map((p) => `${nameOf(s, p)} questions ${nameOf(s, ring[p + 1])}`).join(', ')}>
+              {ring.map((p, i) => (
+                <span key={i}>
+                  {i > 0 && <Icon of={CaretRight} />}
+                  <Critter p={p} />
+                </span>
+              ))}
+            </div>
+          </section>
+        )}
         {carriedScores(s).some(Boolean) && (
           <button type="button" className="btn" onClick={() => send({ type: 'RESET_SCORE' })}>
             <Icon of={ArrowCounterClockwise} /> Set everyone’s wins to 0

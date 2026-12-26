@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   createInitialState, reducer, remainingIds, dealSecrets, restoreState, serialize, hunterOf, aliveCount,
-  carriedScores,
+  carriedScores, midMatch,
 } from './engine.js';
 import { getCategory } from '../data/categories.js';
 
@@ -203,7 +203,7 @@ test('restore: bad or foreign data falls back to a fresh game', () => {
   assert.equal(restoreState(serialize(corrupt)).screen, 'setup');
 });
 
-const LAST = { winner: 0, categoryId: 'dogs', count: 2, rules: 'last', timer: 30, names: ['Ann', 'Bo', '', ''], scores: [2, 1, 0, 0] };
+const LAST = { winner: 0, categoryId: 'dogs', count: 2, rules: 'last', duel: 'duel', timer: 30, clock: 180, names: ['Ann', 'Bo', '', ''], scores: [2, 1, 0, 0] };
 
 test('wins follow the name, not the seat', () => {
   const carried = (names, count = 2, last = LAST) => carriedScores({ last, names: [...names, '', '', ''].slice(0, 4), count });
@@ -488,4 +488,82 @@ test('turn timer: a refresh carries on from the same second, and only for that t
   assert.equal(run(s, { type: 'SET_MODE', mode: 'guess' }, ...tap(ITEMS[5]), { type: 'SHEET_CONFIRM' }).spent, 0);
   for (const spent of [-1, 'x', null, 30000]) assert.equal(restoreState(serialize({ ...s, spent })).spent, 0);
   assert.equal(run(createInitialState(), { type: 'CLOCK', ms: 9000 }).spent, 0);
+});
+
+/** Deal to the first turn. P0 holds ITEMS[0], P1 holds ITEMS[1]. */
+const SECRETS = [ITEMS[0], ITEMS[1]];
+const begin = (s, type = 'DEAL') => run(s, { type, secrets: SECRETS }, { type: 'DEAL_DONE' }, ...Array(4).fill({ type: 'REVEAL_NEXT' }), { type: 'START_TURN' });
+const duel = (kind) => begin(run(createInitialState(), { type: 'SET_DUEL', duel: kind }));
+const guessIt = (id) => [{ type: 'SET_MODE', mode: 'guess' }, { type: 'TAP_ITEM', id }, { type: 'SHEET_CONFIRM' }];
+
+test('best of three: rounds alternate who starts, only the match is a win', () => {
+  let s = run(duel('bo3'), ...guessIt(ITEMS[1]));
+  assert.deepEqual([s.screen, s.winner, s.rounds, s.scores[0], s.last], ['over', 0, [1, 0], 0, null]);
+  assert.ok(midMatch(s) && midMatch(restoreState(serialize(s))));
+  s = begin(s, 'NEXT_ROUND');
+  assert.deepEqual([s.current, s.rounds], [1, [1, 0]]);
+  s = run(s, ...guessIt(ITEMS[0]));
+  assert.deepEqual([s.rounds, midMatch(s)], [[1, 1], true]);
+  s = begin(s, 'NEXT_ROUND');
+  assert.equal(s.current, 0);
+  s = run(s, ...guessIt(ITEMS[1]));
+  assert.deepEqual([s.rounds, midMatch(s), s.scores[0], s.last.duel], [[2, 1], false, 1, 'bo3']);
+  assert.equal(run(s, { type: 'NEXT_ROUND', secrets: SECRETS }), s); // the match is over
+  s = begin(s, 'REMATCH');
+  assert.deepEqual([s.rounds, s.current, s.scores[0]], [[0, 0], 0, 1]);
+});
+
+test('speed duel: each clock carries on from turn to turn, a refresh gives nothing back, running out loses', () => {
+  let s = run(duel('speed'), { type: 'CLOCK', ms: 40000 }, { type: 'END_TURN', ms: 40500 });
+  assert.deepEqual([s.used, s.spent, s.fastest.ms], [[40500, 0], 0, 40500]);
+  s = run(s, { type: 'START_TURN' }, { type: 'SET_MODE', mode: 'guess' }, { type: 'TAP_ITEM', id: ITEMS[5] }, { type: 'SHEET_CONFIRM', ms: 9000 });
+  assert.deepEqual([s.used, s.spent], [[40500, 9000], 40500]);
+  s = run(s, { type: 'START_TURN' }, { type: 'CLOCK', ms: 60000 });
+  s = restoreState(serialize(s));
+  assert.deepEqual([s.screen, s.spent, s.used], ['handoff', 60000, [40500, 9000]]);
+  s = run(s, { type: 'START_TURN' });
+  assert.equal(run(s, { type: 'END_TURN', ms: 61000 }).fastest.ms, 20500);
+  s = run(s, { type: 'TIME_UP' });
+  assert.deepEqual([s.screen, s.winner, s.reason, s.scores[1]], ['over', 1, 'time', 1]);
+});
+
+test('one lie: ruled-out cards can come back, wrong guesses cannot', () => {
+  let s = run(duel('lie'), ...tap(ITEMS[3]), { type: 'END_TURN' }, { type: 'START_TURN' }, { type: 'END_TURN' }, { type: 'START_TURN' });
+  assert.deepEqual(s.boards[0].locked, [ITEMS[3]]);
+  s = run(s, ...tap(ITEMS[3]));
+  assert.deepEqual(s.boards[0].locked, []);
+  s = run(s, ...guessIt(ITEMS[4]), { type: 'START_TURN' }, { type: 'END_TURN' }, { type: 'START_TURN' }, ...tap(ITEMS[4]));
+  assert.deepEqual(s.boards[0].locked, [ITEMS[4]]);
+  const plain = run(startedGame(), ...tap(ITEMS[3]), { type: 'END_TURN' }, { type: 'START_TURN' }, { type: 'END_TURN' }, { type: 'START_TURN' });
+  assert.equal(run(plain, ...tap(ITEMS[3])), plain);
+});
+
+test('one lie: a caught liar misses a turn, a wrong call ends yours', () => {
+  const s = run(duel('lie'), { type: 'CALL_LIE' });
+  assert.equal(s.sheet.type, 'lie');
+  assert.equal(run(s, { type: 'SHEET_CONFIRM' }), s);
+  assert.equal(run(s, { type: 'SHEET_CANCEL' }).sheet, null);
+  const wrong = run(s, { type: 'LIE_ANSWER', lied: false });
+  assert.deepEqual([wrong.screen, wrong.current, wrong.report.kind], ['handoff', 1, 'honest']);
+  let c = run(s, { type: 'LIE_ANSWER', lied: true });
+  assert.deepEqual([c.screen, c.current, c.caught, c.skip], ['turn', 0, [false, true], [false, true]]);
+  assert.equal(run(c, { type: 'CALL_LIE' }), c); // their one lie is used up
+  c = run(restoreState(serialize(c)), { type: 'START_TURN' }, { type: 'END_TURN' });
+  assert.deepEqual([c.screen, c.current, c.turn, c.skip, c.report.missed], ['handoff', 0, 3, [false, false], 1]);
+  c = run(c, { type: 'START_TURN' }, { type: 'END_TURN' });
+  assert.deepEqual([c.current, c.report.missed], [1, undefined]);
+  assert.equal(run(startedGame(), { type: 'CALL_LIE' }).sheet, null);
+});
+
+test('duel settings: kept through home, rematch and old saves, ignored with 3 players', () => {
+  let s = run(createInitialState(), { type: 'SET_DUEL', duel: 'speed' }, { type: 'SET_CLOCK', seconds: 300 }, { type: 'SET_DUEL', duel: 'x' }, { type: 'SET_CLOCK', seconds: 7 });
+  assert.deepEqual([s.duel, s.clock], ['speed', 300]);
+  s = run(begin(s), ...guessIt(ITEMS[1]), { type: 'GO_HOME' }, { type: 'SET_DUEL', duel: 'duel' });
+  s = run(restoreState(serialize(s)), { type: 'REMATCH', secrets: SECRETS });
+  assert.deepEqual([s.duel, s.clock], ['speed', 300]);
+  const { duel: a, clock: b, ...old } = LAST;
+  assert.equal(restoreState(serialize({ ...createInitialState(), last: old })).last.duel, 'duel');
+  let t = run(createInitialState({ count: 3, duel: 'speed', timer: 30 }), { type: 'DEAL', secrets: ITEMS.slice(0, 3) }, { type: 'DEAL_DONE' }, ...Array(6).fill({ type: 'REVEAL_NEXT' }), { type: 'START_TURN' });
+  t = run(t, { type: 'TIME_UP' });
+  assert.deepEqual([t.screen, t.spent], ['handoff', 0]);
 });

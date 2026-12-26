@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
-import { ArrowCounterClockwise, SquaresFour } from '@phosphor-icons/react';
+import { ArrowCounterClockwise, Cards, SquaresFour } from '@phosphor-icons/react';
 import { getCategory, getItem } from '../data/categories.js';
+import { duelOf, limitOf, midMatch } from '../game/engine.js';
 import { cx, nameOf, playersOf, plural } from './shared.jsx';
 import { play } from '../lib/sound.js';
 import Critter from './Critter.jsx';
@@ -24,7 +25,7 @@ function Stats({ s }) {
     [turns, turns === 1 ? 'turn each' : 'turns each'],
     [wrong, wrong === 1 ? 'wrong guess' : 'wrong guesses'],
   ];
-  if (s.timer > 0 && s.fastest) items.push([`${Math.max(1, Math.round(s.fastest.ms / 1000))}s`, `fastest, ${nameOf(s, s.fastest.p)}`]);
+  if (limitOf(s) > 0 && s.fastest) items.push([`${Math.max(1, Math.round(s.fastest.ms / 1000))}s`, `fastest, ${nameOf(s, s.fastest.p)}`]);
   return (
     <ul className="stats">
       {items.map(([n, label]) => (
@@ -36,18 +37,23 @@ function Stats({ s }) {
   );
 }
 
-export default function Over({ s, send, onRematch, tools }) {
+export default function Over({ s, send, onRematch, onNextRound, tools }) {
   const w = s.winner;
   const solved = s.reason === 'solved';
   const players = playersOf(s);
   const guessed = solved ? s.secrets.indexOf(s.lastAccused) : -1; // whose card was guessed to win
   const outs = players.filter((p) => !s.alive[p]).map((p) => nameOf(s, p));
   const winner = nameOf(s, w);
+  const match = duelOf(s) === 'bo3';
+  const more = midMatch(s); // a round is won, the match isn't yet
+  const tally = match ? s.rounds : s.scores;
 
   let line;
   if (solved) {
     const item = getItem(s.categoryId, s.lastAccused)?.name ?? '';
     line = `${winner} guessed ${item}${s.count > 2 && s.rules === 'last' ? '\nand is the last one standing.' : '.'}`;
+  } else if (s.reason === 'time') {
+    line = `Time’s up! ${nameOf(s, 1 - w)}’s clock ran out.`;
   } else {
     const loser = s.knockouts.length ? s.knockouts[s.knockouts.length - 1].out : 1 - w;
     line = `Out of cards! ${nameOf(s, loser)} had none left to guess${outs.length > 1 ? `,\nso ${winner} is the last one standing.` : '.'}`;
@@ -75,7 +81,7 @@ export default function Over({ s, send, onRematch, tools }) {
         </div>
         <Critter p={w} />
         <h1>
-          <FitName className="fit" text={`${winner} wins!`} maxLines={2} min={24} oneLineFloor={0.55} />
+          <FitName className="fit" text={more ? `${winner} wins round ${s.rounds[0] + s.rounds[1]}!` : `${winner} wins!`} maxLines={2} min={24} oneLineFloor={0.55} />
         </h1>
         <p className="line">{line}</p>
         <ul className="secrets" aria-label="Everyone’s secrets">
@@ -90,13 +96,13 @@ export default function Over({ s, send, onRematch, tools }) {
           ))}
         </ul>
         <section className="wins">
-          <h2 id="wins">Wins so far</h2>
+          <h2 id="wins">{match ? (more ? 'Rounds won. Two wins it' : 'Rounds won') : 'Wins so far'}</h2>
           <ul aria-labelledby="wins">
             {players.map((p) => (
               <li key={p}>
                 <Critter p={p} />
-                <span aria-hidden="true">{s.scores[p]}</span>
-                <span className="sr-only">{`${nameOf(s, p)}, ${plural(s.scores[p], 'win')}`}</span>
+                <span aria-hidden="true">{tally[p]}</span>
+                <span className="sr-only">{`${nameOf(s, p)}, ${plural(tally[p], match ? 'round' : 'win')}`}</span>
               </li>
             ))}
           </ul>
@@ -113,6 +119,13 @@ export default function Over({ s, send, onRematch, tools }) {
         )}
         <Stats s={s} />
       </div>
+      {more ? (
+        <div className="foot">
+          <button type="button" className="btn big" onClick={onNextRound}>
+            <Icon of={Cards} /> Deal round {s.rounds[0] + s.rounds[1] + 1}
+          </button>
+        </div>
+      ) : (
       <div className="foot">
         <button type="button" className="btn big" aria-label={`Rematch, ${getCategory(s.categoryId).name}`} onClick={onRematch}>
           <Icon of={ArrowCounterClockwise} /> Rematch
@@ -124,6 +137,7 @@ export default function Over({ s, send, onRematch, tools }) {
           <ShareButton where="over">Share</ShareButton>
         </div>
       </div>
+      )}
     </div>
   );
 }

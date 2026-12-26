@@ -1,6 +1,6 @@
 import { getCategory, getItem } from '../data/categories.js';
-import { remainingIds, hunterOf } from '../game/engine.js';
-import { cx, nameOf, playersOf, plural, useSettled } from './shared.jsx';
+import { duelOf, remainingIds, hunterOf } from '../game/engine.js';
+import { cx, minutes, nameOf, playersOf, plural, useSettled } from './shared.jsx';
 import Critter from './Critter.jsx';
 import FitName from './FitName.jsx';
 
@@ -18,6 +18,7 @@ function reportText(s, r) {
     else if (h >= 0) then = ` ${nm(r.p)} still answers ${nm(h)}’s questions.`;
     return `${nm(r.p)} guessed ${item}. Wrong, and that was their last card, so ${nm(r.p)} is out.${then}`;
   }
+  if (r.kind === 'honest') return `${nm(r.by)} told the truth, so ${nm(r.p)}’s turn is over.`;
   if (r.kind === 'accused') return `${nm(r.p)} guessed ${item}. Wrong.`;
   if (r.count > 0) return `${r.timeUp ? 'Time’s up! ' : ''}${nm(r.p)} ruled out ${plural(r.count, 'card')}.`;
   return r.timeUp ? `Time’s up! ${nm(r.p)} ruled nothing out.` : `${nm(r.p)} asked a question and ruled nothing out.`;
@@ -27,20 +28,23 @@ function reportText(s, r) {
 export default function Handoff({ s, send, tools }) {
   const p = s.current;
   const r = s.report;
-  const missed = r && (r.kind === 'accused' || r.kind === 'out');
+  const missed = r && ['accused', 'out', 'honest'].includes(r.kind);
   const total = getCategory(s.categoryId).items.length;
   const order = [p, ...playersOf(s).filter((q) => q !== p && s.alive[q])];
   const ready = useSettled(s.turn);
   const name = nameOf(s, p);
+  const again = r?.missed !== undefined; // the other player was caught lying and misses this turn
+  const kind = duelOf(s);
+  const usedBy = (q) => (q === p ? s.spent : s.used[q]);
   return (
     <div className="screen rays pass">
       <div className="topbar">
-        <span className="grow">Turn {s.turn}</span>
+        <span className="grow">{kind === 'bo3' ? `Round ${s.rounds[0] + s.rounds[1] + 1}, turn ${s.turn}` : `Turn ${s.turn}`}</span>
         {tools}
       </div>
       <header>
         <h1>
-          <span>Pass to</span> <FitName className="name" text={name} maxLines={1} min={18} oneLineFloor={0.4} />
+          <span>{again ? 'Go again' : 'Pass to'}</span> <FitName className="name" text={name} maxLines={1} min={18} oneLineFloor={0.4} />
         </h1>
         <Critter p={p} />
       </header>
@@ -48,7 +52,10 @@ export default function Handoff({ s, send, tools }) {
         {r && (
           <p className={cx('report', missed && 'missed')}>
             {missed && <Critter p={r.p} />}
-            <span>{reportText(s, r)}</span>
+            <span>
+              {reportText(s, r)}
+              {again && ` ${nameOf(s, r.missed)} was caught lying and misses a turn.`}
+            </span>
           </p>
         )}
         {/* Everyone's cards left, you first. The shortest bar is closest to a guess. */}
@@ -65,6 +72,12 @@ export default function Handoff({ s, send, tools }) {
                   <i style={{ width: `${(left / total) * 100}%` }} />
                 </span>
                 <span className="n">{left} left</span>
+                {kind === 'speed' && (
+                  <b className="time">
+                    <span className="sr-only">Time left: </span>
+                    {minutes(s.clock * 1000 - usedBy(q))}
+                  </b>
+                )}
               </li>
             );
           })}
