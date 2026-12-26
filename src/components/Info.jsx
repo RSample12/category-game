@@ -37,7 +37,7 @@ function Rules() {
       <p>With 3 or 4 players, you question the next player in the list. The game always tells you who.</p>
       <h2>Your own categories</h2>
       <p>Tap See all, then Yours, to make one with 12 to 21 cards. Tap the heart on any category to keep it there too. Both come first when you swipe on Home.</p>
-      <p>They’re kept on this phone only, so clearing your browser’s data for this site deletes them. Sign in with Google under Yours to have them on any phone.</p>
+      <p>They’re kept on this phone only, so clearing your browser’s data for this site deletes them. Sign in with Google (the person button on Home) to have them on any phone.</p>
       <p>To send one you made, open it and tap Send to a friend. They don’t need to sign in.</p>
       <h2>Game modes</h2>
       <p><b>Best of 3:</b> the first to win two rounds wins the match.</p>
@@ -80,7 +80,7 @@ function Privacy() {
       <p>You sign in with Google, through Google’s Firebase Authentication. It keeps your Google name, email address, profile picture link and an account number, so it knows you next time. We use them only to sign you in, and never send marketing email.</p>
       <p>Our own server, run by Supabase in the United States, keeps the account number, the name and monster you pick for friends, the categories you made or kept, and the ones you saved. It does not keep your email address or your Google name.</p>
       <p>When you send a category, anyone with its link can see its cards and the name and monster you picked. The link stops working when you delete the category or your account.</p>
-      <p>To delete your account, go to See all, Yours, Account, then Delete account. That removes everything above from both places right away, though backups may take a few weeks to clear.</p>
+      <p>To delete your account, tap your monster at the top of Home, then Delete account. That removes everything above from both places right away, though backups may take a few weeks to clear.</p>
       <p>Accounts aren’t meant for children under 13.</p>
       <h2>When you play online</h2>
       <p>Two phones need somewhere to meet, so a room is kept on a server run by Supabase, in the United States. It holds the names you both typed, the category (with its cards, if you made it), the boards, and who won. It is not used for anything but your game. A room is deleted when everyone leaves it, or after a day without a move. Anyone with a room’s link or code can join it while there is a free seat. Your phone remembers the name you used and the room you are in.</p>

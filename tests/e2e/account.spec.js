@@ -151,6 +151,27 @@ test('two phones, one account: both have everything, and signing out empties the
   await expect(button(two, /^My Class/)).toBeVisible();
 });
 
+test('signing in from Home puts your monster there', async ({ browser }, info) => {
+  const page = await phone(browser, info, unique(info));
+  await page.goto('/');
+  await snap(page, 'home-out');
+  await button(page, 'Sign in').click();
+  await button(page, 'Not now').click();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await button(page, 'Sign in').click();
+  await button(page, 'Continue with Google').click();
+  await page.getByRole('textbox', { name: 'Your name' }).fill('Bo');
+  await page.getByRole('radio', { name: 'Purple' }).click();
+  await button(page, 'Done').click();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await snap(page, 'home-in');
+  await page.reload();
+  await button(page, 'Your account').click();
+  await expect(page.getByRole('textbox', { name: 'Your name' })).toHaveValue('Bo');
+  await button(page, 'Sign out').click();
+  await expect(button(page, 'Sign in')).toBeVisible();
+});
+
 test('a link that is gone, and one opened in the middle of a game', async ({ browser }, info) => {
   const page = await phone(browser, info, 'x');
   await page.goto('/?gift=zzzzzzzzzz');

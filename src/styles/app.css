@@ -50,6 +50,8 @@ a{color:inherit}
 
 /* ---------- buttons ---------- */
 .square{flex:none;display:grid;place-items:center;width:48px;height:48px;border-radius:14px;background:var(--button);--lip:var(--shadow);box-shadow:0 4px 0 0 var(--lip)}
+.square.me{place-items:end center;overflow:hidden}
+.square.me .critter{width:40px}
 .btn{--lip:var(--shadow);display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:54px;padding:0 12px;border-radius:14px;background:var(--button);box-shadow:0 4px 0 0 var(--lip);font-size:17px;font-weight:800;line-height:22px;text-align:center}
 .btn.big.plain{background:var(--button);color:#fff;--lip:var(--shadow)}
 .btn.tall{min-height:60px;border-radius:18px;font-size:18px}

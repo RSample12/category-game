@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowCounterClockwise, BookOpen, CaretRight, DeviceMobile, PaperPlaneTilt, PencilSimple, Shuffle, SignIn, UsersThree } from '@phosphor-icons/react';
+import { ArrowCounterClockwise, BookOpen, CaretRight, DeviceMobile, PaperPlaneTilt, PencilSimple, Shuffle, User, SignIn, UsersThree } from '@phosphor-icons/react';
 import { A_TO_Z, DEFAULT_CATEGORY_ID, getCategory } from '../data/categories.js';
 import { play } from '../lib/sound.js';
 import { usePull } from '../lib/usePull.js';
@@ -14,6 +14,7 @@ import { SoundButton } from './TopButtons.jsx';
 import Picker from './Picker.jsx';
 import Players from './Players.jsx';
 import { isPlayable } from '../data/own.js';
+import { useAccount } from '../lib/account.js';
 import { getMade, useYours } from '../lib/yours.js';
 
 /** Any of these categories but the one just seen. */
@@ -62,7 +63,8 @@ function Ways({ name, onPhone, onOnline }) {
   );
 }
 
-function Home({ s, deck, choose, open, ways, onInside, onRules, onRematch, onJoin }) {
+function Home({ s, deck, choose, open, ways, onInside, onRules, onRematch, onJoin, onAccount }) {
+  const me = useAccount();
   const [hello] = useState(!greeted);
   const screen = useRef(null);
   usePull(screen);
@@ -74,6 +76,9 @@ function Home({ s, deck, choose, open, ways, onInside, onRules, onRematch, onJoi
       <header className="hero">
         <div className="topbar">
           <span className="grow">2–4 players</span>
+          <button type="button" className={cx('square', me && 'me')} aria-label={me ? 'Your account' : 'Sign in'} onClick={() => onAccount(me ? 'me' : 'keep')}>
+            {me ? <Critter p={me.monster} /> : <Icon of={User} />}
+          </button>
           <button type="button" className="square" aria-label="How to play" onClick={onRules}>
             <Icon of={BookOpen} />
           </button>
@@ -132,6 +137,10 @@ export default function Setup({ s: state, send, onDeal, onRules, onRematch, onOn
   const [view, setView] = useState('home');
   const [made, setMade] = useState(false); // back from making one: the list opens at Yours
   const [account, setAccount] = useState(null); // the account sheet: { why, id }
+  const openAccount = (why) => {
+    play('open');
+    setAccount({ why });
+  };
   const [from, setFrom] = useState('home'); // where "Who's playing?" goes back to
   const ref = useRef(null);
   const first = useRef(true);
@@ -179,7 +188,7 @@ export default function Setup({ s: state, send, onDeal, onRules, onRematch, onOn
   );
 
   let screen;
-  if (view === 'list') screen = <Picker start={seen} surprise={() => surprise(deck.cards, seen)} onBack={() => back()} onOpen={look} onMake={make} onAccount={(why) => { play('open'); setAccount({ why }); }} startYours={made} />;
+  if (view === 'list') screen = <Picker start={seen} surprise={() => surprise(deck.cards, seen)} onBack={() => back()} onOpen={look} onMake={make} onAccount={openAccount} startYours={made} />;
   else if (view === 'make') {
     screen = (
       <Maker
@@ -193,7 +202,7 @@ export default function Setup({ s: state, send, onDeal, onRules, onRematch, onOn
       />
     );
   } else if (view === 'players') screen = <Players s={s} send={send} onBack={() => back(from)} onDeal={onDeal} />;
-  else screen = <Home s={s} deck={deck} choose={choose} open={open} ways={ways(s.categoryId)} onInside={() => look(s.categoryId)} onRules={onRules} onRematch={onRematch} onJoin={onJoin} />;
+  else screen = <Home s={s} deck={deck} choose={choose} open={open} ways={ways(s.categoryId)} onInside={() => look(s.categoryId)} onRules={onRules} onRematch={onRematch} onJoin={onJoin} onAccount={openAccount} />;
   return (
     <>
       <div
