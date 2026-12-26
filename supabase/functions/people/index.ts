@@ -27,8 +27,8 @@ async function whoIs(token: unknown) {
   if (typeof token !== 'string') return nobody;
   try {
     const { payload } = await jwtVerify(token, google, { algorithms: ['RS256'], issuer: `https://securetoken.google.com/${FIREBASE}`, audience: FIREBASE });
-    const google = (payload.firebase as { sign_in_provider?: string })?.sign_in_provider === 'google.com';
-    return { uid: payload.sub || null, owner: google && payload.email_verified === true && payload.email === OWNER };
+    const viaGoogle = (payload.firebase as { sign_in_provider?: string })?.sign_in_provider === 'google.com';
+    return { uid: payload.sub || null, owner: viaGoogle && payload.email_verified === true && payload.email === OWNER };
   } catch (e) {
     if (e instanceof errors.JWKSTimeout || !(e instanceof errors.JOSEError)) throw e; // Google's keys didn't load: that's not a "no"
     return nobody;
