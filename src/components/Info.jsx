@@ -59,7 +59,7 @@ function About() {
         Characters are Critters by DiceBear. Icons are Phosphor. Some sounds are by Kenney. The fonts are Rammetto One and Figtree. <a href="/licenses.txt">Read the licenses</a>
       </p>
       <h2>Names and trademarks</h2>
-      <p>Guesswork is an independent game. Names of people, characters, shows, games, restaurants and other brands on the cards are used only to identify them, and belong to their respective owners. This game is not affiliated with, sponsored by, or endorsed by any of them.</p>
+      <p>Guess Deck is an independent game. Names of people, characters, shows, games, restaurants and other brands on the cards are used only to identify them, and belong to their respective owners. This game is not affiliated with, sponsored by, or endorsed by any of them.</p>
     </>
   );
 }
@@ -68,7 +68,7 @@ function Privacy() {
   return (
     <>
       <p className="lede">On one phone, your game stays on your phone. Playing online, the room is kept only while it’s open.</p>
-      <p>Guesswork has no accounts, no ads and no sign-up. The only thing you type is a name for yourself, and it can be anything.</p>
+      <p>Guess Deck has no accounts, no ads and no sign-up. The only thing you type is a name for yourself, and it can be anything.</p>
       <h2>What stays on your phone</h2>
       <p>To let you resume a game after a refresh, the game saves its current state in your browser’s local storage: the player names you typed, the category, the current round, and who won your last game and everyone’s wins. Your sound setting is saved the same way. None of that leaves your device. You can erase it any time by clearing this site’s data in your browser settings.</p>
       <h2>When you play online</h2>
@@ -85,9 +85,9 @@ function Privacy() {
 }
 
 const TOPICS = [
-  { icon: Bug, name: 'Something’s broken', text: 'Say which phone you’re playing on.', subject: 'Guesswork: something is broken' },
-  { icon: Question, name: 'A card is confusing', text: 'Tell us the card and its category.', subject: 'Guesswork: a confusing card' },
-  { icon: SquaresFour, name: 'A category idea', text: 'What would you like to play?', subject: 'Guesswork: a category idea' },
+  { icon: Bug, name: 'Something’s broken', text: 'Say which phone you’re playing on.', subject: 'Guess Deck: something is broken' },
+  { icon: Question, name: 'A card is confusing', text: 'Tell us the card and its category.', subject: 'Guess Deck: a confusing card' },
+  { icon: SquaresFour, name: 'A category idea', text: 'What would you like to play?', subject: 'Guess Deck: a category idea' },
 ];
 
 function Feedback() {

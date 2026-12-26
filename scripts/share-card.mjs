@@ -17,7 +17,7 @@ p{margin:4px 0 0;font:800 44px/56px Text}
 .one{position:relative;width:208px;height:352px}
 .one img{position:absolute;left:4px;top:0;width:200px}
 .one b{position:absolute;left:0;top:166px;width:184px;height:220px;border:12px solid #fff;border-radius:28px;background:#5a3fbf;box-shadow:0 10px 0 #1a0d45;font:400 118px/150px Title}
-</style><h1>Guesswork</h1><p>Everyone’s got a secret. Guess theirs first.</p><div class="row">${TILTS.map(
+</style><h1>Guess Deck</h1><p>Everyone’s got a secret. Guess theirs first.</p><div class="row">${TILTS.map(
   (tilt, i) => `<div class="one"><img src="${data(`src/assets/critters/seat-${i + 1}.svg`, svg)}"><b style="transform:rotate(${tilt}deg)">?</b></div>`,
 ).join('')}</div>`;
 

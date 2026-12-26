@@ -46,7 +46,7 @@ function init() {
 /** What a screen reader should hear when the screen changes. */
 function announcement(s) {
   switch (s.screen) {
-    case 'setup': return 'Guesswork. Pick a lineup and play.';
+    case 'setup': return 'Guess Deck. Pick a lineup and play.';
     case 'dealing': return 'Dealing cards.';
     case 'reveal':
       return s.revealStep % 2 === 0
@@ -70,7 +70,7 @@ export default function App() {
   const shownPage = useLeaving(page);
   const opener = useRef(null);
   useEffect(() => {
-    document.title = page ? `${page[0].toUpperCase()}${page.slice(1)} | Guesswork` : 'Guesswork';
+    document.title = page ? `${page[0].toUpperCase()}${page.slice(1)} | Guess Deck` : 'Guess Deck';
     if (page || !opener.current) return;
     play('close');
     opener.current.focus({ preventScroll: true });

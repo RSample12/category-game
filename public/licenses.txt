@@ -1,4 +1,4 @@
-Guesswork uses these open-source works. Each license follows.
+Guess Deck uses these open-source works. Each license follows.
 
   Rammetto One (font)      SIL Open Font License 1.1
   Figtree (font)           SIL Open Font License 1.1

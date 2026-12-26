@@ -1,6 +1,6 @@
 import { trackEvent } from './analytics.js';
 
-const TITLE = 'Guesswork';
+const TITLE = 'Guess Deck';
 const TEXT = '2–4 players. Can you guess my pick?';
 
 /** The link people receive. Uses whatever domain the game is served from, so it keeps

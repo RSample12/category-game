@@ -1,4 +1,4 @@
-/* Guesswork, "Late night". Designs: Subframe, see docs/DIRECTION.md.
+/* Guess Deck, "Late night". Designs: Subframe, see docs/DIRECTION.md.
    Every screen is one phone-height column: fixed top, a .fill part that scrolls if it must, and a
    .foot whose buttons are always in reach. Sizes that depend on height use dvh, so a phone
    browser's own bars never push a button off screen. */
@@ -547,7 +547,7 @@ a.step:active{transform:translateY(3px);box-shadow:0 1px 0 0 var(--shadow)}
   .card.out{justify-content:flex-start;align-items:flex-start;padding-top:3px;padding-left:6px;text-align:left}
 }
 @media (max-height:600px){
-  .hero h1{display:flex;gap:3px;padding:4px 0 2px;font-size:min(7.2vw,28px)}
+  .hero h1{display:flex;gap:12px;padding:4px 0 2px;font-size:min(7vw,28px)}
   .hero h1 span{gap:3px}
   .hero p{padding-top:2px}
   .hero .lineup{padding-top:2px}

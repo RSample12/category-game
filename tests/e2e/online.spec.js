@@ -114,7 +114,7 @@ test('two phones: link, a whole game, a rematch, and goodbye', async ({ page: bo
   await button(priya, /^Home/).click();
   await snap(priya, 'leave');
   await button(priya, 'Leave and go home').click();
-  await expect(priya.getByRole('heading', { name: 'Guesswork' })).toBeVisible();
+  await expect(priya.getByRole('heading', { name: 'Guess Deck' })).toBeVisible();
   expect(code(priya)).toBeNull();
   await expect(bo.getByText('Priya left. Someone else can join with the same link.')).toBeVisible();
   await snap(bo, 'left');
@@ -138,7 +138,7 @@ test('joining by code, a full room, a wrong code, and a room that closed', async
   await third.goto(`/?room=${room}`);
   await expect(third.getByText('That room is full. Two people are already playing.')).toBeVisible();
   await button(third, 'Back').click();
-  await expect(third.getByRole('heading', { name: 'Guesswork' })).toBeVisible();
+  await expect(third.getByRole('heading', { name: 'Guess Deck' })).toBeVisible();
 
   await expect(button(bo, 'Deal')).toBeEnabled();
   // Everyone leaves: the link says so instead of hanging.
@@ -146,7 +146,7 @@ test('joining by code, a full room, a wrong code, and a room that closed', async
   await button(bo, 'Leave and go home').click();
   await expect(sam.getByRole('heading', { name: 'Your room' })).toBeVisible();
   await button(sam, 'Back').click();
-  await expect(sam.getByRole('heading', { name: 'Guesswork' })).toBeVisible();
+  await expect(sam.getByRole('heading', { name: 'Guess Deck' })).toBeVisible();
   await third.goto(`/?room=${room}`);
   await expect(third.getByText('There’s no open room with that code.')).toBeVisible();
   await sam.context().close();

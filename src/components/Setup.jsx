@@ -19,11 +19,11 @@ function surprise(currentId) {
   return others[Math.floor(Math.random() * others.length)].id;
 }
 
-/** The game's name, one letter to a card. With `.hello` on the screen the "o" turns over from a "?". */
+/** The game's name, one letter to a card. With `.hello` on the screen the "e" in Deck turns over from a "?". */
 function Title() {
   return (
-    <h1 aria-label="Guesswork">
-      {['Guess', 'work'].map((word) => (
+    <h1 aria-label="Guess Deck">
+      {['Guess', 'Deck'].map((word) => (
         <span key={word} aria-hidden="true">
           {[...word].map((letter, i) => (
             <i key={i}>{letter}</i>

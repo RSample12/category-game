@@ -74,7 +74,7 @@ test('leaving asks first, stops the clock and can be called off', async ({ page 
   await expect(page.getByText('Time’s up! Player 1 ruled nothing out.')).toBeVisible();
   await page.getByRole('button', { name: /^Home/ }).click();
   await page.getByRole('button', { name: 'Leave and go home' }).click();
-  await expect(page.getByRole('heading', { name: 'Guesswork' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Guess Deck' })).toBeVisible();
 });
 
 test('a secret never shows to the wrong player', async ({ page }) => {
@@ -248,7 +248,7 @@ test('rules, about, privacy and feedback slide between each other without reload
   // One step back, from the phone or the button, returns to the game.
   await page.goBack();
   await expect(page.locator('.info')).toHaveCount(0);
-  await expect(page.getByRole('heading', { name: 'Guesswork' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Guess Deck' })).toBeVisible();
   await page.getByRole('button', { name: 'How to play' }).click();
   await page.getByRole('button', { name: 'Back to the game' }).click();
   await expect(page).toHaveURL(/\/$/);

@@ -204,7 +204,7 @@ function SendLink({ code, small }) {
   useEffect(() => () => clearTimeout(timer.current), []);
   const onClick = async () => {
     play('tap');
-    const how = await shareLink({ title: 'Guesswork', text: `Play Guesswork with me! Room ${code}`, url: roomLink(code) });
+    const how = await shareLink({ title: 'Guess Deck', text: `Play Guess Deck with me! Room ${code}`, url: roomLink(code) });
     setNote(how === 'copied' ? 'Link copied. Paste it to a friend.' : how === 'failed' ? roomLink(code) : '');
     clearTimeout(timer.current);
     timer.current = setTimeout(() => setNote(''), 4000);
