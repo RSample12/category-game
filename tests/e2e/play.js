@@ -9,7 +9,7 @@ const card = (page, name) => page.locator('.board').getByRole('button', { name, 
 /** Setup to first handoff. Returns everyone's secret, read off their own reveal screen. */
 export async function deal(page, { players = 2, mode, snap = async () => {} } = {}) {
   await snap('home');
-  await button(page, /^Play /).click();
+  await button(page, /^One phone/).click();
   await page.getByRole('radio', { name: `${players} players` }).click();
   if (mode) await page.getByRole('radio', { name: new RegExp(`^${mode}`) }).click();
   await snap('players');

@@ -37,7 +37,7 @@ test('best of 3: rounds count, only the match is a win, and leaving in between a
 test('speed duel: a clock each that carries on, and running out loses', async ({ page }) => {
   await page.clock.install();
   await page.goto('/');
-  await page.getByRole('button', { name: /^Play / }).click();
+  await page.getByRole('button', { name: /^One phone/ }).click();
   await page.getByRole('radio', { name: /^Speed duel/ }).click();
   await page.getByRole('button', { name: /^Time each/ }).click();
   await page.getByRole('radio', { name: '2 minutes' }).click();
@@ -81,7 +81,7 @@ test('3 players: first to solve', async ({ page }) => {
 
 test('3 players: all against one, all the way to the winner', async ({ page }) => {
   await page.goto('/');
-  await page.getByRole('button', { name: /^Play / }).click();
+  await page.getByRole('button', { name: /^One phone/ }).click();
   await page.getByRole('radio', { name: '3 players' }).click();
   await page.getByRole('radio', { name: /^All against one/ }).click();
   await snap(page, 'one-setup');

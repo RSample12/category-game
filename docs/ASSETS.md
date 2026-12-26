@@ -85,6 +85,7 @@ kenney.nl is blocked here, so files came from GitHub copies that carry Kenney's 
 | Motion (library) | Motion | MIT | Yes | License text | Lab | npm `motion` |
 | Lottie player (library) | Airbnb | MIT | Yes | License text | Lab | npm `lottie-web` |
 | Howler (library) | James Simpson, GoldFire Studios | MIT | Yes | License text | Lab | npm `howler` |
+| Realtime (library), with Phoenix and tslib | Supabase, Chris McCord, Microsoft | MIT, MIT, 0BSD | Yes | License text | Live | npm `@supabase/realtime-js` |
 
 ## Rejected or on hold
 

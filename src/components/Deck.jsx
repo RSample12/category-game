@@ -22,12 +22,12 @@ const Card = memo(function Card({ c, on }) {
 
 /**
  * The categories as a row of cards to swipe through. The one in the middle is the chosen one, always,
- * even mid-swipe, so the Play button never names a card you can't see.
+ * even mid-swipe, so the play buttons never mean a card you can't see. Tapping it opens it.
  * It moves to `chosen` by itself when that changes from outside (Surprise me).
  * How a card looks follows the finger: --d is how far it is from the middle, from -1 to 1, and the CSS
  * works out its size, colour and where its picture sits from that. Nothing switches halfway.
  */
-export default function Deck({ cards, chosen, choose, onPlay }) {
+export default function Deck({ cards, chosen, choose, onOpen }) {
   const row = useRef(null);
   const at = cards.findIndex((c) => c.id === chosen);
   const middle = useRef(null); // the card in the middle, or the one the row is on its way to
@@ -89,7 +89,7 @@ export default function Deck({ cards, chosen, choose, onPlay }) {
   };
   const onClick = (e) => {
     const i = [...row.current.children].indexOf(e.target.closest('button'));
-    if (i === at) onPlay();
+    if (i === at) onOpen();
     else if (i >= 0) choose(cards[i].id);
   };
   const onKeyDown = (e) => {

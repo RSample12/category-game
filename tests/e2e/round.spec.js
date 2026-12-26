@@ -45,7 +45,7 @@ test('last one standing: a knockout asks which board to use', async ({ page }) =
 test('leaving asks first, stops the clock and can be called off', async ({ page }) => {
   await page.clock.install();
   await page.goto('/');
-  await page.getByRole('button', { name: /^Play / }).click();
+  await page.getByRole('button', { name: /^One phone/ }).click();
   await page.getByRole('button', { name: /^Time per turn/ }).click();
   await page.getByRole('radio', { name: '30 seconds' }).click();
   await page.getByRole('button', { name: /^Deal/ }).click();
@@ -79,7 +79,7 @@ test('leaving asks first, stops the clock and can be called off', async ({ page 
 
 test('a secret never shows to the wrong player', async ({ page }) => {
   await page.goto('/');
-  await page.getByRole('button', { name: /^Play / }).click();
+  await page.getByRole('button', { name: /^One phone/ }).click();
   await page.getByRole('button', { name: /^Deal/ }).click();
   const show = page.getByRole('button', { name: 'Show my secret' });
   const hide = page.getByRole('button', { name: /^Hide it/ });
@@ -128,7 +128,15 @@ test('picking a category: filters, search, nothing found', async ({ page }) => {
   await expect(page.getByText('1 category has a match')).toBeVisible();
   await search.fill('sea');
   await page.getByRole('button', { name: /^Sea Creatures/ }).click();
+  const inside = page.getByRole('dialog', { name: 'Sea Creatures' });
+  await expect(inside.getByRole('listitem')).toHaveCount(21);
+  await inside.getByRole('button', { name: 'Back' }).click();
+  await expect(search).toHaveValue('sea'); // back to the results
+  await page.getByRole('button', { name: 'Stop searching' }).click();
+  await page.getByRole('button', { name: 'All', exact: true }).click();
   await expect(page.getByRole('radio', { name: 'Sea Creatures' })).toBeChecked();
+  await page.getByRole('radio').first().click();
+  await expect(page.getByRole('dialog').getByRole('listitem')).toHaveCount(21);
 });
 
 test('home: the card in the middle of the deck is the one Play names', async ({ page }) => {
@@ -143,7 +151,7 @@ test('home: the card in the middle of the deck is the one Play names', async ({ 
     await expect(async () => {
       const name = await inMiddle();
       expect(name).toBeTruthy();
-      await expect(page.getByRole('button', { name: `Play ${name}`, exact: true })).toBeVisible({ timeout: 100 });
+      await expect(page.getByRole('button', { name: `One phone, play ${name}`, exact: true })).toBeVisible({ timeout: 100 });
       await expect(deck.getByRole('radio', { name, exact: true })).toBeChecked({ timeout: 100 });
     }).toPass();
     return inMiddle();
@@ -152,7 +160,7 @@ test('home: the card in the middle of the deck is the one Play names', async ({ 
   expect(await agrees()).toBe('Dog Breeds');
   await expect(deck.getByRole('radio', { checked: true })).toHaveAttribute('data-d', /^-?0\.000$/); // at rest: no tint, name solid
   await deck.evaluate((d) => d.scrollBy({ left: 470, behavior: 'smooth' })); // what a swipe does
-  await expect(page.getByRole('button', { name: 'Play Dog Breeds' })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'One phone, play Dog Breeds' })).toHaveCount(0);
   await page.waitForTimeout(600);
   const swiped = await agrees();
   expect(swiped).not.toBe('Dog Breeds');
@@ -168,7 +176,15 @@ test('home: the card in the middle of the deck is the one Play names', async ({ 
   const now = await agrees();
   await page.reload();
   expect(await agrees()).toBe(now);
-  await deck.getByRole('radio', { checked: true }).click(); // tapping the middle card plays it
+  // Tapping the middle card shows what's inside, and never starts a game.
+  await deck.getByRole('radio', { checked: true }).click();
+  const inside = page.getByRole('dialog', { name: now });
+  await expect(inside.getByRole('listitem')).toHaveCount(21);
+  await page.keyboard.press('Escape');
+  await expect(inside).toHaveCount(0);
+  expect(await agrees()).toBe(now);
+  await deck.getByRole('radio', { checked: true }).click();
+  await inside.getByRole('button', { name: /^One phone/ }).click();
   await expect(page.getByRole('radio', { name: '2 players' })).toBeVisible();
 });
 
@@ -266,7 +282,7 @@ test('a link straight to a page works, and Back leads to the game', async ({ pag
   await page.goto('/privacy');
   await expect(page.getByRole('region', { name: 'Privacy', exact: true })).toBeInViewport({ ratio: 0.9 });
   await page.getByRole('button', { name: 'Back to the game' }).click();
-  await expect(page.getByRole('button', { name: /^Play / })).toBeVisible();
+  await expect(page.getByRole('button', { name: /^One phone/ })).toBeVisible();
 });
 
 test('the asset lab opens and every tab renders', async ({ page }) => {

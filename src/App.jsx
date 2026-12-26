@@ -27,6 +27,8 @@ import Turn from './components/Turn.jsx';
 import Over from './components/Over.jsx';
 import Info, { useLeaving } from './components/Info.jsx';
 import { usePage } from './lib/usePage.js';
+import Online from './online/Online.jsx';
+import { codeInUrl } from './online/api.js';
 
 const STORAGE_KEY = 'category-detectives:v2';
 const DEALING_MS = 1500; // long enough for four cards to land
@@ -60,6 +62,8 @@ function announcement(s) {
 
 export default function App() {
   const [state, dispatch] = useReducer(reducer, undefined, init);
+  // Playing in a room takes the place of everything here. The one-phone game waits as it was.
+  const [online, setOnline] = useState(() => (codeInUrl() ? { how: 'link', code: codeInUrl() } : null));
   const [leaving, setLeaving] = useState(false);
   const root = useRef(null);
   const { page, go, close } = usePage();
@@ -165,7 +169,10 @@ export default function App() {
 
   let view;
   switch (state.screen) {
-    case 'setup': view = <Setup s={state} send={send} onDeal={() => deal('DEAL')} onRematch={() => deal('REMATCH')} onRules={() => {
+    case 'setup': view = <Setup s={state} send={send} onDeal={() => deal('DEAL')} onRematch={() => deal('REMATCH')} onOnline={() => setOnline({ how: 'host', categoryId: state.categoryId })} onJoin={() => {
+      play('open');
+      setOnline({ how: 'code' });
+    }} onRules={() => {
       opener.current = document.activeElement;
       play('open');
       go('rules');
@@ -177,6 +184,8 @@ export default function App() {
     case 'over': view = <Over s={state} send={send} tools={tools} onRematch={() => deal('REMATCH')} onNextRound={() => send({ type: 'NEXT_ROUND', ...dealSecrets(state.categoryId, state.count) })} />; break;
     default: view = null;
   }
+
+  if (online) return <Online entry={online} onExit={() => setOnline(null)} />;
 
   return (
     <div id="app" ref={root} tabIndex={-1}>

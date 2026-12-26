@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowCounterClockwise, BookOpen, CaretRight, Shuffle } from '@phosphor-icons/react';
+import { ArrowCounterClockwise, BookOpen, CaretRight, DeviceMobile, Shuffle, SignIn, UsersThree } from '@phosphor-icons/react';
 import { A_TO_Z, CATEGORIES, getCategory } from '../data/categories.js';
 import { CATEGORY_ICONS } from '../data/categoryIcons.js';
 import { play } from '../lib/sound.js';
@@ -7,6 +7,7 @@ import { usePull } from '../lib/usePull.js';
 import Critter from './Critter.jsx';
 import Deck from './Deck.jsx';
 import Icon from './Icon.jsx';
+import Inside from './Inside.jsx';
 import { cx } from './shared.jsx';
 import { SoundButton } from './TopButtons.jsx';
 import Picker from './Picker.jsx';
@@ -35,7 +36,21 @@ function Title() {
 
 let greeted = false; // the Critters say hello once per page load, so again after every refresh
 
-function Home({ s, choose, open, onRules, onRematch }) {
+/** The two ways to play. The same buttons under the deck and under a category's cards. */
+function Ways({ name, onPhone, onOnline }) {
+  return (
+    <div className="pair">
+      <button type="button" className="btn big" aria-label={`One phone, play ${name}`} onClick={onPhone}>
+        <Icon of={DeviceMobile} /> One phone
+      </button>
+      <button type="button" className="btn big mint" aria-label={`Online, play ${name}`} onClick={onOnline}>
+        <Icon of={UsersThree} /> Online
+      </button>
+    </div>
+  );
+}
+
+function Home({ s, choose, open, ways, onInside, onRules, onRematch, onJoin }) {
   const [hello] = useState(!greeted);
   const screen = useRef(null);
   usePull(screen);
@@ -46,7 +61,7 @@ function Home({ s, choose, open, onRules, onRematch }) {
     <div className={cx('screen rays home', hello && 'hello')} ref={screen}>
       <header className="hero">
         <div className="topbar">
-          <span className="grow">2–4 players, one phone</span>
+          <span className="grow">2–4 players</span>
           <button type="button" className="square" aria-label="How to play" onClick={onRules}>
             <Icon of={BookOpen} />
           </button>
@@ -63,32 +78,36 @@ function Home({ s, choose, open, onRules, onRematch }) {
       <section className="fill sheet">
         <div className="ask">
           <h2>Swipe to pick</h2>
+          <button type="button" className="square" aria-label="Surprise me" onClick={() => choose(surprise(s.categoryId))}>
+            <Icon of={Shuffle} />
+          </button>
           <button type="button" className="btn all" aria-label="See all categories" onClick={() => open('list')}>
             See all
             <CaretRight className="icon" weight="bold" aria-hidden="true" />
           </button>
         </div>
-        <Deck cards={A_TO_Z} chosen={s.categoryId} choose={choose} onPlay={() => open('players')} />
+        <Deck cards={A_TO_Z} chosen={s.categoryId} choose={choose} onOpen={onInside} />
       </section>
-      <div className="foot dark row">
-        {s.last && (
-          <button type="button" className="round" aria-label={`Rematch at ${getCategory(s.last.categoryId).name}`} onClick={onRematch}>
-            <ArrowCounterClockwise className="icon" weight="bold" aria-hidden="true" />
+      <div className="foot dark">
+        {ways}
+        <div className="quiet">
+          {s.last && (
+            <button type="button" aria-label={`Rematch at ${getCategory(s.last.categoryId).name}`} onClick={onRematch}>
+              <ArrowCounterClockwise className="icon" weight="bold" aria-hidden="true" /> Rematch
+            </button>
+          )}
+          <button type="button" onClick={onJoin}>
+            <Icon of={SignIn} /> Join a room
           </button>
-        )}
-        <button type="button" className="btn big" aria-label={`Play ${getCategory(s.categoryId).name}`} onClick={() => open('players')}>
-          Play
-        </button>
-        <button type="button" className="round" aria-label="Surprise me" onClick={() => choose(surprise(s.categoryId))}>
-          <Icon of={Shuffle} />
-        </button>
+        </div>
       </div>
     </div>
   );
 }
 
 /** Everything before the deal: home, the category list and who's playing. */
-export default function Setup({ s, send, onDeal, onRules, onRematch }) {
+export default function Setup({ s, send, onDeal, onRules, onRematch, onOnline, onJoin }) {
+  const [inside, setInside] = useState(false); // looking at the chosen category's cards
   const [view, setView] = useState('home');
   const [from, setFrom] = useState('home'); // where "Who's playing?" goes back to
   const ref = useRef(null);
@@ -102,6 +121,7 @@ export default function Setup({ s, send, onDeal, onRules, onRematch }) {
     play('open');
     if (next === 'players') setFrom(view);
     setView(next);
+    setInside(false);
   };
   const back = (to = 'home') => {
     play('close');
@@ -109,13 +129,39 @@ export default function Setup({ s, send, onDeal, onRules, onRematch }) {
   };
   const choose = (id) => send({ type: 'SET_CATEGORY', id });
 
+  const look = () => {
+    play('open');
+    setInside(true);
+  };
+  const ways = <Ways name={getCategory(s.categoryId).name} onPhone={() => open('players')} onOnline={onOnline} />;
+
   let screen;
-  if (view === 'list') screen = <Picker s={s} choose={choose} surprise={() => surprise(s.categoryId)} onBack={() => back()} onPlay={() => open('players')} />;
+  if (view === 'list') screen = <Picker s={s} choose={choose} surprise={() => surprise(s.categoryId)} onBack={() => back()} onOpen={look} />;
   else if (view === 'players') screen = <Players s={s} send={send} onBack={() => back(from)} onDeal={onDeal} />;
-  else screen = <Home s={s} choose={choose} open={open} onRules={onRules} onRematch={onRematch} />;
+  else screen = <Home s={s} choose={choose} open={open} ways={ways} onInside={look} onRules={onRules} onRematch={onRematch} onJoin={onJoin} />;
   return (
-    <div ref={ref} tabIndex={-1} className="view">
-      {screen}
-    </div>
+    <>
+      <div
+        ref={(el) => {
+          ref.current = el;
+          if (el) el.inert = inside; // React 18 drops the attribute
+        }}
+        tabIndex={-1}
+        className="view"
+      >
+        {screen}
+      </div>
+      {inside && (
+        <Inside
+          id={s.categoryId}
+          onBack={() => {
+            play('close');
+            setInside(false);
+          }}
+        >
+          {ways}
+        </Inside>
+      )}
+    </>
   );
 }

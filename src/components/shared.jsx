@@ -22,3 +22,10 @@ export function useSettled(key, ms = 450) {
   }, [key, ms]);
   return settled === key;
 }
+
+/** Long words get a smaller size, so every name fits its card without splitting. */
+export const wordSize = (name) => {
+  const longest = Math.max(...name.split(/[\s-]+/).map((w) => w.length));
+  if (longest > 11) return 'xs';
+  return longest > 9 || name.length > 18 ? 'sm' : '';
+};

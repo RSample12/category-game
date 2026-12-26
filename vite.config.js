@@ -1,5 +1,6 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
+import { devRooms } from './server/dev.js';
 
 /**
  * The asset lab (/asset-lab) is a design tool, not part of the game. The dev server always has it.
@@ -34,7 +35,7 @@ const loaderFirst = {
 
 // `base: './'` keeps the build portable (static hosts, subpaths, Vercel previews).
 export default defineConfig({
-  plugins: [react(), shareCard, loaderFirst],
+  plugins: [react(), devRooms, shareCard, loaderFirst],
   base: './',
   ...(withLab && {
     build: { rollupOptions: { input: { main: 'index.html', lab: 'asset-lab.html' } } },

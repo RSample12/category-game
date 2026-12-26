@@ -2,7 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 import { Cards, Crosshair, Lock, Stamp } from '@phosphor-icons/react';
 import { getCategory, getItem } from '../data/categories.js';
 import { aliveCount, isAllOnOne, limitOf, remainingIds } from '../game/engine.js';
-import { cx, minutes, nameOf, plural, useSettled } from './shared.jsx';
+import { cx, minutes, nameOf, plural, useSettled, wordSize } from './shared.jsx';
 import { play } from '../lib/sound.js';
 import { buzz } from '../lib/haptics.js';
 import Critter from './Critter.jsx';
@@ -163,13 +163,6 @@ function KnockedOut({ s, send, tools }) {
   );
 }
 
-/** Long words get a smaller size, so every name fits its card without splitting. */
-const wordSize = (name) => {
-  const longest = Math.max(...name.split(/[\s-]+/).map((w) => w.length));
-  if (longest > 11) return 'xs';
-  return longest > 9 || name.length > 18 ? 'sm' : '';
-};
-
 /** `paused` stops the clock while "Leave this game?" covers the screen. */
 export default function Turn({ s, send, tools, paused }) {
   const elapsed = useStopwatch(paused, s.spent); // each turn mounts this screen fresh
@@ -219,13 +212,15 @@ export default function Turn({ s, send, tools, paused }) {
     tip = (
       <>
         <p>Ask {opp} a yes/no question.</p>
-        <PeekButton
-          className={`answerer p${target}`}
-          secretName={getItem(s.categoryId, s.secrets[target]).name}
-          label={`${opp}: hold to peek`}
-          owner={`${opp}’s secret`}
-          ariaLabel={`${opp}: hold to peek at your secret. ${s.count > 2 ? 'Everyone else' : nameOf(s, p)}, look away.`}
-        />
+        {s.secrets[target] && ( // in a room, the other player's secret isn't on this phone
+          <PeekButton
+            className={`answerer p${target}`}
+            secretName={getItem(s.categoryId, s.secrets[target]).name}
+            label={`${opp}: hold to peek`}
+            owner={`${opp}’s secret`}
+            ariaLabel={`${opp}: hold to peek at your secret. ${s.count > 2 ? 'Everyone else' : nameOf(s, p)}, look away.`}
+          />
+        )}
       </>
     );
   }
