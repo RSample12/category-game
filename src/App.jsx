@@ -30,6 +30,8 @@ import Info, { useLeaving } from './components/Info.jsx';
 import { usePage } from './lib/usePage.js';
 import Online from './online/Online.jsx';
 import { codeInUrl } from './online/api.js';
+import Gift from './components/Gift.jsx';
+import { giftInUrl, hold } from './lib/account.js';
 
 const STORAGE_KEY = 'category-detectives:v2';
 const DEALING_MS = 1500; // long enough for four cards to land
@@ -65,6 +67,8 @@ export default function App() {
   const [state, dispatch] = useReducer(reducer, undefined, init);
   // Playing in a room takes the place of everything here. The one-phone game waits as it was.
   const [online, setOnline] = useState(() => (codeInUrl() ? { how: 'link', code: codeInUrl() } : null));
+  const [gift, setGift] = useState(giftInUrl); // a friend's category, opened from a link
+  useEffect(() => hold(state.screen !== 'setup' || !!online), [state.screen, online]);
   const [leaving, setLeaving] = useState(false);
   const root = useRef(null);
   const { page, go, close } = usePage();
@@ -186,6 +190,18 @@ export default function App() {
     default: view = null;
   }
 
+  if (gift) {
+    return (
+      <Gift
+        code={gift}
+        onDone={(id) => {
+          window.history.replaceState(null, '', '/');
+          setGift(null);
+          if (id && state.screen === 'setup') send({ type: 'SET_CATEGORY', id }); // a game that's on isn't touched
+        }}
+      />
+    );
+  }
   if (online) return <Online entry={online} onExit={() => setOnline(null)} />;
 
   return (

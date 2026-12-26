@@ -1,6 +1,6 @@
 /**
  * Categories people make themselves. Kept small, the way they are stored and sent to a room:
- *   { id: 'own-…', name, color, icon, cards: [names] }
+ *   { id: 'own-…', name, color, icon, cards: [names], from?: the friend who made it }
  * `toCategory` turns that into the same shape as the game's own (see categories.js).
  * The room server uses this too, so nothing here may depend on a browser.
  */
@@ -9,6 +9,7 @@ export const MAX_CARDS = 21; // seven full rows of three, like every other categ
 export const MAX_CARD = 22; // characters on one card
 export const MAX_WORD = 13; // letters in one word: longer ones don't fit across a card
 export const MAX_NAME = 20;
+export const MAX_PERSON = 14; // a player's name
 export const COLORS = ['characters', 'animals', 'food', 'people', 'places', 'movies']; // the themes' colors in app.css
 
 export const tidy = (text) => text.replace(/[\p{C}\p{Z}\s]+/gu, ' ').trim();
@@ -52,6 +53,7 @@ export const isPlayable = (own) => own.cards.length >= MIN_CARDS;
 /** Checks something from storage or from a phone. Returns a clean copy, or null if it can't be used. */
 export function cleanOwn(x) {
   if (!x || typeof x !== 'object' || !/^own-[a-z0-9]{8,40}$/.test(x.id) || !Array.isArray(x.cards)) return null;
+  const from = typeof x.from === 'string' && tidy(x.from).slice(0, MAX_PERSON).trim();
   const { cards } = addCards([], x.cards.slice(0, MAX_CARDS).filter((c) => typeof c === 'string'));
   return {
     id: x.id,
@@ -59,15 +61,17 @@ export function cleanOwn(x) {
     color: COLORS.includes(x.color) ? x.color : COLORS[0],
     icon: /^[a-z]{2,20}$/.test(x.icon) ? x.icon : 'cake',
     cards,
+    ...(from && { from }),
   };
 }
 
-export const toCategory = ({ id, name, color, icon, cards }) => ({
+export const toCategory = ({ id, name, color, icon, cards, from }) => ({
   id,
   name: name || 'No name yet',
-  blurb: 'Made by you',
+  blurb: from ? `From ${from}` : 'Made by you',
   themes: [color],
   icon,
   own: true,
+  from,
   items: cards.map((card, i) => ({ id: `${id}-${i}`, name: card })),
 });

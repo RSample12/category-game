@@ -19,7 +19,7 @@ const FILTERS = [{ id: 'all', name: 'All' }, ...[...GROUPS].sort((a, b) => a.nam
  * the maker; it is absent while in a room. A tap only opens a category (`onOpen(id)`): nothing here is picked,
  * so nothing is marked as picked. `start` is the one to come back to, after playing or changing it.
  */
-export default function Picker({ start, startYours, surprise, onBack, onOpen: open, onMake }) {
+export default function Picker({ start, startYours, surprise, onBack, onOpen: open, onMake, onAccount }) {
   const { made } = useYours();
   const mine = useMemo(() => made.filter(isPlayable).map((c) => getCategory(c.id)), [made]);
   const [tab, setTab] = useState(() => (startYours || getCategory(start)?.own ? 'yours' : 'ours'));
@@ -91,7 +91,7 @@ export default function Picker({ start, startYours, surprise, onBack, onOpen: op
       </>
     );
   } else if (tab === 'yours' && !searching) {
-    body = <Yours open={open} onMake={onMake} />;
+    body = <Yours open={open} onMake={onMake} onAccount={onAccount} />;
   } else {
     body = (
       <>

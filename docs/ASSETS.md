@@ -86,6 +86,8 @@ kenney.nl is blocked here, so files came from GitHub copies that carry Kenney's 
 | Lottie player (library) | Airbnb | MIT | Yes | License text | Lab | npm `lottie-web` |
 | Howler (library) | James Simpson, GoldFire Studios | MIT | Yes | License text | Lab | npm `howler` |
 | Realtime (library), with Phoenix and tslib | Supabase, Chris McCord, Microsoft | MIT, MIT, 0BSD | Yes | License text | Live | npm `@supabase/realtime-js` |
+| Firebase Auth (library), with idb and tslib | Google, Jake Archibald, Microsoft | Apache-2.0, ISC, 0BSD | Yes | License text | Live | npm `firebase` |
+| Google "G" mark on the sign-in button | Google | Trademark, allowed for sign-in buttons under Google's sign-in branding guidelines | Yes | No | Live | `src/components/Account.jsx` |
 
 ## Rejected or on hold
 

@@ -1,6 +1,6 @@
 # Playing in a room
 
-Two phones, one Duel. Supabase project `guesswork` (free plan, US East). No accounts.
+Two phones, one Duel. Supabase project `guesswork` (free plan, US East). No account needed.
 
 - **Every move goes through one function**, `rooms`. `server/rooms.js` is the logic, using the game's own rules in `src/game/engine.js`. A phone gets only its own view (`viewFor`): never the other secret, the other board or anyone's token.
 - **The table `rooms`** has one row per open room. Row level security is on with no policies, so only the function can reach it.
@@ -9,9 +9,21 @@ Two phones, one Duel. Supabase project `guesswork` (free plan, US East). No acco
 - **A category somebody made** is sent with `create` or `category` as `own`, checked by `cleanOwn` in `src/data/own.js`, and kept in the room. Phones get it with their view and `lend` it to `getCategory`.
 - **Rooms are deleted** when everyone leaves, or after a day without a move (hourly job in the database). The privacy page promises this.
 
+## Accounts and links
+
+Optional. Google sign-in is Firebase Authentication (project `playguesswork`, free plan, Analytics off, owned by playguesswork@gmail.com). Everything else is ours, in Supabase.
+
+- **The function `people`** runs `server/people.js`. The phone sends Firebase's ID token; the function checks Google's signature, issuer and audience, and uses only the account number in it.
+- **The table `people`** has a row per account: name, monster, and what they keep. **`links`** maps a link's code to somebody's category. Both have row level security on with no policies. Never store an email or a Google name here: the privacy page promises it.
+- **Two phones** agree through `src/data/keep.js`: every id has the time it last changed, and the latest wins. Nothing is merged into the phone during a game or in a room.
+- **Google's popup** only opens straight from a tap, so `google.js` is loaded when the sheet opens, before the tap.
+- **Sign-in only works on addresses listed in Firebase** (Authentication, Settings, Authorized domains): the live address, and a branch's preview address while testing. A new domain has to be added there.
+- The dev server and tests use a stand-in for Google (`src/lib/googleDev.js`), which is never in a build.
+- `people-preview` is to `people` what `rooms-preview` is to `rooms`, below. It uses the same tables, so test accounts are real accounts. Deploy again after changing `people.js`, `keep.js`, `own.js` or `categories.js`.
+
 ## Local and tests
 
-`npm run dev` and the Playwright tests use `server/dev.js`, the same logic with rooms in memory. They never touch Supabase.
+`npm run dev` and the Playwright tests use `server/dev.js`, the same logic with rooms and accounts in memory. They never touch Supabase.
 
 ## Deploying the room server
 
