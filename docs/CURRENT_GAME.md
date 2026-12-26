@@ -23,6 +23,7 @@ A Duel for 2 players with a phone each. Pick a category, tap **Online**: the roo
 - Kept in this phone's `localStorage` (`guesswork:yours`, see `src/lib/yours.js`). Without an account, clearing the site's data deletes them.
 - **Signing in** is optional: one Google button, behind the person button at the top of Home, at the bottom of Yours, and when you send a category. Your categories are then on every phone you sign in on. The first time you pick a name and a monster for friends to see. Signing out empties the phone; deleting the account keeps the phone's copy.
 - **Send to a friend** (needs an account) is under the play buttons of a category you made. The friend opens the link without signing in, looks inside, and can keep a copy under "From friends". They can't change it or send it on. The link shows your newest cards and stops when you delete the category. Copies already kept stay as they were.
+- **Reporting:** the page a link opens has a flag. Three different connections reporting it stop the link until it's checked. The owner (signed in as playguesswork@gmail.com) sees a dot on their monster and settles reports under Your account: take the link down, or leave it.
 - Online, the room holds a copy of the cards until it closes. The friend can play it there; to keep it they need the link above. Categories can't be made or changed while in a room.
 - Analytics only ever sees `own`, never a name or a card.
 
@@ -89,7 +90,6 @@ define('birds', 'Birds', 'Wings, beaks and feathers.', ['Bald Eagle', 'Hawk', /*
 
 | # | Bug | How to see it |
 | --- | --- | --- |
-| 2 | **The feedback address is a placeholder** (`feedback@example.com`), so feedback goes nowhere. | How to play, Feedback. |
 | 2 | Refreshing on the winner screen counts the same game again in analytics. | By reading `App.jsx`; not observed live. |
 
 Fixed on this branch: refreshing to skip the wait before a final guess, the timer running behind "Leave this game?", the cut-off "Full table" label, and tap targets under 44 px. The live game still has all four.

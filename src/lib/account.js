@@ -3,7 +3,8 @@ import { clearYours, everything, takeIn, whenChanged } from './yours.js';
 
 /**
  * An account is optional: it keeps your categories off this phone too, and gives them links to send.
- * `me` is { name, monster } while signed in (the name is '' until it's picked), or null.
+ * `me` is { name, monster } while signed in (the name is '' until it's picked), or null. For the owner
+ * it also has `reports`, how many links are waiting to be checked.
  * The phone always works from its own copy; `sync` swaps changes with the account now and then.
  */
 const SITE = 'https://tlzvlvwasjjxgaiqpopj.supabase.co';
@@ -15,7 +16,7 @@ const STORED = 'guesswork:account';
 let me = null;
 try {
   const x = JSON.parse(localStorage.getItem(STORED));
-  if (x && typeof x.name === 'string') me = { name: x.name, monster: x.monster | 0 };
+  if (x && typeof x.name === 'string') me = { name: x.name, monster: x.monster | 0, ...(x.reports >= 0 && { reports: x.reports }) };
 } catch {
   /* storage unavailable: signed out */
 }
@@ -163,5 +164,16 @@ export const giftInUrl = () => {
   return /^[a-z0-9]{10}$/.test(code) ? code : null;
 };
 export const openGift = (code) => ask('open', { code });
+/** Resolves to null when it arrived. */
+export const reportGift = async (code, reason) => (await ask('report', { code, reason })).error ?? null;
+
+/** The owner's: every reported link, and what to do with one. Both resolve to { reports } or { error }. */
+const reports = async (op, body) => {
+  const answer = await askAsMe(op, body);
+  if (answer.reports && me) setMe({ ...me, reports: answer.reports.length });
+  return answer;
+};
+export const getReports = () => reports('reports', {});
+export const review = (code, down) => reports('review', { code, down });
 
 if (me) sync();

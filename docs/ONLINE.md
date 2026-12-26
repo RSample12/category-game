@@ -19,7 +19,13 @@ Optional. Google sign-in is Firebase Authentication (project `playguesswork`, fr
 - **Google's popup** only opens straight from a tap, so `google.js` is loaded when the sheet opens, before the tap.
 - **Sign-in only works on addresses listed in Firebase** (Authentication, Settings, Authorized domains): the live address, and a branch's preview address while testing. A new domain has to be added there.
 - The dev server and tests use a stand-in for Google (`src/lib/googleDev.js`), which is never in a build.
-- `people-preview` is to `people` what `rooms-preview` is to `rooms`, below. It uses the same tables, so test accounts are real accounts. Deploy again after changing `people.js`, `keep.js`, `own.js` or `categories.js`.
+- `people-preview` is to `people` what `rooms-preview` is to `rooms`, below. It uses the same tables, so test accounts are real accounts. Deploy again after changing `limits.js`, `people.js`, `keep.js`, `own.js` or `categories.js`.
+
+## Limits and reports
+
+- **`server/limits.js`** caps how often one connection may open or look for rooms, open links, sign in, sync and report. Counts are in the table `hits`, keyed by a scrambled address, and swept hourly. Moves in a game only meet a rough limit kept in memory. Over the limit, phones get `slow`. The dev server has no limits.
+- **`reports`** holds one row per link and connection, with the category as it was. Three stop the link (`ENOUGH` in `people.js`). The owner is recognized by the address in Google's token (`OWNER` in `supabase/functions/people/index.ts`). Settling deletes the rows; taking down sets `links.down`.
+- This doesn't stop an attack from thousands of connections. Supabase's free plan then hits its monthly cap and online play pauses; it can't run up a bill.
 
 ## Local and tests
 
@@ -27,7 +33,7 @@ Optional. Google sign-in is Firebase Authentication (project `playguesswork`, fr
 
 ## Deploying the room server
 
-It does not deploy with Vercel. `supabase/functions/rooms/index.ts` imports the logic from GitHub at a fixed commit. After changing `server/rooms.js`, `engine.js`, `categories.js` or `own.js`: push, put the new commit in `index.ts`, and deploy the function (JWT check off: seats prove themselves with the room's token). Then `npm run build && node scripts/online-check.mjs` plays a game against the real server. **New or renamed categories need this too**, or online games of them fail.
+It does not deploy with Vercel. `supabase/functions/rooms/index.ts` imports the logic from GitHub at a fixed commit. After changing `server/rooms.js`, `limits.js`, `engine.js`, `categories.js` or `own.js`: push, put the new commit in `index.ts`, and deploy the function (JWT check off: seats prove themselves with the room's token). Then `npm run build && node scripts/online-check.mjs` plays a game against the real server. **New or renamed categories need this too**, or online games of them fail.
 
 **Test versions have their own function**, `rooms-preview`: same code, same table. Vercel previews are built to use it (`vite.config.js`), so a branch can change the server without touching live games. Deploy a branch's `index.ts` there first. When shipping, deploy it as `rooms` *before* merging: new servers understand old phones, not the other way around. To check the preview server: `VITE_ROOMS=rooms-preview npm run build && node scripts/online-check.mjs`.
 

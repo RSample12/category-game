@@ -172,6 +172,65 @@ test('signing in from Home puts your monster there', async ({ browser }, info) =
   await expect(button(page, 'Sign in')).toBeVisible();
 });
 
+test('reporting a link, and the owner taking it down', async ({ browser }, info) => {
+  const id = unique(info);
+  const bo = await phone(browser, info, `bo${id}`, family(id, `Bad ${id.slice(-6)}`));
+  await bo.goto('/');
+  await openYours(bo);
+  await button(bo, /^Bad/).click();
+  await button(bo, 'Send to a friend').click();
+  await button(bo, 'Continue with Google').click();
+  await bo.getByRole('textbox', { name: 'Your name' }).fill('Bo');
+  await button(bo, 'Done').click();
+  await button(bo, 'Send the link').click();
+  const { url } = await bo.evaluate(() => window.shared);
+
+  const priya = await phone(browser, info, 'nobody');
+  await priya.goto(url);
+  await button(priya, 'Report this category').click();
+  await snap(priya, 'report');
+  await button(priya, 'Never mind').click();
+  await button(priya, 'Report this category').click();
+  await button(priya, 'Mean or hateful').click();
+  await expect(priya.getByRole('heading', { name: 'Thanks for telling us' })).toBeVisible();
+  await snap(priya, 'reported');
+  await button(priya, 'Go to the game').click();
+  await expect(button(priya, 'Sign in')).toBeVisible();
+
+  const owner = await phone(browser, info, `owner${id}`);
+  await owner.goto('/');
+  await button(owner, 'Sign in').click();
+  await button(owner, 'Continue with Google').click();
+  await owner.getByRole('textbox', { name: 'Your name' }).fill('Me');
+  await button(owner, 'Done').click();
+  await snap(owner, 'owner-home');
+  await button(owner, 'Your account, reports to check').click();
+  await snap(owner, 'owner-account');
+  await button(owner, /^Reports to check/).click();
+  const mine = owner.getByRole('heading', { name: `Bad ${id.slice(-6)}` });
+  await expect(async () => {
+    // The other screen size may be running this too, and its report can be first: look again later.
+    if (await button(owner, 'Later').isVisible() && !(await mine.isVisible())) {
+      await button(owner, 'Later').click();
+      await button(owner, /^Reports to check/).click();
+    }
+    await expect(mine).toBeVisible({ timeout: 1000 });
+  }).toPass({ timeout: 20000 });
+  await expect(owner.getByRole('dialog')).toContainText('Mean or hateful');
+  await snap(owner, 'owner-report');
+  await button(owner, 'Take the link down').click();
+  await expect(mine).toHaveCount(0);
+
+  await priya.goto(url);
+  await expect(priya.getByRole('heading', { name: 'This link doesn’t work anymore' })).toBeVisible();
+  await bo.reload();
+  await openYours(bo);
+  await button(bo, /^Bad/).click();
+  await button(bo, 'Send to a friend').click();
+  await expect(button(bo, 'Link is off')).toBeDisabled();
+  await snap(bo, 'link-off');
+});
+
 test('a link that is gone, and one opened in the middle of a game', async ({ browser }, info) => {
   const page = await phone(browser, info, 'x');
   await page.goto('/?gift=zzzzzzzzzz');

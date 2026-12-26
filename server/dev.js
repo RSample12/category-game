@@ -17,6 +17,7 @@ export function memoryDb() {
 export function memoryPeople() {
   const people = memoryDb();
   const links = new Map();
+  let reports = [];
   const linkFor = async (uid, own) => [...links].find(([, l]) => l.uid === uid && l.own === own)?.[0] ?? null;
   return {
     person: people.get,
@@ -25,10 +26,19 @@ export function memoryPeople() {
     dropPerson: async (uid) => {
       await people.remove(uid);
       for (const [code, l] of links) if (l.uid === uid) links.delete(code);
+      reports = reports.filter((r) => links.has(r.code));
     },
-    link: async (code) => links.get(code) ?? null,
+    link: async (code) => (links.has(code) ? { ...links.get(code), reports: reports.filter((r) => r.code === code).length } : null),
     linkFor,
-    addLink: async (code, uid, own) => !links.has(code) && !(await linkFor(uid, own)) && !!links.set(code, { uid, own }),
+    addLink: async (code, uid, own) => !links.has(code) && !(await linkFor(uid, own)) && !!links.set(code, { uid, own, down: false }),
+    addReport: async (code, who, reason, own) => {
+      if (!reports.some((r) => r.code === code && r.who === who)) reports.push({ code, who, reason, own });
+    },
+    reports: async () => reports,
+    review: async (code, down) => {
+      reports = reports.filter((r) => r.code !== code);
+      if (down && links.has(code)) links.get(code).down = true;
+    },
   };
 }
 
@@ -47,6 +57,10 @@ export const devRooms = {
         res.end(JSON.stringify(await answer(JSON.parse(text || 'null'))));
       });
     serve('/__rooms', (body) => handle(body, { db, notify: async () => {} }));
-    serve('/__people', (body) => handlePeople(body, { uid: body?.token?.match(/^dev:(\w+)$/)?.[1] ?? null, db: people }));
+    // No limits here: the tests are one very busy connection. The owner is anybody signed in as "owner…".
+    serve('/__people', (body) => {
+      const uid = body?.token?.match(/^dev:(\w+)$/)?.[1] ?? null;
+      return handlePeople(body, { uid, who: 'dev', owner: !!uid?.startsWith('owner'), db: people });
+    });
   },
 };

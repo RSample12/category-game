@@ -76,7 +76,8 @@ function Home({ s, deck, choose, open, ways, onInside, onRules, onRematch, onJoi
       <header className="hero">
         <div className="topbar">
           <span className="grow">2–4 players</span>
-          <button type="button" className={cx('square', me && 'me')} aria-label={me ? 'Your account' : 'Sign in'} onClick={() => onAccount(me ? 'me' : 'keep')}>
+          <button type="button" className={cx('square', me && 'me')} aria-label={me ? `Your account${me.reports ? ', reports to check' : ''}` : 'Sign in'} onClick={() => onAccount(me ? 'me' : 'keep')}>
+            {me?.reports > 0 && <span className="dot" />}
             {me ? <Critter p={me.monster} /> : <Icon of={User} />}
           </button>
           <button type="button" className="square" aria-label="How to play" onClick={onRules}>
