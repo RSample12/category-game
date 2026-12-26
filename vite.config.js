@@ -1,6 +1,7 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { devRooms } from './server/dev.js';
+import { sharePreviews } from './share-previews.js';
 
 /**
  * The asset lab (/asset-lab) is a design tool, not part of the game. The dev server always has it.
@@ -16,14 +17,13 @@ if (process.env.VERCEL_ENV === 'preview') {
 }
 
 /**
- * Chat apps need full addresses for the share card in index.html (%SITE%). Previews point at
- * themselves, so a preview link shows its own card and not the live game's.
+ * Chat apps need full addresses for the pictures they show (share-previews.js). Previews point at
+ * themselves, so a preview link shows its own picture and not the live game's.
  */
 const site =
   process.env.VERCEL_ENV === 'preview' && process.env.VERCEL_BRANCH_URL
     ? `https://${process.env.VERCEL_BRANCH_URL}`
     : 'https://playguesswork.app';
-const shareCard = { name: 'share-card', transformIndexHtml: { order: 'pre', handler: (html) => html.replaceAll('%SITE%', site) } };
 
 /** Puts the stylesheets after the loading cards in index.html, so those show without waiting for them. */
 const loaderFirst = {
@@ -41,7 +41,7 @@ const loaderFirst = {
 
 // `base: './'` keeps the build portable (static hosts, subpaths, Vercel previews).
 export default defineConfig({
-  plugins: [react(), devRooms, shareCard, loaderFirst],
+  plugins: [react(), devRooms, loaderFirst, sharePreviews(site)],
   base: './',
   ...(withLab && {
     build: { rollupOptions: { input: { main: 'index.html', lab: 'asset-lab.html' } } },

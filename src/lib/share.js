@@ -1,12 +1,12 @@
 import { trackEvent } from './analytics.js';
+import { fullLink } from './site.js';
 
 const TITLE = 'Guesswork';
 const TEXT = '2–4 players. Can you guess my pick?';
 
-/** The link people receive. Uses whatever domain the game is served from, so it keeps
- *  working if the site moves. `ref=share` lets analytics tell shared visits apart. */
+/** The link people receive. `ref=share` lets analytics tell shared visits apart. */
 export function shareUrl() {
-  return `${window.location.origin}/?ref=share`;
+  return fullLink('/?ref=share');
 }
 
 /**

@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from 'react';
 import { askAsMe, askAnyone, getMe, sync, watchAccount } from './account.js';
+import { fullLink } from './site.js';
 
 /**
  * Friends, and what they sent that hasn't been looked at. Only for somebody signed in. Nothing of this
@@ -39,7 +40,7 @@ document.addEventListener('visibilitychange', () => !document.hidden && known &&
 /** The link that makes whoever opens it a friend. `fresh` gets a new one, and the old one stops. */
 export async function inviteLink(fresh = false) {
   const { code, error } = await askAsMe('invite', { fresh });
-  return code ? { url: `${window.location.origin}/?friend=${code}` } : { error };
+  return code ? { url: fullLink(`/friend?friend=${code}`) } : { error };
 }
 export const inviteInUrl = () => {
   const code = new URLSearchParams(window.location.search).get('friend') ?? '';

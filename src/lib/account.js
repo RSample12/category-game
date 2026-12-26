@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from 'react';
 import { clearYours, everything, takeIn, whenChanged } from './yours.js';
+import { fullLink } from './site.js';
 
 /**
  * An account is optional: it keeps your categories off this phone too, and gives them links to send.
@@ -141,7 +142,7 @@ export async function setName(name, monster) {
 export async function linkTo(id) {
   if (!(await sync())) return { error: 'offline' };
   const { code, error } = await askAsMe('link', { id });
-  return code ? { url: `${window.location.origin}/?gift=${code}` } : { error };
+  return code ? { url: fullLink(`/category?gift=${code}`) } : { error };
 }
 /** The account keeps everything; the phone starts empty, so the next person's stay their own. */
 export async function signOut() {

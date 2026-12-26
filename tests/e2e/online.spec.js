@@ -39,7 +39,7 @@ test('two phones: link, a whole game, a rematch, and goodbye', async ({ page: bo
   await expect(button(bo, 'Deal when a friend joins')).toBeDisabled();
 
   const priya = await phone(browser, bo);
-  await priya.goto(`/?room=${room}`);
+  await priya.goto(`/join?room=${room}`);
   await expect(priya.getByRole('heading', { name: 'Bo wants to play!' })).toBeVisible();
   await priya.getByRole('textbox', { name: 'Your name' }).fill('Priya');
   await snap(priya, 'invite');

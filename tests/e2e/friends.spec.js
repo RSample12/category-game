@@ -41,7 +41,7 @@ async function invite(page) {
   await button(page, 'Add a friend').click();
   await button(page, 'Send the invite').click();
   const { url } = await page.evaluate(() => window.shared);
-  expect(url).toMatch(/\/\?friend=[a-z0-9]{10}$/);
+  expect(url).toMatch(/\/friend\?friend=[a-z0-9]{10}$/);
   return url;
 }
 

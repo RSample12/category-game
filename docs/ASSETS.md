@@ -48,7 +48,7 @@ Game-icons credit line: "Icons made by Lorc, Delapouite and Faithtoken, from gam
 
 DiceBear licenses differ by style. Check `LICENSE.md` before using one not listed here.
 
-The share picture (`public/share-card.png`) and app icon (`public/favicon.svg`) are ours, drawn from the Critters, sun rays and fonts listed here.
+The share pictures (`public/share/`) and app icon (`public/favicon.svg`) are ours, drawn from the Critters, sun rays and fonts listed here.
 
 ## Textures
 

@@ -1,3 +1,4 @@
+import { fullLink } from '../lib/site.js';
 import { lend } from '../data/categories.js';
 
 /** The room server. Both of these are meant to be public: the key only says which project to ask. */
@@ -115,4 +116,4 @@ export const codeInUrl = () => {
   return /^[A-Z]{4}$/.test(code) ? code : null;
 };
 export const putInUrl = (code) => window.history.replaceState(window.history.state, '', code ? `/?room=${code}` : '/');
-export const roomLink = (code) => `${window.location.origin}/?room=${code}`;
+export const roomLink = (code) => fullLink(`/join?room=${code}`);

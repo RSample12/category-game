@@ -27,7 +27,7 @@ npm run test:unit         # Vitest, tests/unit
 npm run test:e2e          # Playwright at 390x844 and 360x640, tests/e2e
 npm run playtest          # plays a round, screenshots to playtest-shots/, lists problems
 npm run check:categories  # validates every category
-npm run share-card        # redraws the picture shown with shared links
+npm run share-cards       # redraws the pictures shown with shared links
 npm run lab:icons         # rebuilds the lab's icon subset
 ```
 
@@ -49,7 +49,8 @@ supabase/                 the database tables and the deployed functions around 
 src/lib/                  sound, haptics, sharing, analytics, category search
 src/styles/app.css        all styles
 src/assets/               the game's Critters, sun rays and recorded sounds
-public/                   licenses, share image, icon. About and privacy are in src/components/Info.jsx
+public/                   licenses, share pictures, icon. About and privacy are in src/components/Info.jsx
+share-previews.js         the words and picture chat apps show for each kind of link; src/lib/site.js makes the links
 asset-lab.html, asset-lab/  the asset library page. Dev and Vercel previews only.
 tests/e2e/play.js         plays the game by its buttons. Update it when button labels change.
 scripts/                  playtest, category checks, lab icons

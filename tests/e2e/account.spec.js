@@ -61,7 +61,7 @@ test('sign in to send a category; the friend keeps it without signing in', async
   await button(bo, 'Send the link').click();
   await snap(bo, 'send');
   const { url } = await bo.evaluate(() => window.shared);
-  expect(url).toMatch(/\/\?gift=[a-z0-9]{10}$/);
+  expect(url).toMatch(/\/category\?gift=[a-z0-9]{10}$/);
   await bo.keyboard.press('Escape');
   await expect(bo.getByRole('dialog')).toHaveCount(1); // only the sheet closed
 

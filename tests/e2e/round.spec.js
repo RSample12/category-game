@@ -284,12 +284,19 @@ test('dragging down on Home moves the lineup card a little, and it springs back'
   await expect.poll(top).toBeCloseTo(rest, 0);
 });
 
-test('the share card is a full address to a picture that exists', async ({ page, request }) => {
-  await page.goto('/');
-  const image = await page.locator('meta[property="og:image"]').getAttribute('content');
-  expect(image).toMatch(/^https:\/\/[^/]+\/share-card\.png$/);
-  const res = await request.get(new URL(image).pathname);
-  expect(res.headers()['content-type']).toBe('image/png');
+test('each kind of link has its own words and picture, at a full address', async ({ request }) => {
+  const seen = new Set();
+  for (const path of ['/', '/join?room=ABCDE', '/friend?friend=bcdfghjkmn', '/category?gift=bcdfghjkmn']) {
+    const html = await (await request.get(path)).text();
+    const of = (name) => html.match(new RegExp(`<meta property="og:${name}" content="([^"]+)"`))?.[1];
+    expect(of('image')).toMatch(/^https:\/\/[^/]+\/share\/\w+\.png$/);
+    expect(of('title')).toBeTruthy();
+    const res = await request.get(new URL(of('image')).pathname);
+    expect(res.headers()['content-type']).toBe('image/png');
+    expect((await res.body()).length).toBeLessThan(300_000); // WhatsApp skips bigger ones
+    seen.add(of('image')).add(of('title'));
+  }
+  expect(seen.size).toBe(8);
 });
 
 test('a link straight to a page works, and Back leads to the game', async ({ page }) => {
