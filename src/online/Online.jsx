@@ -31,6 +31,7 @@ const TROUBLE = {
   full: 'That room is full. Two people are already playing.',
   gone: 'There’s no open room with that code.',
   busy: 'That didn’t work. Try again.',
+  slow: 'That was a lot of tries. Wait a few minutes and try again.',
 };
 const trouble = (e) => (e ? TROUBLE[e] ?? TROUBLE.busy : '');
 

@@ -9,7 +9,7 @@ const FAMILY = own('own-aaaaaaaa');
 const keep = (...made) => stamp(EMPTY, { ...EMPTY, made }, 10);
 function setup() {
   const db = memoryPeople();
-  return (uid, op, more) => handlePeople({ op, ...more }, { uid, db });
+  return (uid, op, more, who = 'x') => handlePeople({ op, ...more }, { uid, who, owner: uid === 'owner', db });
 }
 
 test('an account holds what every phone has, and starts only by signing in', async () => {
@@ -61,6 +61,40 @@ test('deleting an account takes its links along, and an old phone can’t bring 
   assert.deepEqual(await ask('bo', 'forget'), { forgotten: true });
   assert.equal((await ask(null, 'open', { code })).error, 'gone');
   assert.equal((await ask('bo', 'sync', { keep: keep(FAMILY) })).error, 'gone');
+});
+
+test('reports: three people stop a link, and only the owner sees and settles them', async () => {
+  const ask = setup();
+  await ask('bo', 'hello', { keep: keep(FAMILY) });
+  await ask('bo', 'name', { name: 'Bo' });
+  const { code } = await ask('bo', 'link', { id: FAMILY.id });
+  const report = (who, reason = 'mean') => ask(null, 'report', { code, reason }, who);
+  assert.equal((await report('a', 'nonsense')).error, 'gone');
+  for (const who of ['a', 'a', 'b']) assert.deepEqual(await report(who), { reported: true });
+  assert.equal((await ask(null, 'open', { code })).own.name, 'Family'); // two people so far
+  await ask('bo', 'sync', { keep: stamp(keep(FAMILY), { ...EMPTY, made: [{ ...FAMILY, name: 'Innocent' }] }, 20) });
+  await report('c', 'adult');
+  assert.equal((await ask(null, 'open', { code })).error, 'gone');
+  assert.equal((await ask('bo', 'link', { id: FAMILY.id })).error, 'down');
+
+  for (const op of ['reports', 'review']) {
+    assert.equal((await ask('bo', op, { code })).error, 'bad');
+    assert.equal((await ask(null, op, { code })).error, 'bad');
+  }
+  assert.equal((await ask('bo', 'sync', {})).me.reports, undefined);
+  assert.equal((await ask('owner', 'hello', {})).me.reports, 1);
+  const [r] = (await ask('owner', 'reports')).reports;
+  assert.deepEqual(r.reasons, ['mean', 'mean', 'adult']);
+  assert.equal(JSON.stringify(r).includes('"who"'), false);
+  assert.deepEqual(await ask('owner', 'review', { code, down: false }), { reports: [] });
+  assert.equal((await ask(null, 'open', { code })).own.name, 'Innocent');
+
+  await report('a');
+  await ask('owner', 'review', { code, down: true });
+  assert.equal((await ask(null, 'open', { code })).error, 'gone');
+  assert.equal((await ask('bo', 'link', { id: FAMILY.id })).error, 'down');
+  await report('a');
+  assert.deepEqual((await ask('owner', 'reports')).reports, []);
 });
 
 test('two phones at the same moment: nothing is lost', async () => {

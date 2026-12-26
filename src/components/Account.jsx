@@ -9,12 +9,16 @@ import { trackEvent } from '../lib/analytics.js';
 import { play } from '../lib/sound.js';
 import Critter from './Critter.jsx';
 import Icon from './Icon.jsx';
+import { Reports } from './Report.jsx';
 import Sheet from './Sheet.jsx';
+import { EMAIL } from '../lib/contact.js';
 
 const TROUBLE = {
   offline: 'No connection. Try again in a moment.',
   blocked: 'Your browser stopped the Google window. Open the game in Safari or Chrome and try again.',
   failed: 'Google couldn’t sign you in here. Open the game in Safari or Chrome and try again.',
+  slow: 'That was a lot at once. Wait a few minutes and try again.',
+  down: `This category was reported, so its link is off. If that’s a mistake, write to ${EMAIL}.`,
   gone: 'You’ve been signed out. Sign in and try again.',
   who: 'You’ve been signed out. Sign in and try again.',
 };
@@ -79,7 +83,7 @@ function SignIn({ why, onClose }) {
   );
 }
 
-function Name({ me, onClose, onSaved, onDelete }) {
+function Name({ me, onClose, onSaved, onDelete, onReports }) {
   const isNew = !me.name;
   const [name, setText] = useState(me.name || savedName().slice(0, MAX_PERSON));
   const [monster, setMonster] = useState(isNew ? 1 : me.monster);
@@ -114,6 +118,7 @@ function Name({ me, onClose, onSaved, onDelete }) {
       </form>
       {!isNew && (
         <>
+          {me.reports !== undefined && <button type="button" className={me.reports ? 'btn mint' : 'btn'} onClick={onReports}>{me.reports ? `Reports to check: ${me.reports}` : 'Reports: none'}</button>}
           <p className="small">Signing out takes your categories off this phone. They stay in your account.</p>
           <div className="quiet">
             <button type="button" disabled={busy} onClick={() => during(signOut, () => { play('close'); onClose(); })}>
@@ -172,7 +177,7 @@ function Send({ id, onClose }) {
       <button
         type="button"
         className="btn big mint"
-        disabled={!link.url && !link.error}
+        disabled={!link.url && (!link.error || link.error === 'down')}
         onClick={async () => {
           if (link.error) return get();
           play('tap');
@@ -182,7 +187,7 @@ function Send({ id, onClose }) {
           return undefined;
         }}
       >
-        {link.error ? 'Try again' : link.url ? <><Icon of={ShareNetwork} /> Send the link</> : 'One moment…'}
+        {link.error === 'down' ? 'Link is off' : link.error ? 'Try again' : link.url ? <><Icon of={ShareNetwork} /> Send the link</> : 'One moment…'}
       </button>
       <p className={link.error ? 'wrong' : ''} role="status">{trouble(link.error) || note}</p>
       <p className="small">Change your cards later and the link shows the new ones. Delete the category and it stops working.</p>
@@ -197,9 +202,11 @@ function Send({ id, onClose }) {
 export default function Account({ why, id, onClose }) {
   const me = useAccount();
   const [deleting, setDeleting] = useState(false);
+  const [checking, setChecking] = useState(false);
+  if (checking && me) return <Reports onClose={() => setChecking(false)} />;
   if (deleting) return <Delete key="delete" onClose={() => setDeleting(false)} onDone={onClose} />;
   if (!me) return <SignIn key="in" why={why} onClose={onClose} />;
-  if (!me.name || why === 'me') return <Name key="name" me={me} onClose={onClose} onSaved={() => { play('select'); if (why !== 'send') onClose(); }} onDelete={() => setDeleting(true)} />;
+  if (!me.name || why === 'me') return <Name key="name" me={me} onClose={onClose} onSaved={() => { play('select'); if (why !== 'send') onClose(); }} onDelete={() => setDeleting(true)} onReports={() => { play('open'); setChecking(true); }} />;
   if (why === 'send' && getCategory(id)) return <Send key="send" id={id} onClose={onClose} />;
   return <Closed onClose={onClose} />;
 }

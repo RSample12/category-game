@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { BookOpen, Heart } from '@phosphor-icons/react';
+import { BookOpen, Flag, Heart } from '@phosphor-icons/react';
 import { getCategory, lend } from '../data/categories.js';
 import { iconOf } from '../data/categoryIcons.js';
 import { cleanOwn, isPlayable } from '../data/own.js';
@@ -10,12 +10,14 @@ import { play } from '../lib/sound.js';
 import Critter from './Critter.jsx';
 import Icon from './Icon.jsx';
 import Inside from './Inside.jsx';
+import Report from './Report.jsx';
 import { cx, plural } from './shared.jsx';
 
 /** What a friend's link opens. No account needed. `onDone(id)` gets the category if it was kept. */
 export default function Gift({ code, onDone }) {
   const [gift, setGift] = useState(null); // { own, by } | { error }
   const [looking, setLooking] = useState(false);
+  const [reporting, setReporting] = useState(false);
   const load = async () => {
     setGift(null);
     const answer = await openGift(code);
@@ -32,13 +34,14 @@ export default function Gift({ code, onDone }) {
 
   if (!gift) return <div className="screen rays leave"><div className="fill middle"><p className="say" role="status">Opening…</p></div></div>;
   if (gift.error) {
-    const offline = gift.error === 'offline';
+    const offline = gift.error !== 'gone';
+    const slow = gift.error === 'slow';
     return (
       <div className="screen rays leave">
         <div className="fill middle">
           <Critter p={3} />
-          <h1>{offline ? 'No connection' : 'This link doesn’t work anymore'}</h1>
-          <p className="say">{offline ? 'Check your signal and try again.' : 'Whoever made the category deleted it. Ask them for a new one.'}</p>
+          <h1>{slow ? 'Too many tries' : offline ? 'No connection' : 'This link doesn’t work anymore'}</h1>
+          <p className="say">{slow ? 'Wait a few minutes, then try again.' : offline ? 'Check your signal and try again.' : 'The category was deleted or taken down.'}</p>
         </div>
         <div className="foot">
           {offline && <button type="button" className="btn big" onClick={load}>Try again</button>}
@@ -68,7 +71,15 @@ export default function Gift({ code, onDone }) {
   );
   return (
     <>
-      <div className="screen rays gift" ref={(el) => { if (el) el.inert = looking; }}>
+      <div className="screen rays gift" ref={(el) => { if (el) el.inert = looking || reporting; }}>
+        <div className="topbar">
+          <span className="grow" />
+          {!isMine && (
+            <button type="button" className="square" aria-label="Report this category" onClick={() => { play('open'); setReporting(true); }}>
+              <Icon of={Flag} />
+            </button>
+          )}
+        </div>
         <div className="fill middle">
           <h1>{isMine ? 'You made this one' : `${by.name} made a category for you`}</h1>
           <div className="held">
@@ -88,6 +99,7 @@ export default function Gift({ code, onDone }) {
           </div>
         </div>
       </div>
+      {reporting && <Report code={code} onClose={() => { play('close'); setReporting(false); }} onDone={() => onDone(null)} />}
       {looking && getCategory(own.id) && (
         <Inside id={own.id} onBack={() => { play('close'); setLooking(false); }}>{keep}</Inside>
       )}

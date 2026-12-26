@@ -1,13 +1,11 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { BookOpen, Bug, CaretLeft, ChatCircleDots, ChatText, Crosshair, Info as InfoIcon, Question, ShieldCheck, Stamp, SquaresFour } from '@phosphor-icons/react';
 import { PAGES } from '../lib/usePage.js';
+import { EMAIL } from '../lib/contact.js';
 import { play } from '../lib/sound.js';
 import Icon from './Icon.jsx';
 import ShareButton from './ShareButton.jsx';
 import { cx } from './shared.jsx';
-
-/** TODO before launch: the owner's real address. */
-const FEEDBACK_EMAIL = 'feedback@example.com';
 
 const STEPS = [
   { icon: ChatCircleDots, name: 'Ask', text: 'One yes/no question, out loud.' },
@@ -39,6 +37,7 @@ function Rules() {
       <p>Tap See all, then Yours, to make one with 12 to 21 cards. Tap the heart on any category to keep it there too. Both come first when you swipe on Home.</p>
       <p>They’re kept on this phone only, so clearing your browser’s data for this site deletes them. Sign in with Google (the person button on Home) to have them on any phone.</p>
       <p>To send one you made, open it and tap Send to a friend. They don’t need to sign in.</p>
+      <p>Got one that isn’t OK? Tap the flag on the page its link opens. We check every report and take down what’s mean, sexual or private.</p>
       <h2>Game modes</h2>
       <p><b>Best of 3:</b> the first to win two rounds wins the match.</p>
       <p><b>Speed duel:</b> you each get one clock for the whole game. It only runs on your turns. Run out and you lose.</p>
@@ -82,13 +81,19 @@ function Privacy() {
       <p>When you send a category, anyone with its link can see its cards and the name and monster you picked. The link stops working when you delete the category or your account.</p>
       <p>To delete your account, tap your monster at the top of Home, then Delete account. That removes everything above from both places right away, though backups may take a few weeks to clear.</p>
       <p>Accounts aren’t meant for children under 13.</p>
+      <h2>If you report a category</h2>
+      <p>We keep the reason you picked and the category as it was, so we can check it. You stay anonymous: we never tell its maker who reported it. It’s deleted once we’ve decided, or when the maker deletes their account.</p>
       <h2>When you play online</h2>
       <p>Two phones need somewhere to meet, so a room is kept on a server run by Supabase, in the United States. It holds the names you both typed, the category (with its cards, if you made it), the boards, and who won. It is not used for anything but your game. A room is deleted when everyone leaves it, or after a day without a move. Anyone with a room’s link or code can join it while there is a free seat. Your phone remembers the name you used and the room you are in.</p>
       <h2>Anonymous analytics</h2>
       <p>We use Vercel Web Analytics to understand how many people visit and which parts of the game get used. It records page views and a few simple events, such as a game starting or finishing, which of our categories was picked, and when someone taps Share opens a room, signs in, or sends or keeps a friend’s category. It also sees rough information your browser sends, like country, device type and browser.</p>
       <p>Analytics uses no cookies. No names, and nothing you type, is sent. A category you made is only counted as “own”. Visitors are not tracked across other websites, and the data is not sold.</p>
+      <h2>Stopping abuse</h2>
+      <p>So nobody can flood the game, our server counts how often one internet connection opens rooms or links, signs in or sends a report. It turns the IP address into a scrambled code first, and only keeps the code. The counts are deleted within a few hours. A report keeps the code until it’s been checked, so one person can’t report twice.</p>
       <h2>Hosting</h2>
       <p>The game is hosted by Vercel, online rooms and accounts by Supabase, and Google sign-in by Google. Like any web host, they may keep standard server logs, such as IP address and request time, for security and operation.</p>
+      <h2>Questions</h2>
+      <p>To ask what we have about you, or for anything else about your privacy, write to <a className="mail" href={`mailto:${EMAIL}`}>{EMAIL}</a>.</p>
       <h2>Changes</h2>
       <p>If this policy changes, the date here will change with it. Last updated December 26, 2026.</p>
     </>
@@ -106,7 +111,7 @@ function Feedback() {
     <>
       <p className="lede">What’s it about? Pick one to write us an email.</p>
       {TOPICS.map((x) => (
-        <a className="step" key={x.name} href={`mailto:${FEEDBACK_EMAIL}?subject=${encodeURIComponent(x.subject)}`}>
+        <a className="step" key={x.name} href={`mailto:${EMAIL}?subject=${encodeURIComponent(x.subject)}`}>
           <span className="tile cool">
             <Icon of={x.icon} />
           </span>
@@ -117,7 +122,7 @@ function Feedback() {
         </a>
       ))}
       <p>
-        Or write to <a className="mail" href={`mailto:${FEEDBACK_EMAIL}`}>{FEEDBACK_EMAIL}</a>
+        Or write to <a className="mail" href={`mailto:${EMAIL}`}>{EMAIL}</a>
       </p>
     </>
   );

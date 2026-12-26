@@ -50,7 +50,8 @@ a{color:inherit}
 
 /* ---------- buttons ---------- */
 .square{flex:none;display:grid;place-items:center;width:48px;height:48px;border-radius:14px;background:var(--button);--lip:var(--shadow);box-shadow:0 4px 0 0 var(--lip)}
-.square.me{place-items:end center;overflow:hidden}
+.square.me{position:relative;place-items:end center;overflow:hidden}
+.square.me .dot{position:absolute;top:5px;right:5px;width:13px;height:13px;border-radius:50%;background:var(--coral);box-shadow:0 0 0 2px var(--button)}
 .square.me .critter{width:40px}
 .btn{--lip:var(--shadow);display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:54px;padding:0 12px;border-radius:14px;background:var(--button);box-shadow:0 4px 0 0 var(--lip);font-size:17px;font-weight:800;line-height:22px;text-align:center}
 .btn.big.plain{background:var(--button);color:#fff;--lip:var(--shadow)}
@@ -257,7 +258,8 @@ html:has(.home),body:has(.home),.home .fill{overscroll-behavior-y:auto}
 
 /* ---------- a category from a friend ---------- */
 .gift{--y:50dvh}
-.gift .fill{gap:clamp(8px,2.4dvh,20px);padding:max(16px,env(safe-area-inset-top)) 20px 12px;justify-content:safe center}
+.slip .evidence{max-height:30dvh;overflow:auto;padding:12px;border-radius:14px;background:#fff;color:var(--night);font-weight:700}
+.gift .fill{gap:clamp(8px,2.4dvh,20px);padding:4px 20px 12px;justify-content:safe center}
 .gift h1{font:400 28px/36px var(--display);text-wrap:balance;overflow-wrap:anywhere}
 .gift .say{font-size:17px;font-weight:600;line-height:23px;text-wrap:balance}
 .held{--d:0;--a:0;display:flex;flex-direction:column;align-items:center}

@@ -2,11 +2,15 @@
 // Supabase's own JWT check is off, because the proof comes from Google's Firebase Authentication and is checked here.
 import { createClient } from 'jsr:@supabase/supabase-js@2';
 import { createRemoteJWKSet, errors, jwtVerify } from 'npm:jose@5.9.6';
-import { handlePeople } from 'https://raw.githubusercontent.com/RSample12/category-game/5785f47d055906f1faa2e5b1088bae9b7e981a09/server/people.js';
+import { handlePeople } from 'https://raw.githubusercontent.com/RSample12/category-game/9c769115e47fc399abd0045af94936f4ca014994/server/people.js';
+import { connectionOf, flood, tooMany } from 'https://raw.githubusercontent.com/RSample12/category-game/9c769115e47fc399abd0045af94936f4ca014994/server/limits.js';
 
 const FIREBASE = 'playguesswork';
+const OWNER = 'playguesswork@gmail.com'; // sees reports, once Google says it's them
 const google = createRemoteJWKSet(new URL('https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com'));
-const table = (name: string) => createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, { auth: { persistSession: false } }).from(name);
+const KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
+const client = () => createClient(Deno.env.get('SUPABASE_URL')!, KEY, { auth: { persistSession: false } });
+const table = (name: string) => client().from(name);
 const CORS = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'content-type, apikey, authorization', 'Access-Control-Max-Age': '86400' };
 const must = <T>({ data, error }: { data: T; error: unknown }) => {
   if (error) throw error;
@@ -17,15 +21,17 @@ const added = ({ error }: { error: { code: string } | null }) => {
   return !error;
 };
 
-/** Who sent this, or null. */
+/** Who sent this: { uid, owner }. */
 async function whoIs(token: unknown) {
-  if (typeof token !== 'string') return null;
+  const nobody = { uid: null, owner: false };
+  if (typeof token !== 'string') return nobody;
   try {
     const { payload } = await jwtVerify(token, google, { algorithms: ['RS256'], issuer: `https://securetoken.google.com/${FIREBASE}`, audience: FIREBASE });
-    return payload.sub || null;
+    const viaGoogle = (payload.firebase as { sign_in_provider?: string })?.sign_in_provider === 'google.com';
+    return { uid: payload.sub || null, owner: viaGoogle && payload.email_verified === true && payload.email === OWNER };
   } catch (e) {
     if (e instanceof errors.JWKSTimeout || !(e instanceof errors.JOSEError)) throw e; // Google's keys didn't load: that's not a "no"
-    return null;
+    return nobody;
   }
 }
 
@@ -35,10 +41,23 @@ const db = {
   savePerson: async (uid: string, v: number, data: unknown) =>
     must(await table('people').update({ v: v + 1, data, updated_at: new Date().toISOString() }).eq('uid', uid).eq('v', v).select('v'))!.length === 1,
   dropPerson: async (uid: string) => void must(await table('people').delete().eq('uid', uid)),
-  link: async (code: string) => must(await table('links').select('uid, own').eq('code', code).maybeSingle()),
+  link: async (code: string) => {
+    const row = must(await table('links').select('uid, own, down, reports(count)').eq('code', code).maybeSingle());
+    return row && { ...row, reports: (row.reports as unknown as { count: number }[])[0]?.count ?? 0 };
+  },
   linkFor: async (uid: string, own: string) => must(await table('links').select('code').eq('uid', uid).eq('own', own).maybeSingle())?.code ?? null,
   addLink: async (code: string, uid: string, own: string) => added(await table('links').insert({ code, uid, own })),
+  addReport: async (code: string, who: string, reason: string, own: unknown) => void added(await table('reports').insert({ code, who, reason, own })),
+  reports: async () => must(await table('reports').select('code, reason, own').order('created_at').limit(500)),
+  review: async (code: string, down: boolean) => {
+    if (down) must(await table('links').update({ down }).eq('code', code));
+    must(await table('reports').delete().eq('code', code));
+  },
 };
+
+const hit = async (k: string, secs: number) => must(await client().rpc('hit', { k, secs }));
+/** The address the network saw, not one the phone claims. */
+const address = (req: Request) => req.headers.get('cf-connecting-ip') ?? req.headers.get('x-forwarded-for')?.split(',')[0].trim() ?? '';
 
 const reply = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { ...CORS, 'Content-Type': 'application/json' } });
 
@@ -46,10 +65,13 @@ Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: CORS });
   if (req.method !== 'POST') return reply({ error: 'bad' }, 405);
   try {
+    const who = await connectionOf(address(req), KEY);
+    if (flood(who)) return reply({ error: 'slow' });
     const text = await req.text();
     if (text.length > 250_000) return reply({ error: 'bad' }, 413); // 100 full categories fit
     const body = JSON.parse(text);
-    return reply(await handlePeople(body, { uid: await whoIs(body?.token), db }));
+    if (await tooMany('people', body?.op, who, hit)) return reply({ error: 'slow' });
+    return reply(await handlePeople(body, { ...(await whoIs(body?.token)), who, db }));
   } catch (e) {
     console.error(e);
     return reply({ error: 'busy' }, 500);
