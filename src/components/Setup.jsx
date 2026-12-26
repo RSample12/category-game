@@ -63,8 +63,8 @@ function Home({ s, choose, open, onRules, onRematch }) {
       <section className="fill sheet">
         <div className="ask">
           <h2>Swipe to pick</h2>
-          <button type="button" className="btn all" onClick={() => open('list')}>
-            See all {CATEGORIES.length}
+          <button type="button" className="btn all" aria-label="See all categories" onClick={() => open('list')}>
+            See all
             <CaretRight className="icon" weight="bold" aria-hidden="true" />
           </button>
         </div>

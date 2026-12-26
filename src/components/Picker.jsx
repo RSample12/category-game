@@ -49,7 +49,7 @@ export default function Picker({ s, choose, surprise, onBack, onPlay }) {
         <p>Check the spelling or try another word.</p>
         <div className="pair">
           <button type="button" className="btn mint" onClick={stopSearch}>
-            <Icon of={SquaresFour} /> See all {CATEGORIES.length}
+            <Icon of={SquaresFour} /> See all
           </button>
           <button type="button" className="btn" onClick={() => pickAndShow(surprise())}>
             <Icon of={Shuffle} /> Surprise me
