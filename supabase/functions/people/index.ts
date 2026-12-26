@@ -2,8 +2,8 @@
 // Supabase's own JWT check is off, because the proof comes from Google's Firebase Authentication and is checked here.
 import { createClient } from 'jsr:@supabase/supabase-js@2';
 import { createRemoteJWKSet, errors, jwtVerify } from 'npm:jose@5.9.6';
-import { handlePeople } from 'https://raw.githubusercontent.com/RSample12/category-game/9c769115e47fc399abd0045af94936f4ca014994/server/people.js';
-import { connectionOf, flood, tooMany } from 'https://raw.githubusercontent.com/RSample12/category-game/9c769115e47fc399abd0045af94936f4ca014994/server/limits.js';
+import { handlePeople } from 'https://raw.githubusercontent.com/RSample12/category-game/cb74a5a787fe0c95a74ac5c17f28cad0387ed47f/server/people.js';
+import { connectionOf, flood, tooMany } from 'https://raw.githubusercontent.com/RSample12/category-game/cb74a5a787fe0c95a74ac5c17f28cad0387ed47f/server/limits.js';
 
 const FIREBASE = 'playguesswork';
 const OWNER = 'playguesswork@gmail.com'; // sees reports, once Google says it's them
