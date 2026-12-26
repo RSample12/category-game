@@ -38,7 +38,6 @@ function Rules() {
       <h2>Game modes</h2>
       <p><b>Best of 3:</b> the first to win two rounds wins the match.</p>
       <p><b>Speed duel:</b> you each get one clock for the whole game. It only runs on your turns. Run out and you lose.</p>
-      <p><b>One lie:</b> you may give one false answer in the game. On your turn, call a lie if you smell one. If you’re right, the liar misses a turn. If you’re wrong, your turn ends. Fooled? Tap a ruled-out card to bring it back.</p>
       <p><b>Last one standing:</b> guess right to knock a player out, then question the next one. For 3 or 4 players.</p>
       <p><b>First to solve:</b> the first right guess wins, even with 3 or 4 players.</p>
       <div className="end">

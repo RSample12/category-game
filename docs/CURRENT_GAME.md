@@ -32,7 +32,6 @@ Each player hunts the next one in the list, and the last hunts the first. With t
 | 2 | Duel (default) | First right guess wins. If you run out of cards, the other player wins. |
 | 2 | Best of 3 | First to win two rounds. Player 2 starts round 2. Only the match counts as a win. |
 | 2 | Speed duel | One clock each for the whole game (2, 3 or 5 minutes), running only on your own turns. Run out and you lose. Replaces the turn timer. |
-| 2 | One lie | Each player may give one false answer. On your turn you can call a lie: a caught liar misses their next turn, a wrong call ends your turn. Ruled-out cards never lock, so a fooled player can bring them back (not cards they guessed wrong). Players own up themselves. |
 | 3–4 | Last one standing (default) | A right guess knocks your target out and you take over their target. You choose to use their board or start fresh. If a player runs out of cards, their hunter gets their target with a fresh board. Last player in wins. |
 | 3–4 | First to solve | First right guess wins outright. A player who runs out of cards is skipped but still answers questions. If one player is left, they win. |
 

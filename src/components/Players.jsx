@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { ArrowCounterClockwise, CaretDown, CaretLeft, CaretRight, Cards, Crown, Lightning, MaskHappy, Sword, Timer, Trophy } from '@phosphor-icons/react';
+import { ArrowCounterClockwise, CaretDown, CaretLeft, CaretRight, Cards, Crown, Lightning, Sword, Timer, Trophy } from '@phosphor-icons/react';
 import { getCategory } from '../data/categories.js';
 import { CATEGORY_ICONS } from '../data/categoryIcons.js';
 import { carriedScores, duelOf, limitOf } from '../game/engine.js';
@@ -12,7 +12,6 @@ const DUELS = [
   { id: 'duel', name: 'Duel', blurb: 'First right guess wins.', icon: Sword, color: 'mint' },
   { id: 'bo3', name: 'Best of 3', blurb: 'First to win two rounds.', icon: Trophy, color: 'yellow' },
   { id: 'speed', name: 'Speed duel', blurb: 'A clock each. Run out and you lose.', icon: Timer, color: 'pink' },
-  { id: 'lie', name: 'One lie', blurb: 'Lie once. Get caught, miss a turn.', icon: MaskHappy, color: 'violet' },
 ];
 const RULES = [
   { id: 'last', name: 'Last one standing', blurb: 'Guess right to knock players out.', icon: Crown, color: 'mint' },

@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { deal, endTurn, guess, ruleOut, startTurn } from './play.js';
+import { deal, endTurn, guess, startTurn } from './play.js';
 
 const SNAP = process.env.SNAP; // a folder: save a picture of every new screen
 const snap = (page, name) => SNAP && page.waitForTimeout(1200).then(() => page.screenshot({ path: `${SNAP}/M-${page.viewportSize().height}-${name}.png` }));
@@ -69,32 +69,6 @@ test('speed duel: a clock each that carries on, and running out loses', async ({
   await page.clock.runFor(71000);
   await expect(page.getByRole('heading', { name: 'Player 2 wins!' })).toBeVisible();
   await expect(page.getByText('Time’s up! Player 1’s clock ran out.')).toBeVisible();
-});
-
-test('one lie: call it, catch it, and bring a card back', async ({ page }) => {
-  await page.goto('/');
-  const [, theirs] = await deal(page, { mode: 'One lie' });
-  await startTurn(page);
-  await snap(page, 'lie-turn');
-  await ruleOut(page, 2, theirs);
-  await endTurn(page);
-  await startTurn(page);
-  await page.getByRole('button', { name: 'Call a lie' }).click();
-  await snap(page, 'lie-call');
-  await page.getByRole('button', { name: 'No, all true' }).click();
-  await expect(page.getByText('Player 1 told the truth, so Player 2’s turn is over.')).toBeVisible();
-  await startTurn(page);
-  const back = page.getByRole('button', { name: /tap to bring back/ });
-  await expect(back).toHaveCount(2);
-  await back.first().click();
-  await expect(back).toHaveCount(1);
-  await page.getByRole('button', { name: 'Call a lie' }).click();
-  await page.getByRole('button', { name: 'Yes, I lied' }).click();
-  await expect(page.getByRole('button', { name: 'Call a lie' })).toHaveCount(0);
-  await endTurn(page);
-  await expect(page.getByText('Player 2 was caught lying and misses a turn.')).toBeVisible();
-  await snap(page, 'lie-again');
-  await expect(page.getByRole('button', { name: 'I’m Player 1, start my turn' })).toBeVisible();
 });
 
 test('3 players: first to solve', async ({ page }) => {

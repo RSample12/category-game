@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { ArrowLeft, Cards, Crosshair, HandPalm, Lock, MaskHappy, Stamp } from '@phosphor-icons/react';
+import { Cards, Crosshair, Lock, Stamp } from '@phosphor-icons/react';
 import { getCategory, getItem } from '../data/categories.js';
-import { aliveCount, duelOf, limitOf, remainingIds } from '../game/engine.js';
+import { aliveCount, limitOf, remainingIds } from '../game/engine.js';
 import { cx, minutes, nameOf, plural } from './shared.jsx';
 import { play } from '../lib/sound.js';
 import { buzz } from '../lib/haptics.js';
@@ -117,43 +117,6 @@ function Confirm({ s, send, elapsed }) {
   );
 }
 
-/** One lie: the other player owns up, or doesn't. The clock above keeps running. */
-function CallLie({ s, send }) {
-  const ref = useRef(null);
-  const p = s.current;
-  const target = s.targets[p];
-  const opp = nameOf(s, target);
-  useEffect(() => ref.current?.focus({ preventScroll: true }), []);
-  return (
-    <div className="confirm" role="dialog" aria-labelledby="lied" aria-describedby="lied-then" tabIndex={-1} ref={ref}>
-      <div className="fill">
-        <h2 id="lied">
-          <FitName className="fit" text={`${opp}, have you lied?`} maxLines={2} min={18} oneLineFloor={0.7} />
-        </h2>
-        <Critter p={target} />
-        <div className="then" id="lied-then">
-          <p>Be honest! If yes, say which answer.</p>
-          <p>Yes: {opp} misses the next turn.</p>
-          <p>No: {nameOf(s, p)}’s turn ends.</p>
-        </div>
-      </div>
-      <div className="foot">
-        <button type="button" className="btn" onClick={() => send({ type: 'SHEET_CANCEL' })}>
-          <Icon of={ArrowLeft} /> Don’t call it
-        </button>
-        <div className="pair">
-          <button type="button" className="btn tall" onClick={() => send({ type: 'LIE_ANSWER', lied: false })}>
-            <Icon of={HandPalm} /> No, all true
-          </button>
-          <button type="button" className="btn tall violet" onClick={() => send({ type: 'LIE_ANSWER', lied: true })}>
-            <Icon of={MaskHappy} /> Yes, I lied
-          </button>
-        </div>
-      </div>
-    </div>
-  );
-}
-
 /** Last one standing, after a knockout: one of the two boards must be chosen. No clock here. */
 function KnockedOut({ s, send, tools }) {
   const ref = useRef(null);
@@ -234,7 +197,6 @@ export default function Turn({ s, send, tools, paused }) {
   const left = remainingIds(s, p).length;
   const target = s.targets[p];
   const opp = nameOf(s, target);
-  const lie = duelOf(s) === 'lie';
   const limit = limitOf(s);
 
   let tip;
@@ -246,17 +208,11 @@ export default function Turn({ s, send, tools, paused }) {
       </>
     );
   } else if (pending) {
-    tip = <p>{left === 1 ? 'One card left. End your turn, then guess it on your next one.' : lie ? 'You can bring a card back on any of your turns.' : 'Tap a stamped card to undo it before you lock.'}</p>;
+    tip = <p>{left === 1 ? 'One card left. End your turn, then guess it on your next one.' : 'Tap a stamped card to undo it before you lock.'}</p>;
   } else {
     tip = (
       <>
-        {lie && !s.caught[target] ? (
-          <button type="button" className="btn calls" onClick={() => send({ type: 'CALL_LIE' })}>
-            <Icon of={MaskHappy} /> Call a lie
-          </button>
-        ) : (
-          <p>Ask {opp} a yes/no question.</p>
-        )}
+        <p>Ask {opp} a yes/no question.</p>
         <PeekButton
           className={`answerer p${target}`}
           secretName={getItem(s.categoryId, s.secrets[target]).name}
@@ -282,9 +238,7 @@ export default function Turn({ s, send, tools, paused }) {
         </div>
         {tools}
       </header>
-      {sheet === 'lie' ? (
-        <CallLie s={s} send={send} />
-      ) : sheet ? (
+      {s.sheet ? (
         <Confirm s={s} send={send} elapsed={elapsed} />
       ) : (
         <>
@@ -304,15 +258,14 @@ export default function Turn({ s, send, tools, paused }) {
               const locked = b.locked.includes(id);
               const out = b.pending.includes(id);
               const wrong = b.wrong.includes(id);
-              const back = lie && locked && !wrong && !guessing; // can be brought back
               return (
                 <button
                   key={id}
                   type="button"
                   data-id={id}
-                  className={cx('card', wordSize(name), locked && 'locked', back && 'undoable', out && 'out', s.justId === id && 'just')}
-                  disabled={locked && !back}
-                  aria-label={`${name}${wrong ? ', guessed wrong' : locked ? `, ruled out${back ? ', tap to bring back' : ''}` : out ? ', ruled out this turn, tap to undo' : ''}`}
+                  className={cx('card', wordSize(name), locked && 'locked', out && 'out', s.justId === id && 'just')}
+                  disabled={locked}
+                  aria-label={`${name}${wrong ? ', guessed wrong' : locked ? ', ruled out' : out ? ', ruled out this turn, tap to undo' : ''}`}
                   onClick={() => send({ type: 'TAP_ITEM', id })}
                 >
                   <span className="nm">{name}</span>
@@ -328,7 +281,7 @@ export default function Turn({ s, send, tools, paused }) {
               </button>
             ) : (
               <button type="button" className="btn big" onClick={() => send({ type: 'END_TURN', ms: elapsed() })}>
-                <Icon of={lie ? Stamp : Lock} /> {pending ? `${lie ? 'Rule out' : 'Lock'} ${pending} and end turn` : 'End turn'}
+                <Icon of={Lock} /> {pending ? `Lock ${pending} and end turn` : 'End turn'}
               </button>
             )}
           </div>

@@ -12,7 +12,7 @@ export function soundFor(prev, next) {
       case 'handoff':
         // coming straight from a turn that ended in an accusation
         if (prev.screen === 'turn') {
-          if (['accused', 'honest'].includes(next.report?.kind)) return 'wrong';
+          if (next.report?.kind === 'accused') return 'wrong';
           if (next.report?.kind === 'cracked') return next.report.took === undefined ? 'win' : 'handoff'; // a knockout; with the choice, the win sound already played
           if (next.report?.kind === 'out') return 'lose';
           if (next.report?.timeUp) return 'timeup';
@@ -36,8 +36,6 @@ export function soundFor(prev, next) {
     const after = next.boards[next.current].pending.length;
     if (after > before) return 'stamp';
     if (after < before) return 'undo';
-    if (next.boards[next.current].locked?.length < prev.boards[next.current].locked?.length) return 'undo'; // One lie: brought back
-    if (prev.sheet?.type === 'lie' && next.caught[next.targets[next.current]]) return 'cardflip'; // caught
     if (!prev.sheet && next.sheet) return next.sheet.type === 'takeover' ? 'win' : 'sheet';
     if (prev.sheet && !next.sheet) return 'close'; // a guess called off
     if (prev.mode !== next.mode) return next.mode === 'guess' ? 'guessmode' : 'elimmode';

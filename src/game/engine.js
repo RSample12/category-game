@@ -24,14 +24,11 @@
  *      'first' (first to solve): the first player to solve their target's suspect wins. A player
  *              who runs out of suspects is out (their turns are skipped) but still answers
  *              their hunter. If only one player is left in, they win.
- *  - Four ways to play with two players (`duel`):
+ *  - Three ways to play with two players (`duel`):
  *      'duel'  the plain game above.
  *      'bo3'   best of three: the match goes to the first to win two rounds. Players take turns starting.
  *              Only the match counts as a win.
  *      'speed' one clock each for the whole game. Whoever runs out of time loses.
- *      'lie'   each player may lie once. Ruled-out cards never lock, so a player who was fooled can
- *              bring them back. On your turn you can call a lie: a liar who is caught misses their
- *              next turn, a wrong call ends yours. Players own up themselves, the game can't tell.
  *  - Out players' turns are skipped. Every game, rematch included, starts with player 1.
  */
 import { getCategory, DEFAULT_CATEGORY_ID } from '../data/categories.js';
@@ -40,7 +37,7 @@ export const STATE_VERSION = 3;
 export const MIN_PLAYERS = 2;
 export const MAX_PLAYERS = 4;
 export const RULES = ['last', 'first'];
-export const DUELS = ['duel', 'bo3', 'speed', 'lie'];
+export const DUELS = ['duel', 'bo3', 'speed'];
 /** Speed duel: seconds each player has for the whole game. */
 export const CLOCKS = [120, 180, 300];
 /** Turn timer choices, in seconds (0 = off). */
@@ -77,12 +74,10 @@ export function createInitialState(saved = {}) {
     turn: 1,
     rounds: [0, 0], // best of three: rounds won in this match
     used: [0, 0], // speed duel: ms each player has used, up to their last turn
-    caught: [false, false], // one lie: whose lie has been found out
-    skip: [false, false], // who misses their next turn
     spent: 0, // ms used of this turn's clock, so a refresh carries on from the same second (speed duel: of the player's whole clock)
     revealStep: 0, // two steps per player: hide (hand over), then show
     mode: 'elim', // elim | guess
-    sheet: null, // { type: 'guess' | 'last' | 'lie', itemId, undo? }
+    sheet: null, // { type: 'guess' | 'last', itemId, undo? }
     justId: null, // last item eliminated this tap (drives the stamp animation)
     report: null, // what happened on the previous turn, shown at the handoff
     winner: null,
@@ -171,8 +166,6 @@ function startDeal(state, { type, secrets, caseNo }) {
     ...state,
     rounds: type === 'NEXT_ROUND' ? state.rounds : [0, 0],
     used: [0, 0],
-    caught: [false, false],
-    skip: [false, false],
     spent: 0,
     screen: 'dealing',
     scores: carriedScores(state),
@@ -218,16 +211,12 @@ const clocked = (state, ms) => (Number.isFinite(ms) && ms > state.spent ? { ...s
 function passTurn(state) {
   const p = state.current;
   const used = state.used.map((ms, i) => (i === p ? state.spent : ms));
-  const next = nextAlive(state, p);
-  const missed = !!state.skip[next]; // caught lying: straight back to the player who caught them
-  const current = missed ? p : next;
+  const current = nextAlive(state, p);
   return {
     ...state,
     current,
-    turn: state.turn + (missed ? 2 : 1),
+    turn: state.turn + 1,
     used,
-    skip: missed ? [false, false] : state.skip,
-    report: missed ? { ...state.report, missed: next } : state.report,
     mode: 'elim',
     sheet: null,
     justId: null,
@@ -425,11 +414,7 @@ export function reducer(state, action) {
       const p = state.current;
       const b = state.boards[p];
       const id = action.id;
-      if (b.locked.includes(id)) {
-        // One lie: a card ruled out on a lie can come back. One that was guessed wrong can't.
-        if (duelOf(state) !== 'lie' || state.mode === 'guess' || b.wrong.includes(id)) return state;
-        return withBoard(state, p, { ...b, locked: b.locked.filter((x) => x !== id) }, { justId: null });
-      }
+      if (b.locked.includes(id)) return state;
 
       if (state.mode === 'guess') {
         return { ...state, sheet: { type: 'guess', itemId: id }, justId: null };
@@ -455,7 +440,6 @@ export function reducer(state, action) {
     case 'SHEET_CANCEL': {
       const { sheet } = state;
       if (!sheet || sheet.type === 'takeover') return state;
-      if (sheet.type === 'lie') return { ...state, sheet: null };
       if (sheet.type === 'last' && sheet.undo) {
         const p = state.current;
         const b = state.boards[p];
@@ -470,20 +454,7 @@ export function reducer(state, action) {
     }
 
     case 'SHEET_CONFIRM':
-      return ['guess', 'last'].includes(state.sheet?.type) ? accuse(clocked(state, action.ms), state.sheet.itemId) : state;
-
-    case 'CALL_LIE':
-      if (state.screen !== 'turn' || state.sheet || duelOf(state) !== 'lie' || state.caught[state.targets[state.current]]) return state;
-      return { ...state, sheet: { type: 'lie' }, justId: null };
-    case 'LIE_ANSWER': {
-      if (state.screen !== 'turn' || state.sheet?.type !== 'lie') return state;
-      const p = state.current;
-      const liar = state.targets[p];
-      const mark = (list) => list.map((x, i) => x || i === liar);
-      if (action.lied) return { ...state, sheet: null, mode: 'elim', caught: mark(state.caught), skip: mark(state.skip) };
-      const b = state.boards[p];
-      return passTurn(withBoard(state, p, { ...b, locked: [...b.locked, ...b.pending], pending: [] }, { report: { p, kind: 'honest', by: liar } }));
-    }
+      return state.sheet && state.sheet.type !== 'takeover' ? accuse(clocked(state, action.ms), state.sheet.itemId) : state;
 
     case 'TAKEOVER': {
       // After a knockout: keep the knocked-out player's board, or start fresh.
@@ -646,8 +617,6 @@ export function restoreState(raw) {
     const used = (ms) => Number.isFinite(ms) && ms >= 0 && ms < next.clock * 1000;
     next.rounds = pair(s.rounds, (n) => [0, 1, 2].includes(n), 0);
     next.used = pair(s.used, used, 0);
-    next.caught = pair(s.caught, (x) => typeof x === 'boolean', false);
-    next.skip = pair(s.skip, (x) => typeof x === 'boolean', false);
     next.spent = Number.isFinite(next.spent) && next.spent > 0 && next.spent < limitOf(next) * 1000 ? next.spent : 0;
     const f = s.fastest;
     next.misses = Number.isInteger(s.misses) && s.misses >= 0 ? s.misses : 0;

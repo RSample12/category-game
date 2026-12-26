@@ -18,7 +18,6 @@ function reportText(s, r) {
     else if (h >= 0) then = ` ${nm(r.p)} still answers ${nm(h)}’s questions.`;
     return `${nm(r.p)} guessed ${item}. Wrong, and that was their last card, so ${nm(r.p)} is out.${then}`;
   }
-  if (r.kind === 'honest') return `${nm(r.by)} told the truth, so ${nm(r.p)}’s turn is over.`;
   if (r.kind === 'accused') return `${nm(r.p)} guessed ${item}. Wrong.`;
   if (r.count > 0) return `${r.timeUp ? 'Time’s up! ' : ''}${nm(r.p)} ruled out ${plural(r.count, 'card')}.`;
   return r.timeUp ? `Time’s up! ${nm(r.p)} ruled nothing out.` : `${nm(r.p)} asked a question and ruled nothing out.`;
@@ -28,12 +27,11 @@ function reportText(s, r) {
 export default function Handoff({ s, send, tools }) {
   const p = s.current;
   const r = s.report;
-  const missed = r && ['accused', 'out', 'honest'].includes(r.kind);
+  const missed = r && (r.kind === 'accused' || r.kind === 'out');
   const total = getCategory(s.categoryId).items.length;
   const order = [p, ...playersOf(s).filter((q) => q !== p && s.alive[q])];
   const ready = useSettled(s.turn);
   const name = nameOf(s, p);
-  const again = r?.missed !== undefined; // the other player was caught lying and misses this turn
   const kind = duelOf(s);
   const usedBy = (q) => (q === p ? s.spent : s.used[q]);
   return (
@@ -44,7 +42,7 @@ export default function Handoff({ s, send, tools }) {
       </div>
       <header>
         <h1>
-          <span>{again ? 'Go again' : 'Pass to'}</span> <FitName className="name" text={name} maxLines={1} min={18} oneLineFloor={0.4} />
+          <span>Pass to</span> <FitName className="name" text={name} maxLines={1} min={18} oneLineFloor={0.4} />
         </h1>
         <Critter p={p} />
       </header>
@@ -52,10 +50,7 @@ export default function Handoff({ s, send, tools }) {
         {r && (
           <p className={cx('report', missed && 'missed')}>
             {missed && <Critter p={r.p} />}
-            <span>
-              {reportText(s, r)}
-              {again && ` ${nameOf(s, r.missed)} was caught lying and misses a turn.`}
-            </span>
+            <span>{reportText(s, r)}</span>
           </p>
         )}
         {/* Everyone's cards left, you first. The shortest bar is closest to a guess. */}

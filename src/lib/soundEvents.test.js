@@ -102,12 +102,3 @@ test('new spots: start my turn, going home, mode switches, calling off a guess',
   assert.equal(soundFor({ ...t, mode: 'guess' }, t), 'elimmode');
   assert.equal(soundFor({ ...t, mode: 'guess', sheet: { type: 'guess' } }, { ...t, mode: 'guess' }), 'close');
 });
-
-test('one lie: a card coming back, a caught liar, a wrong call', () => {
-  const on = (board, more) => ({ screen: 'turn', current: 0, targets: [1, 0], mode: 'elim', sheet: null, caught: [false, false], boards: [{ pending: [], locked: [], ...board }, { pending: [], locked: [] }], ...more });
-  assert.equal(soundFor(on({ locked: ['a'] }), on({})), 'undo');
-  const asked = on({}, { sheet: { type: 'lie' } });
-  assert.equal(soundFor(asked, on({}, { caught: [false, true] })), 'cardflip');
-  assert.equal(soundFor(asked, on({})), 'close');
-  assert.equal(soundFor(asked, { ...on({}), screen: 'handoff', report: { kind: 'honest' } }), 'wrong');
-});

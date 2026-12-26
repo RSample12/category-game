@@ -527,34 +527,6 @@ test('speed duel: each clock carries on from turn to turn, a refresh gives nothi
   assert.deepEqual([s.screen, s.winner, s.reason, s.scores[1]], ['over', 1, 'time', 1]);
 });
 
-test('one lie: ruled-out cards can come back, wrong guesses cannot', () => {
-  let s = run(duel('lie'), ...tap(ITEMS[3]), { type: 'END_TURN' }, { type: 'START_TURN' }, { type: 'END_TURN' }, { type: 'START_TURN' });
-  assert.deepEqual(s.boards[0].locked, [ITEMS[3]]);
-  s = run(s, ...tap(ITEMS[3]));
-  assert.deepEqual(s.boards[0].locked, []);
-  s = run(s, ...guessIt(ITEMS[4]), { type: 'START_TURN' }, { type: 'END_TURN' }, { type: 'START_TURN' }, ...tap(ITEMS[4]));
-  assert.deepEqual(s.boards[0].locked, [ITEMS[4]]);
-  const plain = run(startedGame(), ...tap(ITEMS[3]), { type: 'END_TURN' }, { type: 'START_TURN' }, { type: 'END_TURN' }, { type: 'START_TURN' });
-  assert.equal(run(plain, ...tap(ITEMS[3])), plain);
-});
-
-test('one lie: a caught liar misses a turn, a wrong call ends yours', () => {
-  const s = run(duel('lie'), { type: 'CALL_LIE' });
-  assert.equal(s.sheet.type, 'lie');
-  assert.equal(run(s, { type: 'SHEET_CONFIRM' }), s);
-  assert.equal(run(s, { type: 'SHEET_CANCEL' }).sheet, null);
-  const wrong = run(s, { type: 'LIE_ANSWER', lied: false });
-  assert.deepEqual([wrong.screen, wrong.current, wrong.report.kind], ['handoff', 1, 'honest']);
-  let c = run(s, { type: 'LIE_ANSWER', lied: true });
-  assert.deepEqual([c.screen, c.current, c.caught, c.skip], ['turn', 0, [false, true], [false, true]]);
-  assert.equal(run(c, { type: 'CALL_LIE' }), c); // their one lie is used up
-  c = run(restoreState(serialize(c)), { type: 'START_TURN' }, { type: 'END_TURN' });
-  assert.deepEqual([c.screen, c.current, c.turn, c.skip, c.report.missed], ['handoff', 0, 3, [false, false], 1]);
-  c = run(c, { type: 'START_TURN' }, { type: 'END_TURN' });
-  assert.deepEqual([c.current, c.report.missed], [1, undefined]);
-  assert.equal(run(startedGame(), { type: 'CALL_LIE' }).sheet, null);
-});
-
 test('duel settings: kept through home, rematch and old saves, ignored with 3 players', () => {
   let s = run(createInitialState(), { type: 'SET_DUEL', duel: 'speed' }, { type: 'SET_CLOCK', seconds: 300 }, { type: 'SET_DUEL', duel: 'x' }, { type: 'SET_CLOCK', seconds: 7 });
   assert.deepEqual([s.duel, s.clock], ['speed', 300]);
