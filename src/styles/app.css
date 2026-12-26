@@ -133,7 +133,7 @@ html:has(.home),body:has(.home),.home .fill{overscroll-behavior-y:auto}
 .side.long{gap:3px}
 .side.long b{font-size:27px}
 .crown{position:absolute;left:50%;color:#ffd24a;rotate:-8deg;filter:drop-shadow(0 2px 0 var(--night))}
-.side .crown{z-index:1;top:-20px;width:38px;height:38px;margin-left:-19px}
+.side .crown{z-index:1;top:-37px;width:38px;height:38px;margin-left:-19px;filter:drop-shadow(2px 0 0 #fff) drop-shadow(-2px 0 0 #fff) drop-shadow(0 2px 0 #fff) drop-shadow(0 -2px 0 #fff)}
 .again{position:absolute;left:50%;top:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;width:92px;height:92px;margin:-46px;border:4px solid #fff;border-radius:50%;background:var(--night);color:#fff;font-size:15px;font-weight:800;line-height:18px}
 .again svg{width:28px;height:28px}
 .throne{display:flex;align-items:center;gap:14px;padding:0 12px;border:3px dashed #8f78e6}
@@ -416,7 +416,7 @@ a.step:active{transform:translateY(3px);box-shadow:0 1px 0 0 var(--shadow)}
   .side .critter{width:46px}
   .side b{font-size:34px}
   .side.long b{font-size:24px}
-  .side .crown{top:-14px;width:27px;height:27px;margin-left:-14px}
+  .side .crown{top:-28px;width:27px;height:27px;margin-left:-14px}
   .again{width:78px;height:78px;margin:-39px;border-width:3px;font-size:14px;line-height:16px}
   .again svg{width:24px;height:24px}
   .cushion{width:62px;height:62px}
