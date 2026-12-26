@@ -17,7 +17,7 @@ Optional. Google sign-in is Firebase Authentication (project `playguesswork`, fr
 - **The table `people`** has a row per account: name, monster, and what they keep. **`links`** maps a link's code to somebody's category. Both have row level security on with no policies. Never store an email or a Google name here: the privacy page promises it.
 - **Two phones** agree through `src/data/keep.js`: every id has the time it last changed, and the latest wins. Nothing is merged into the phone during a game or in a room.
 - **Google's popup** only opens straight from a tap, so `google.js` is loaded when the sheet opens, before the tap.
-- **Sign-in only works on addresses listed in Firebase** (Authentication, Settings, Authorized domains): the live address, and a branch's preview address while testing. A new domain has to be added there.
+- **Sign-in only works on addresses listed in Firebase** (Authentication, Settings, Authorized domains): playguesswork.app (with and without www), the first address category-game-woad.vercel.app, which stays on, and a branch's preview address while testing. A new domain has to be added there.
 - The dev server and tests use a stand-in for Google (`src/lib/googleDev.js`), which is never in a build.
 - `people-preview` is to `people` what `rooms-preview` is to `rooms`, below. It uses the same tables, so test accounts are real accounts. Deploy again after changing `limits.js`, `people.js`, `keep.js`, `own.js` or `categories.js`.
 

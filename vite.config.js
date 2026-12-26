@@ -22,7 +22,7 @@ if (process.env.VERCEL_ENV === 'preview') {
 const site =
   process.env.VERCEL_ENV === 'preview' && process.env.VERCEL_BRANCH_URL
     ? `https://${process.env.VERCEL_BRANCH_URL}`
-    : 'https://category-game-woad.vercel.app';
+    : 'https://playguesswork.app';
 const shareCard = { name: 'share-card', transformIndexHtml: { order: 'pre', handler: (html) => html.replaceAll('%SITE%', site) } };
 
 /** Puts the stylesheets after the loading cards in index.html, so those show without waiting for them. */
