@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowCounterClockwise, BookOpen, Shuffle, SquaresFour } from '@phosphor-icons/react';
+import { ArrowCounterClockwise, BookOpen, CaretRight, Shuffle } from '@phosphor-icons/react';
 import { A_TO_Z, CATEGORIES, getCategory } from '../data/categories.js';
 import { CATEGORY_ICONS } from '../data/categoryIcons.js';
 import { play } from '../lib/sound.js';
@@ -62,15 +62,18 @@ function Home({ s, choose, open, onRules, onRematch }) {
       </header>
       <section className="fill sheet">
         <div className="ask">
-          <h2 id="ask">What are we guessing?</h2>
-          <button type="button" className="square" aria-label="Surprise me" onClick={() => choose(surprise(s.categoryId))}>
-            <Icon of={Shuffle} />
-          </button>
-          <button type="button" className="square" aria-label={`See all ${CATEGORIES.length} categories`} onClick={() => open('list')}>
-            <Icon of={SquaresFour} />
+          <h2>Swipe to pick</h2>
+          <button type="button" className="btn all" onClick={() => open('list')}>
+            See all {CATEGORIES.length}
+            <CaretRight className="icon" weight="bold" aria-hidden="true" />
           </button>
         </div>
-        <Deck cards={A_TO_Z} chosen={s.categoryId} choose={choose} onPlay={() => open('players')} labelledBy="ask" />
+        <div className="deck-area">
+          <Deck cards={A_TO_Z} chosen={s.categoryId} choose={choose} onPlay={() => open('players')} />
+          <button type="button" className="mixer" aria-label="Surprise me" onClick={() => choose(surprise(s.categoryId))}>
+            <Icon of={Shuffle} />
+          </button>
+        </div>
       </section>
       <div className="foot dark">
         <button type="button" className="btn big" onClick={() => open('players')}>

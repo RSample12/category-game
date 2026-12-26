@@ -56,7 +56,7 @@ a{color:inherit}
 .btn.big{min-height:64px;gap:12px;border-radius:18px;background:var(--coral);color:var(--night);--lip:var(--coral-lip);box-shadow:0 5px 0 0 var(--lip);font:400 20px/26px var(--display)}
 .btn.big .icon{width:28px;height:28px}
 .btn.mint{background:var(--mint);color:var(--night);--lip:var(--mint-lip)}
-.square:active,.btn:active,.cats button:active,.results button:active,.card:not(.locked):active{transform:translateY(3px);box-shadow:0 1px 0 0 var(--lip)}
+.square:active,.mixer:active,.btn:active,.cats button:active,.results button:active,.card:not(.locked):active{transform:translateY(3px);box-shadow:0 1px 0 0 var(--lip)}
 .choice{justify-content:flex-start;gap:12px;min-height:84px;padding:8px 16px;border-radius:18px;box-shadow:0 5px 0 0 var(--lip);text-align:left}
 .choice.hot{background:var(--coral);color:var(--night);--lip:var(--coral-lip)}
 .choice .icon{width:36px;height:36px}
@@ -119,12 +119,18 @@ html:has(.home),body:has(.home),.home .fill{overscroll-behavior-y:auto}
 .home .sheet{gap:clamp(12px,1.9dvh,18px)}
 .home h2{font:400 24px/30px var(--display)}
 .ask{display:flex;align-items:center;gap:10px}
-.ask h2{flex:1;min-width:0;font-size:min(6vw,23px);line-height:1.2}
+.ask h2{flex:1;min-width:0;font-size:min(6vw,24px);line-height:1.2;white-space:nowrap}
+.home .all{width:auto;min-height:48px;gap:6px;padding:0 12px 0 16px;font-size:16px;white-space:nowrap}
+.all .icon{width:16px;height:16px}
+/* Shuffle stays on the corner of the middle card while the cards slide by underneath. */
+.home .sheet .deck-area{position:relative;flex:1 1 0;min-height:0;max-height:308px;margin:auto 0;display:flex}
+.mixer{--lip:var(--mint-lip);position:absolute;z-index:1;left:50%;top:-6px;margin-left:82px;display:grid;place-items:center;width:52px;height:52px;border:3px solid #fff;border-radius:50%;background:var(--mint);color:var(--night);box-shadow:0 4px 0 0 var(--lip)}
+.mixer .icon{width:26px;height:26px}
 /* The deck. Each card is a full-height button; what you see is the .face inside it, so the tilt never
    moves the place the row snaps to. Cards at the sides show only their colour and icon. */
-.home .sheet .deck{--w:226px;position:relative;flex:1 1 0;min-height:0;display:flex;gap:6px;margin:0 -16px;padding:0 calc(50% + 16px - var(--w)/2) 8px;overflow:auto hidden;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scrollbar-width:none}
+.deck{--w:226px;position:relative;flex:1 1 0;min-width:0;display:flex;gap:6px;margin:0 -16px;padding:0 calc(50% + 16px - var(--w)/2) 8px;overflow:auto hidden;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scrollbar-width:none}
 .deck::-webkit-scrollbar{display:none}
-.deck button{flex:0 0 var(--w);height:100%;max-height:300px;margin:auto 0;scroll-snap-align:center;border-radius:26px}
+.deck button{flex:0 0 var(--w);height:100%;scroll-snap-align:center;border-radius:26px}
 .deck button:focus-visible{outline:none}
 .deck button:focus-visible .face{outline:3px solid var(--night);outline-offset:-6px}
 .face{display:flex;flex-direction:column;align-items:center;height:100%;padding:10px;border-radius:26px;background:#fff;color:var(--night);box-shadow:0 6px 0 var(--shadow);text-align:center;transition:rotate .2s,scale .2s,background-color .2s}
@@ -407,6 +413,7 @@ a.step:active{transform:translateY(3px);box-shadow:0 1px 0 0 var(--shadow)}
 /* ---------- small and odd screens ---------- */
 @media (max-height:800px){
   .home .sheet{gap:8px;padding-top:14px;padding-bottom:8px}
+  .mixer{top:4px;margin-left:70px;width:48px;height:48px}
 }
 @media (max-height:720px){
   .foot{gap:12px;padding-bottom:max(16px,env(safe-area-inset-bottom))!important}

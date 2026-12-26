@@ -126,7 +126,7 @@ test('picking a category: filters, search, nothing found', async ({ page }) => {
 
 test('home: the card in the middle of the deck is the one Play names', async ({ page }) => {
   await page.goto('/');
-  const deck = page.getByRole('radiogroup', { name: 'What are we guessing?' });
+  const deck = page.getByRole('radiogroup', { name: 'Category' });
   const inMiddle = () =>
     deck.evaluate((d) => {
       const mid = d.getBoundingClientRect().x + d.clientWidth / 2;

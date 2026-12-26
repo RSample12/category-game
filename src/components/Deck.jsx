@@ -10,7 +10,7 @@ const STEP = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 };
  * even mid-swipe, so the Play button never names a card you can't see.
  * It moves to `chosen` by itself when that changes from outside (Surprise me).
  */
-export default function Deck({ cards, chosen, choose, onPlay, labelledBy }) {
+export default function Deck({ cards, chosen, choose, onPlay }) {
   const row = useRef(null);
   const at = cards.findIndex((c) => c.id === chosen);
   const middle = useRef(null); // the card in the middle, or the one the row is on its way to
@@ -50,7 +50,7 @@ export default function Deck({ cards, chosen, choose, onPlay, labelledBy }) {
   };
 
   return (
-    <div className="deck" role="radiogroup" aria-labelledby={labelledBy} ref={row} onScroll={onScroll} onTouchStart={letGo} onWheel={letGo} onKeyDown={onKeyDown}>
+    <div className="deck" role="radiogroup" aria-label="Category" ref={row} onScroll={onScroll} onTouchStart={letGo} onWheel={letGo} onKeyDown={onKeyDown}>
       {cards.map((c, i) => (
         <button
           key={c.id}
