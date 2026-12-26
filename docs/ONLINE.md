@@ -14,7 +14,7 @@ Two phones, one Duel. Supabase project `guesswork` (free plan, US East). No acco
 
 ## Deploying the room server
 
-It does not deploy with Vercel. `supabase/functions/rooms/index.ts` imports the logic from GitHub at a fixed commit. After changing `server/rooms.js`, `engine.js` or `categories.js`: push, put the new commit in `index.ts`, and deploy the function. **New or renamed categories need this too**, or online games of them fail.
+It does not deploy with Vercel. `supabase/functions/rooms/index.ts` imports the logic from GitHub at a fixed commit. After changing `server/rooms.js`, `engine.js` or `categories.js`: push, put the new commit in `index.ts`, and deploy the function (JWT check off: seats prove themselves with the room's token). Then `npm run build && node scripts/online-check.mjs` plays a game against the real server. **New or renamed categories need this too**, or online games of them fail.
 
 ## Know before selling
 
