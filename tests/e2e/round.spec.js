@@ -63,6 +63,12 @@ test('leaving asks first, stops the clock and can be called off', async ({ page 
   await page.getByRole('button', { name: 'Keep playing' }).click();
   await page.clock.runFor(200);
   await expect(page.locator('.clock b')).toHaveText(/^2[45]$/);
+  // A refresh hides the board, and the clock carries on instead of starting over.
+  await page.reload();
+  await page.clock.runFor(5000);
+  await startTurn(page);
+  await page.clock.runFor(200);
+  await expect(page.locator('.clock b')).toHaveText(/^2[45]$/);
   await page.clock.runFor(26000);
   await expect(page.getByText('Time’s up! Player 1 ruled nothing out.')).toBeVisible();
   await page.getByRole('button', { name: /^Home/ }).click();
@@ -154,7 +160,8 @@ test('home: the card in the middle of the deck is the one Play names', async ({ 
     await agrees();
   }
   const before = await agrees();
-  await deck.getByRole('radio', { checked: true }).press('ArrowRight');
+  const atEnd = await deck.getByRole('radio').last().isChecked(); // shuffle can land on the last card
+  await deck.getByRole('radio', { checked: true }).press(atEnd ? 'ArrowLeft' : 'ArrowRight');
   await expect.poll(inMiddle).not.toBe(before);
   const now = await agrees();
   await page.reload();

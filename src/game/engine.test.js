@@ -476,3 +476,16 @@ test('restore mid-choice: the knockout stands, a fresh board, the turn passes', 
   assert.deepEqual(r.alive, [true, false, true]);
   assert.deepEqual(r.boards[0], { locked: [], pending: [], wrong: [] });
 });
+
+test('turn timer: a refresh carries on from the same second, and only for that turn', () => {
+  let s = run(startedGame(), { type: 'CLOCK', ms: 12000 });
+  s = { ...s, timer: 30 };
+  s = restoreState(serialize(restoreState(serialize(s)))); // twice: the second one from the handoff
+  assert.deepEqual([s.screen, s.spent], ['handoff', 12000]);
+  s = run(s, { type: 'START_TURN' }, { type: 'CLOCK', ms: 5000 });
+  assert.equal(s.spent, 12000); // never gives time back
+  for (const end of ['END_TURN', 'TIME_UP']) assert.equal(run(s, { type: end }).spent, 0);
+  assert.equal(run(s, { type: 'SET_MODE', mode: 'guess' }, ...tap(ITEMS[5]), { type: 'SHEET_CONFIRM' }).spent, 0);
+  for (const spent of [-1, 'x', null, 30000]) assert.equal(restoreState(serialize({ ...s, spent })).spent, 0);
+  assert.equal(run(createInitialState(), { type: 'CLOCK', ms: 9000 }).spent, 0);
+});

@@ -46,7 +46,7 @@ Each player hunts the next one in the list, and the last hunts the first. With t
 
 - Two steps per player: a hidden "hand it over" step, then the card.
 - You can hold a button on the board to peek at your own card while you are being questioned. The "Pass to" screen never shows a secret.
-- A refresh never lands on a visible secret. Mid-turn goes back to the handoff, mid-reveal goes back to hidden.
+- A refresh never lands on a visible secret. Mid-turn goes back to the handoff, and the clock carries on from the same second when the turn starts again, mid-reveal goes back to hidden.
 
 ## Starting again
 
@@ -71,7 +71,6 @@ define('birds', 'Birds', 'Wings, beaks and feathers.', ['Bald Eagle', 'Hawk', /*
 | # | Bug | How to see it |
 | --- | --- | --- |
 | 2 | **The feedback address is a placeholder** (`feedback@example.com`), so feedback goes nowhere. | How to play, Feedback. |
-| 2 | Refreshing mid-turn restarts the timer from full. | Timer on, start a turn, refresh, start again. |
 | 4 | Refreshing on the winner screen counts the same game again in analytics. | By reading `App.jsx`; not observed live. |
 
 Fixed on this branch: refreshing to skip the wait before a final guess, the timer running behind "Leave this game?", the cut-off "Full table" label, and tap targets under 44 px. The live game still has all four.

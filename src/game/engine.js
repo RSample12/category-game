@@ -62,6 +62,7 @@ export function createInitialState(saved = {}) {
     current: 0,
     starter: Number.isInteger(saved.starter) ? saved.starter % count : 0,
     turn: 1,
+    spent: 0, // ms used of this turn's clock, so a refresh carries on from the same second
     revealStep: 0, // two steps per player: hide (hand over), then show
     mode: 'elim', // elim | guess
     sheet: null, // { type: 'guess' | 'last', itemId, undo? }
@@ -142,6 +143,7 @@ function startDeal(state, { secrets, caseNo }) {
   if (!Array.isArray(secrets) || secrets.length !== n) return state;
   return {
     ...state,
+    spent: 0,
     screen: 'dealing',
     scores: carriedScores(state),
     secrets,
@@ -188,6 +190,7 @@ function passTurn(state) {
     mode: 'elim',
     sheet: null,
     justId: null,
+    spent: 0,
     screen: 'handoff',
   };
 }
@@ -358,6 +361,9 @@ export function reducer(state, action) {
           rem.length === 1 && !resumed ? { type: 'last', itemId: rem[0], undo: null } : null,
       };
     }
+
+    case 'CLOCK':
+      return state.screen === 'turn' && state.sheet?.type !== 'takeover' && action.ms > state.spent ? { ...state, spent: action.ms } : state;
 
     case 'SET_MODE': {
       if (state.screen !== 'turn' || state.sheet) return state;
@@ -562,6 +568,7 @@ export function restoreState(raw) {
     const base = s.screen === 'turn' && s.sheet?.type === 'takeover' ? reducer(s, { type: 'TAKEOVER', keep: false }) : s;
     let next = { ...createInitialState(keep), ...base, last: keep.last, sheet: null, justId: null };
     next.timer = TIMERS.includes(s.timer) ? s.timer : 0;
+    next.spent = Number.isFinite(next.spent) && next.spent > 0 && next.spent < next.timer * 1000 ? next.spent : 0;
     const f = s.fastest;
     next.misses = Number.isInteger(s.misses) && s.misses >= 0 ? s.misses : 0;
     next.fastest = f && Number.isInteger(f.p) && f.p < count && Number.isFinite(f.ms) && f.ms > 0 ? f : null;

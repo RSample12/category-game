@@ -10,9 +10,9 @@ import FitName from './FitName.jsx';
 import Icon from './Icon.jsx';
 import PeekButton from './PeekButton.jsx';
 
-/** Milliseconds since this turn started, not counting time spent paused. */
-function useStopwatch(paused) {
-  const banked = useRef(0);
+/** Milliseconds since this turn started, not counting time spent paused. `spent` is from before a refresh. */
+function useStopwatch(paused, spent) {
+  const banked = useRef(spent);
   const since = useRef(null);
   if (since.current === null) since.current = Date.now();
   const stopped = useRef(false);
@@ -31,8 +31,9 @@ function useStopwatch(paused) {
 /**
  * The player's Critter inside a ring that empties. Coral for the last ten seconds, a tick and
  * buzz for the last five. At zero it calls onUp: the turn ends and anything ruled out is kept.
+ * onSecond gets the time used, once for every number shown, so it can be saved.
  */
-function TimerRing({ p, seconds, elapsed, onUp }) {
+function TimerRing({ p, seconds, elapsed, onUp, onSecond }) {
   const total = seconds * 1000;
   const [ms, setMs] = useState(elapsed);
   const ticked = useRef(null);
@@ -43,6 +44,9 @@ function TimerRing({ p, seconds, elapsed, onUp }) {
   }, [elapsed]);
   const left = Math.max(0, total - ms);
   const secs = Math.ceil(left / 1000);
+  useEffect(() => {
+    if (secs > 0) onSecond(total - secs * 1000);
+  }, [secs, total, onSecond]);
   useEffect(() => {
     if (secs > 0 && secs <= 5 && ticked.current !== secs) {
       ticked.current = secs;
@@ -166,8 +170,9 @@ const wordSize = (name) => {
 
 /** `paused` stops the clock while "Leave this game?" covers the screen. */
 export default function Turn({ s, send, tools, paused }) {
-  const elapsed = useStopwatch(paused); // each turn mounts this screen fresh
+  const elapsed = useStopwatch(paused, s.spent); // each turn mounts this screen fresh
   const timeUp = useCallback(() => send({ type: 'TIME_UP' }), [send]);
+  const second = useCallback((ms) => send({ type: 'CLOCK', ms }), [send]);
   const board = useRef(null);
   const scrolled = useRef(0);
   const asked = useRef(null); // the card being confirmed, to come back to
@@ -220,7 +225,7 @@ export default function Turn({ s, send, tools, paused }) {
   return (
     <div className={cx('screen rays turn', guessing && 'guessing')}>
       <header className="turnbar">
-        {s.timer > 0 ? <TimerRing p={p} seconds={s.timer} elapsed={elapsed} onUp={timeUp} /> : <Critter p={p} className="alone" />}
+        {s.timer > 0 ? <TimerRing p={p} seconds={s.timer} elapsed={elapsed} onUp={timeUp} onSecond={second} /> : <Critter p={p} className="alone" />}
         <div className="grow">
           <h1>
             <FitName className="name" text={nameOf(s, p)} maxLines={1} min={10} oneLineFloor={0.35} />
