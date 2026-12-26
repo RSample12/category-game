@@ -1,13 +1,18 @@
 import { useEffect, useRef } from 'react';
-import { CaretLeft } from '@phosphor-icons/react';
+import { CaretLeft, PencilSimple } from '@phosphor-icons/react';
 import { getCategory } from '../data/categories.js';
-import { CATEGORY_ICONS } from '../data/categoryIcons.js';
+import { iconOf } from '../data/categoryIcons.js';
 import Icon from './Icon.jsx';
 import { cx, wordSize } from './shared.jsx';
+import { HeartButton } from './Yours.jsx';
 
-/** Every card in a category, over the screen it was opened from. `children` are the buttons under them. */
-export default function Inside({ id, onBack, children }) {
-  const { name, items, themes } = getCategory(id);
+/**
+ * Every card in a category, over the screen it was opened from. `children` are the buttons under them.
+ * One of the game's can be saved with its heart; one you made can be changed, where `onEdit` is given.
+ */
+export default function Inside({ id, onBack, onEdit, children }) {
+  const category = getCategory(id);
+  const { name, items, themes, own } = category;
   const top = useRef(null);
   const back = useRef(onBack);
   back.current = onBack;
@@ -29,14 +34,20 @@ export default function Inside({ id, onBack, children }) {
           <Icon of={CaretLeft} />
         </button>
         <span className={cx('tile', themes[0])}>
-          <Icon of={CATEGORY_ICONS[id]} />
+          <Icon of={iconOf(category)} />
         </span>
         <div className="two">
           <h1 id="inside" className={cx(name.length > 13 && 'long')}>{name}</h1>
           <span>{items.length} cards</span>
         </div>
+        {!own && <HeartButton id={id} name={name} />}
+        {own && onEdit && (
+          <button type="button" className="square" aria-label={`Change ${name}`} onClick={onEdit}>
+            <Icon of={PencilSimple} />
+          </button>
+        )}
       </header>
-      <ul className="fill board" style={{ '--rows': Math.ceil(items.length / 3) }}>
+      <ul className="fill board" style={{ '--rows': 7 }}>
         {items.map((i) => (
           <li key={i.id} className={cx('card', wordSize(i.name))}>
             {i.name}

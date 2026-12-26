@@ -98,3 +98,31 @@ test('leaving: the one who stays keeps the room and the wins, the last one out c
   await send(1, 'leave');
   assert.equal((await db.get(code)).data.players.length, 1);
 });
+
+test('a category somebody made: both phones get it, and rooms never mix them up', async () => {
+  const made = (name, n) => ({ id: `own-${name.repeat(8)}`, name, color: 'food', icon: 'cake', cards: Array.from({ length: n }, (_, i) => `${name} ${i}`) });
+  const env = { db: memoryDb(), notify: async () => {} };
+  assert.equal((await handle({ op: 'create', name: 'Bo', own: made('a', 11) }, env)).error, 'bad'); // too few cards
+  const open = async (own) => {
+    const host = await handle({ op: 'create', name: 'Bo', categoryId: own.id, own }, env);
+    const { code } = host.room;
+    assert.deepEqual((await handle({ op: 'look', code }, env)).own, own);
+    const friend = await handle({ op: 'join', code, name: 'Priya' }, env);
+    return (p, op, more) => handle({ op, code, token: [host, friend][p].token, ...more }, env);
+  };
+  const one = await open(made('a', 12));
+  const two = await open(made('b', 15));
+  await Promise.all([one(0, 'deal'), two(0, 'deal')]);
+  const [r1, r2] = await Promise.all([one(1, 'get'), two(1, 'get')]);
+  assert.deepEqual([r1.room.game.cards, r2.room.game.cards], [[12, 12], [15, 15]]);
+  assert.equal(r1.room.own.name, 'a');
+  assert.equal(r1.room.game.secrets[0], null);
+  const { room: after } = await one(0, 'turn', { turn: 1, out: [r1.room.game.secrets[1]] }); // Priya's own card, whoever it is
+  assert.equal(after.game.cards[0], 11);
+
+  // Back to one of the game's own, and a friend can't change it.
+  const three = await open(made('c', 12));
+  assert.equal((await three(1, 'category', { own: made('d', 12) })).room.own.name, 'c');
+  const { room: r } = await three(0, 'category', { categoryId: 'dogs' });
+  assert.deepEqual([r.categoryId, r.own], ['dogs', null]);
+});

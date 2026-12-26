@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useReducer, useRef, useState } from 'react';
 import { ArrowCounterClockwise, CaretLeft, CaretRight, Cards, CheckCircle, EyeSlash, House, Lock, ShareNetwork, SignOut, SquaresFour } from '@phosphor-icons/react';
-import { CATEGORIES, getCategory, getItem } from '../data/categories.js';
-import { CATEGORY_ICONS } from '../data/categoryIcons.js';
+import { CATEGORIES, getCategory, getItem, lend, publicId } from '../data/categories.js';
+import { iconOf } from '../data/categoryIcons.js';
+import { getMade } from '../lib/yours.js';
 import { reducer } from '../game/engine.js';
 import { buzz } from '../lib/haptics.js';
 import { play } from '../lib/sound.js';
@@ -102,10 +103,10 @@ function Door({ entry, enter, busy, gone, onExit }) {
   }, [entry.code, gone, look]);
 
   const go = async (as = name) => {
-    const problem = await enter(hosting ? { op: 'create', name: as, categoryId: entry.categoryId } : { op: 'join', code, name: as });
+    const problem = await enter(hosting ? { op: 'create', name: as, categoryId: entry.categoryId, own: getMade(entry.categoryId) } : { op: 'join', code, name: as });
     if (!problem) {
       play('open');
-      trackEvent(hosting ? 'room_opened' : 'room_joined', { category: hosting ? entry.categoryId : found.categoryId });
+      trackEvent(hosting ? 'room_opened' : 'room_joined', { category: publicId(hosting ? entry.categoryId : found.categoryId) });
     } else setError(problem);
   };
   // A host who has played before goes straight in: the name can still be changed in the room.
@@ -177,7 +178,7 @@ function Door({ entry, enter, busy, gone, onExit }) {
         <Critter p={0} />
         <div className="lot">
           <span className={cx('tile', category.themes[0])}>
-            <Icon of={CATEGORY_ICONS[category.id]} />
+            <Icon of={iconOf(category)} />
           </span>
           <span className="two">
             <b>{category.name}</b>
@@ -227,7 +228,7 @@ function Lobby({ room, here, move, busy, onLeave }) {
   const category = getCategory(room.categoryId);
   const [name, setName] = useState(players[you].name);
   const [view, setView] = useState(null); // null | 'list' | 'inside', on top of the room
-  const [pick, setPick] = useState(room.categoryId);
+  const [pick, setPick] = useState(null); // the one open in the list
   const shut = () => {
     play('close');
     setView(null);
@@ -253,15 +254,14 @@ function Lobby({ room, here, move, busy, onLeave }) {
         {/* The key matters: without it React keeps this element, still inert, for the room itself. */}
         <div key="list" ref={(el) => { if (el) el.inert = view === 'pick'; }}>
           <Picker
-            s={{ categoryId: pick }}
-            choose={setPick}
             surprise={() => {
               const others = CATEGORIES.filter((c) => c.id !== pick);
               return others[Math.floor(Math.random() * others.length)].id;
             }}
             onBack={shut}
-            onOpen={() => {
+            onOpen={(id) => {
               play('open');
+              setPick(id);
               setView('pick');
             }}
           />
@@ -278,7 +278,7 @@ function Lobby({ room, here, move, busy, onLeave }) {
               type="button"
               className="btn big"
               onClick={() => {
-                move('category', { categoryId: pick });
+                move('category', { categoryId: pick, own: getMade(pick) });
                 play('select');
                 setView(null);
               }}
@@ -326,11 +326,11 @@ function Lobby({ room, here, move, busy, onLeave }) {
           className="option"
           onClick={() => {
             play('open');
-            setPick(room.categoryId);
+            setPick(null);
             setView(host ? 'list' : 'inside');
           }}
         >
-          <Icon of={CATEGORY_ICONS[category.id]} />
+          <Icon of={iconOf(category)} />
           <span className="two">
             <span>{host ? 'Category' : 'Category. Tap to see inside'}</span>
             <b>{category.name}</b>
@@ -525,6 +525,7 @@ export default function Online({ entry, onExit }) {
   const exit = () => {
     play('close');
     putInUrl(null);
+    lend(null);
     onExit();
   };
   const goodbye = () => {
@@ -557,7 +558,7 @@ export default function Online({ entry, onExit }) {
       setLeaving(false);
       play(room.game.winner === room.you ? 'win' : 'lose');
       buzz([30, 60, 30]);
-      if (room.you === 0) trackEvent('room_finished', { category: room.game.categoryId });
+      if (room.you === 0) trackEvent('room_finished', { category: publicId(room.game.categoryId) });
     }
     if (screen === 'wait' && from === 'turn') play(room.game.report?.kind === 'accused' ? 'wrong' : 'close');
     if (screen !== 'turn') {

@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import { ArrowCounterClockwise, CaretDown, CaretLeft, CaretRight, Cards, Crown, Lightning, Sword, Timer, Trophy, UsersThree } from '@phosphor-icons/react';
 import { getCategory } from '../data/categories.js';
-import { CATEGORY_ICONS } from '../data/categoryIcons.js';
+import { iconOf } from '../data/categoryIcons.js';
 import { carriedScores, duelOf, isAllOnOne, limitOf } from '../game/engine.js';
 import Critter from './Critter.jsx';
 import Icon, { Tick } from './Icon.jsx';
@@ -75,7 +75,7 @@ export default function Players({ s, send, onBack, onDeal }) {
         </button>
         <h1>Set up</h1>
         <p className={cx('chip', category.themes[0])}>
-          <Icon of={CATEGORY_ICONS[category.id]} /> {category.name}
+          <Icon of={iconOf(category)} /> {category.name}
         </p>
       </header>
       <div className="fill list form">

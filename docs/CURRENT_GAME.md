@@ -4,7 +4,7 @@ What Guesswork does. Behavior only, not looks. Source of truth: `src/game/engine
 
 ## A game in short
 
-1. Pick one of 40 categories. Each has 21 cards. Tapping a category, on Home or in See all, shows its cards and starts nothing.
+1. Pick one of 40 categories. Each has 21 cards. Tapping a category, on Home or in See all, shows its cards and starts nothing. In See all it doesn't pick it either: going Back leaves Home as it was, and only One phone or Online picks it. Or make your own: see below.
 2. Choose 2, 3 or 4 players, optional names (14 characters), a game mode and a turn timer, all on one page.
 3. Everyone is dealt a different secret card from the same category and sees it privately, one at a time.
 4. Players take turns with the phone. Questions and answers are spoken out loud; the app does not record them.
@@ -13,6 +13,16 @@ What Guesswork does. Behavior only, not looks. Source of truth: `src/game/engine
 ## Online
 
 A Duel for 2 players with a phone each. Pick a category, tap **Online**: the room opens with a 4-letter code and a link to send. The host (first one in) picks the category and deals. Questions are still asked out loud. Each phone shows its own secret, its own board, and whose turn it is; peeking is only for your own card, on the other player's turn. The two take turns to start. After a game either can ask for a rematch, and it deals once both have; "Change game" goes back to the room. If one leaves, the other keeps the room. No clock yet. How it works: `docs/ONLINE.md`.
+
+## Your own categories
+
+- **See all** has two tabs. **Ours** is the A to Z list. **Yours** has "Make a category", the ones you made, and the ones you saved with the heart in a category's top corner.
+- Making one: name (20 characters), color, picture, then cards. 12 to 21 cards, 22 characters each, no word over 13 letters, no doubles. A pasted list (lines or commas) adds many at once.
+- Everything is kept as you type. With fewer than 12 cards it shows as "Not finished" and can't be played.
+- Home's deck starts with the ones you made, then saved ones, both with a heart, then the rest A to Z.
+- Kept in this phone's `localStorage` (`guesswork:yours`, see `src/lib/yours.js`). No account, no backup: clearing the site's data deletes them.
+- Online, the room holds a copy of the cards until it closes. The friend can play it but doesn't get to keep it. Categories can't be made or changed while in a room.
+- Analytics only ever sees `own`, never a name or a card.
 
 ## Who questions whom
 

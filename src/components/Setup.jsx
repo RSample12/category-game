@@ -1,22 +1,33 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowCounterClockwise, BookOpen, CaretRight, DeviceMobile, Shuffle, SignIn, UsersThree } from '@phosphor-icons/react';
-import { A_TO_Z, CATEGORIES, getCategory } from '../data/categories.js';
-import { CATEGORY_ICONS } from '../data/categoryIcons.js';
+import { A_TO_Z, DEFAULT_CATEGORY_ID, getCategory } from '../data/categories.js';
 import { play } from '../lib/sound.js';
 import { usePull } from '../lib/usePull.js';
 import Critter from './Critter.jsx';
 import Deck from './Deck.jsx';
 import Icon from './Icon.jsx';
 import Inside from './Inside.jsx';
+import Maker from './Maker.jsx';
 import { cx } from './shared.jsx';
 import { SoundButton } from './TopButtons.jsx';
 import Picker from './Picker.jsx';
 import Players from './Players.jsx';
+import { isPlayable } from '../data/own.js';
+import { useYours } from '../lib/yours.js';
 
-/** Any category but the one already chosen. */
-function surprise(currentId) {
-  const others = CATEGORIES.filter((c) => c.id !== currentId);
+/** Any of these categories but the one just seen. */
+function surprise(cards, currentId) {
+  const others = cards.filter((c) => c.id !== currentId);
   return others[Math.floor(Math.random() * others.length)].id;
+}
+
+/** The deck on Home: what you made, what you saved, then everything else from A to Z. */
+function useDeck() {
+  const { made, saved } = useYours();
+  return useMemo(() => {
+    const first = [...made.filter(isPlayable).map((c) => c.id), ...saved].map(getCategory);
+    return { cards: [...first, ...A_TO_Z.filter((c) => !first.includes(c))], kept: first.length };
+  }, [made, saved]);
 }
 
 /** The game's name, one letter to a card. With `.hello` on the screen the "o" turns over from a "?". */
@@ -50,7 +61,7 @@ function Ways({ name, onPhone, onOnline }) {
   );
 }
 
-function Home({ s, choose, open, ways, onInside, onRules, onRematch, onJoin }) {
+function Home({ s, deck, choose, open, ways, onInside, onRules, onRematch, onJoin }) {
   const [hello] = useState(!greeted);
   const screen = useRef(null);
   usePull(screen);
@@ -78,7 +89,7 @@ function Home({ s, choose, open, ways, onInside, onRules, onRematch, onJoin }) {
       <section className="fill sheet">
         <div className="ask">
           <h2>Swipe to pick</h2>
-          <button type="button" className="square" aria-label="Surprise me" onClick={() => choose(surprise(s.categoryId))}>
+          <button type="button" className="square" aria-label="Surprise me" onClick={() => choose(surprise(deck.cards, s.categoryId))}>
             <Icon of={Shuffle} />
           </button>
           <button type="button" className="btn all" aria-label="See all categories" onClick={() => open('list')}>
@@ -86,12 +97,12 @@ function Home({ s, choose, open, ways, onInside, onRules, onRematch, onJoin }) {
             <CaretRight className="icon" weight="bold" aria-hidden="true" />
           </button>
         </div>
-        <Deck cards={A_TO_Z} chosen={s.categoryId} choose={choose} onOpen={onInside} />
+        <Deck {...deck} chosen={s.categoryId} choose={choose} onOpen={onInside} />
       </section>
       <div className="foot dark">
         {ways}
         <div className="quiet">
-          {s.last && (
+          {s.last && getCategory(s.last.categoryId) && (
             <button type="button" aria-label={`Rematch at ${getCategory(s.last.categoryId).name}`} onClick={onRematch}>
               <ArrowCounterClockwise className="icon" weight="bold" aria-hidden="true" /> Rematch
             </button>
@@ -105,10 +116,20 @@ function Home({ s, choose, open, ways, onInside, onRules, onRematch, onJoin }) {
   );
 }
 
-/** Everything before the deal: home, the category list and who's playing. */
-export default function Setup({ s, send, onDeal, onRules, onRematch, onOnline, onJoin }) {
-  const [inside, setInside] = useState(false); // looking at the chosen category's cards
+/** Everything before the deal: home, the category list, making a category and who's playing. */
+export default function Setup({ s: state, send, onDeal, onRules, onRematch, onOnline, onJoin }) {
+  const [inside, setInside] = useState(null); // the category whose cards are open. Looking picks nothing; playing it does
+  const [seen, setSeen] = useState(null); // the last one opened from the list, to come back to
+  // One you made can be deleted, or lose cards until it can't be played, while it is the chosen one.
+  const s = getCategory(state.categoryId) ? state : { ...state, categoryId: DEFAULT_CATEGORY_ID };
+  useEffect(() => {
+    if (s !== state) send({ type: 'SET_CATEGORY', id: DEFAULT_CATEGORY_ID });
+  });
+  const deck = useDeck();
+  const [making, setMaking] = useState(null); // the category being changed, or null for a new one
+  const [fresh, setFresh] = useState(false); // it couldn't be played before, so finishing it picks it
   const [view, setView] = useState('home');
+  const [made, setMade] = useState(false); // back from making one: the list opens at Yours
   const [from, setFrom] = useState('home'); // where "Who's playing?" goes back to
   const ref = useRef(null);
   const first = useRef(true);
@@ -120,8 +141,10 @@ export default function Setup({ s, send, onDeal, onRules, onRematch, onOnline, o
   const open = (next) => {
     play('open');
     if (next === 'players') setFrom(view);
+    setMade(next === 'make');
+    if (next === 'list') setSeen(null);
     setView(next);
-    setInside(false);
+    setInside(null);
   };
   const back = (to = 'home') => {
     play('close');
@@ -129,22 +152,52 @@ export default function Setup({ s, send, onDeal, onRules, onRematch, onOnline, o
   };
   const choose = (id) => send({ type: 'SET_CATEGORY', id });
 
-  const look = () => {
+  const look = (id) => {
     play('open');
-    setInside(true);
+    setSeen(id);
+    setInside(id);
   };
-  const ways = <Ways name={getCategory(s.categoryId).name} onPhone={() => open('players')} onOnline={onOnline} />;
+  const make = (id) => {
+    setMaking(id);
+    setFresh(!getCategory(id));
+    open('make');
+  };
+  const ways = (id) => (
+    <Ways
+      name={getCategory(id).name}
+      onPhone={() => {
+        choose(id);
+        open('players');
+      }}
+      onOnline={() => {
+        choose(id);
+        onOnline(id);
+      }}
+    />
+  );
 
   let screen;
-  if (view === 'list') screen = <Picker s={s} choose={choose} surprise={() => surprise(s.categoryId)} onBack={() => back()} onOpen={look} />;
-  else if (view === 'players') screen = <Players s={s} send={send} onBack={() => back(from)} onDeal={onDeal} />;
-  else screen = <Home s={s} choose={choose} open={open} ways={ways} onInside={look} onRules={onRules} onRematch={onRematch} onJoin={onJoin} />;
+  if (view === 'list') screen = <Picker start={seen} surprise={() => surprise(deck.cards, seen)} onBack={() => back()} onOpen={look} onMake={make} startYours={made} />;
+  else if (view === 'make') {
+    screen = (
+      <Maker
+        id={making}
+        onBack={() => back('list')}
+        onDone={(id) => {
+          if (fresh) choose(id);
+          setView('list');
+          look(id);
+        }}
+      />
+    );
+  } else if (view === 'players') screen = <Players s={s} send={send} onBack={() => back(from)} onDeal={onDeal} />;
+  else screen = <Home s={s} deck={deck} choose={choose} open={open} ways={ways(s.categoryId)} onInside={() => look(s.categoryId)} onRules={onRules} onRematch={onRematch} onJoin={onJoin} />;
   return (
     <>
       <div
         ref={(el) => {
           ref.current = el;
-          if (el) el.inert = inside; // React 18 drops the attribute
+          if (el) el.inert = !!inside; // React 18 drops the attribute
         }}
         tabIndex={-1}
         className="view"
@@ -153,13 +206,14 @@ export default function Setup({ s, send, onDeal, onRules, onRematch, onOnline, o
       </div>
       {inside && (
         <Inside
-          id={s.categoryId}
+          id={inside}
+          onEdit={() => make(inside)}
           onBack={() => {
             play('close');
-            setInside(false);
+            setInside(null);
           }}
         >
-          {ways}
+          {ways(inside)}
         </Inside>
       )}
     </>

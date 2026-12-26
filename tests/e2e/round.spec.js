@@ -119,8 +119,9 @@ test('a secret never shows to the wrong player', async ({ page }) => {
 test('picking a category: filters, search, nothing found', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('button', { name: /^See all/ }).click();
-  await page.getByRole('button', { name: 'Food' }).click();
-  await expect(page.getByRole('radio')).toHaveCount(6);
+  await page.getByRole('button', { name: 'Food', exact: true }).click();
+  const cats = page.getByRole('group', { name: 'Categories', exact: true }).getByRole('button');
+  await expect(cats).toHaveCount(6);
   const search = page.getByRole('textbox');
   await search.fill('robots');
   await expect(page.getByRole('heading', { name: 'No robots here yet' })).toBeVisible();
@@ -134,9 +135,22 @@ test('picking a category: filters, search, nothing found', async ({ page }) => {
   await expect(search).toHaveValue('sea'); // back to the results
   await page.getByRole('button', { name: 'Stop searching' }).click();
   await page.getByRole('button', { name: 'All', exact: true }).click();
-  await expect(page.getByRole('radio', { name: 'Sea Creatures' })).toBeChecked();
-  await page.getByRole('radio').first().click();
+  await expect(page.locator('.cats [aria-checked], .cats .tick')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Surprise me' }).click();
   await expect(page.getByRole('dialog').getByRole('listitem')).toHaveCount(21);
+  await page.keyboard.press('Escape');
+
+  // Looking picked nothing. Playing one does, and Back returns to its place in the list.
+  await page.getByRole('button', { name: 'Back' }).click();
+  await expect(page.getByRole('button', { name: 'One phone, play Dog Breeds' })).toBeVisible();
+  await page.getByRole('button', { name: /^See all/ }).click();
+  await cats.last().click();
+  await page.getByRole('dialog').getByRole('button', { name: 'One phone, play World Landmarks' }).click();
+  await expect(page.getByRole('radio', { name: '2 players' })).toBeVisible();
+  await page.getByRole('button', { name: 'Back' }).click();
+  await expect(cats.last()).toBeInViewport();
+  await page.getByRole('button', { name: 'Back' }).click();
+  await expect(page.getByRole('button', { name: 'One phone, play World Landmarks' })).toBeVisible();
 });
 
 test('home: the card in the middle of the deck is the one Play names', async ({ page }) => {
