@@ -3,9 +3,9 @@
 import { createClient } from 'jsr:@supabase/supabase-js@2';
 import Anthropic from 'npm:@anthropic-ai/sdk@1.25.0';
 import { createRemoteJWKSet, errors, jwtVerify } from 'npm:jose@5.9.6';
-import { handlePeople } from 'https://raw.githubusercontent.com/RSample12/category-game/cb74a5a787fe0c95a74ac5c17f28cad0387ed47f/server/people.js';
-import { question, verdict } from 'https://raw.githubusercontent.com/RSample12/category-game/cb74a5a787fe0c95a74ac5c17f28cad0387ed47f/server/check.js';
-import { connectionOf, flood, tooMany } from 'https://raw.githubusercontent.com/RSample12/category-game/cb74a5a787fe0c95a74ac5c17f28cad0387ed47f/server/limits.js';
+import { handlePeople } from 'https://raw.githubusercontent.com/RSample12/category-game/85347665110d643f1b1aa019b37ec1bb6d8a3d03/server/people.js';
+import { question, verdict } from 'https://raw.githubusercontent.com/RSample12/category-game/85347665110d643f1b1aa019b37ec1bb6d8a3d03/server/check.js';
+import { connectionOf, flood, tooMany } from 'https://raw.githubusercontent.com/RSample12/category-game/85347665110d643f1b1aa019b37ec1bb6d8a3d03/server/limits.js';
 
 const FIREBASE = 'playguesswork';
 const OWNER = 'playguesswork@gmail.com'; // sees reports and what the check isn't sure about, once Google says it's them
