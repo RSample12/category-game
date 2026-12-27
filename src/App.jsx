@@ -116,9 +116,13 @@ export default function App() {
     [send, state],
   );
 
-  // Anonymous count of finished games (no names, no personal data).
+  // Anonymous count of finished games (no names, no personal data). Only when the game ends here:
+  // a refresh opens on the winner screen again, and that game was counted already.
+  const counted = useRef(state.screen);
   useEffect(() => {
-    if (state.screen === 'over' && !midMatch(state)) trackEvent('game_finished', { category: publicId(state.categoryId) });
+    const from = counted.current;
+    counted.current = state.screen;
+    if (state.screen === 'over' && from !== 'over' && !midMatch(state)) trackEvent('game_finished', { category: publicId(state.categoryId) });
   }, [state.screen]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Persist so an accidental refresh can resume the game (secrets stay hidden on restore).

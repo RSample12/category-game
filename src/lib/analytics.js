@@ -19,6 +19,7 @@ export function startAnalytics() {
 export function trackEvent(name, props) {
   try {
     if (import.meta.env.PROD) track(name, props);
+    else (window.tracked ??= []).push(name); // for the tests: nothing is sent in development
   } catch {
     /* analytics is optional */
   }
