@@ -1,5 +1,6 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
+import { offline } from './offline.js';
 import { devRooms } from './server/dev.js';
 import { sharePreviews } from './share-previews.js';
 import { trimIcons } from './trim-icons.js';
@@ -48,7 +49,7 @@ const manualChunks = (id) => (/node_modules\/(react|react-dom|scheduler)\//.test
 
 // `base: './'` keeps the build portable (static hosts, subpaths, Vercel previews).
 export default defineConfig({
-  plugins: [react(), devRooms, trimIcons, loaderFirst, sharePreviews(site)],
+  plugins: [react(), devRooms, trimIcons, loaderFirst, sharePreviews(site), offline],
   base: './',
   build: {
     // The oldest browsers the game runs on. Updates of Vite raise their own choice, and that would shut out older phones.

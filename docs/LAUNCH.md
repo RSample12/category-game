@@ -36,7 +36,7 @@ From the audit on December 27, 2026. Tick off as it's done.
 **Should**
 - [x] A home screen icon and app name. It still opens in the browser: opening like an app needs Google sign-in tried on real phones first.
 - [x] Help on the first turn, with an example question, once per phone.
-- [ ] Works without signal: one phone needs no internet, but opening the page does.
+- [x] Works without signal, on one phone, once the game has been opened with signal.
 - [x] Tidy: "Player 2" wraps in tiny letters on the pass screen; Home hides the cards when the phone is sideways; the winner screen has a big gap for two players.
 
 **Fine as it is**: speed (96/100), accessibility (100/100, no problems on 7 main screens but page landmarks), packages (0 known problems), database access, broken or blocked phone storage, search and link previews.

@@ -6,8 +6,10 @@ import './styles/app.css';
 import App from './App.jsx';
 import Crash from './components/Crash.jsx';
 import { startAnalytics } from './lib/analytics.js';
+import { keepForOffline } from './lib/offline.js';
 
 startAnalytics();
+keepForOffline();
 
 const start = () =>
   createRoot(document.getElementById('root')).render(
