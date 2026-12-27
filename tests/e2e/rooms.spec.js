@@ -112,6 +112,7 @@ test('last one standing with three: a knockout, a board to take, and the one who
 });
 
 test('all against one with four: a shared board, a round each, and points', async ({ browser }, info) => {
+  test.slow(); // four phones and a whole match: close to the usual 30 seconds
   const pages = await room(browser, info, ['Bo', 'Priya', 'Sam', 'Lee'], 'All against one');
   const [bo, priya, sam, lee] = pages;
   const a = await secret(bo);
