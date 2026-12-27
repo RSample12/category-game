@@ -1,6 +1,6 @@
 // The deployed account server. The logic is server/people.js, fetched at one fixed commit: see docs/ONLINE.md.
 // Supabase's own JWT check is off, because the proof comes from Google's Firebase Authentication and is checked here.
-import { createClient } from 'jsr:@supabase/supabase-js@2';
+import { createClient } from 'jsr:@supabase/supabase-js@2.121.0';
 import Anthropic from 'npm:@anthropic-ai/sdk@1.25.0';
 import { createRemoteJWKSet, errors, jwtVerify } from 'npm:jose@5.9.6';
 import { handlePeople } from 'https://raw.githubusercontent.com/RSample12/category-game/85347665110d643f1b1aa019b37ec1bb6d8a3d03/server/people.js';

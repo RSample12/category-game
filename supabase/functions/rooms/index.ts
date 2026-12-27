@@ -1,6 +1,6 @@
 // The deployed room server. The logic is server/rooms.js, fetched at one fixed commit: see docs/ONLINE.md.
 // Players have no accounts, so there is no JWT to check: each request proves its seat with the room's own token.
-import { createClient } from 'jsr:@supabase/supabase-js@2';
+import { createClient } from 'jsr:@supabase/supabase-js@2.121.0';
 import { handle } from 'https://raw.githubusercontent.com/RSample12/category-game/3cc9a07032f64de3014a95c9879223bdf030e55d/server/rooms.js';
 import { connectionOf, flood, tooMany } from 'https://raw.githubusercontent.com/RSample12/category-game/3cc9a07032f64de3014a95c9879223bdf030e55d/server/limits.js';
 

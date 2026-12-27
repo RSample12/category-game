@@ -60,6 +60,8 @@ It does not deploy with Vercel. `supabase/functions/rooms/index.ts` imports the 
 
 **Test versions have their own function**, `rooms-preview`: same code, same table. Vercel previews are built to use it (`vite.config.js`), so a branch can change the server without touching live games. Deploy a branch's `index.ts` there first. When shipping, deploy it as `rooms` *before* merging: new servers understand old phones, not the other way around. To check the preview server: `VITE_ROOMS=rooms-preview npm run build && node scripts/online-check.mjs`.
 
+**Packages in the functions are locked to exact versions**, so a deploy never brings in something new by itself. `npm audit` doesn't see them: check them by hand when changing one, and try it on the preview functions first.
+
 ## Know before selling
 
 The free plan pauses a project after about a week with little use. Rooms then stop working until it is resumed in the Supabase dashboard; the one-phone game is not affected.
