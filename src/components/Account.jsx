@@ -4,6 +4,7 @@ import { getCategory } from '../data/categories.js';
 import { MAX_PERSON, tidy } from '../data/own.js';
 import { deleteAccount, linkTo, prepare, setName, signIn, signOut, useAccount } from '../lib/account.js';
 import { savedName } from '../online/api.js';
+import { COMMUNITY, SOCIAL } from '../lib/features.js';
 import { shareLink } from '../lib/share.js';
 import { trackEvent } from '../lib/analytics.js';
 import { play } from '../lib/sound.js';
@@ -55,7 +56,7 @@ function SignIn({ why, onClose }) {
   const google = useGoogle(setError);
   return (
     <Sheet title={why === 'send' ? 'Send it to a friend' : why === 'public' ? 'Share it with everyone' : why === 'friend' ? 'Sign in to be friends' : 'Keep them safe'} onClose={onClose}>
-      <p>{why === 'public' ? 'Sign in first, so it stays yours to change or take down. Others only see the player name you pick.' : why === 'send' ? 'Sign in and your category gets a link. Your friend can open it without signing in.' : why === 'friend' ? 'So the game knows who to send things to. It’s one tap.' : 'Your categories will be waiting on any phone you sign in on. You can send them to friends, too.'}</p>
+      <p>{why === 'public' ? 'Sign in first, so it stays yours to change or take down. Others only see the player name you pick.' : why === 'send' ? 'Sign in and your category gets a link. Your friend can open it without signing in.' : why === 'friend' ? 'So the game knows who to send things to. It’s one tap.' : `Your categories will be waiting on any phone you sign in on.${SOCIAL ? ' You can send them to friends, too.' : ''}`}</p>
       <button
         type="button"
         className="btn big google"
@@ -139,13 +140,46 @@ function Name({ me, onClose, onSaved, onDelete, onReports }) {
   );
 }
 
+/** Without friends or a community nobody sees a name, so there's none to pick. */
+function Mine({ onClose, onDelete }) {
+  const [error, setError] = useState(null);
+  const [busy, setBusy] = useState(false);
+  return (
+    <Sheet title="Your account" onClose={onClose}>
+      <p>Your categories are kept in your account, on any phone you sign in on.</p>
+      <p className="small">Signing out takes them off this phone. They stay in your account.</p>
+      <button
+        type="button"
+        className="btn big"
+        disabled={busy}
+        onClick={async () => {
+          setBusy(true);
+          const problem = await signOut();
+          setBusy(false);
+          setError(problem);
+          if (!problem) onClose();
+        }}
+      >
+        <Icon of={SignOut} /> {busy ? 'One moment…' : 'Sign out'}
+      </button>
+      <p className="wrong" role="status">{trouble(error)}</p>
+      <div className="quiet">
+        <button type="button" disabled={busy} onClick={onDelete}>
+          <Icon of={Trash} /> Delete account
+        </button>
+        <button type="button" onClick={onClose}>Close</button>
+      </div>
+    </Sheet>
+  );
+}
+
 function Delete({ onClose, onDone }) {
   const [error, setError] = useState(null);
   const [busy, setBusy] = useState(false);
   const google = useGoogle(setError);
   return (
     <Sheet title="Delete your account?" onClose={onClose}>
-      <p>Your name, your friends, what you shared with everyone, your account’s copy of your categories and every link you sent are deleted for good. This phone keeps its own copy.</p>
+      <p>{SOCIAL ? 'Your name, your friends, what you shared with everyone, your account’s copy of your categories and every link you sent are' : 'Your account and its copy of your categories are'} deleted for good. This phone keeps its own copy.</p>
       <p>Google will ask you to sign in once more, to make sure it’s you.</p>
       <button type="button" className="btn big" onClick={onClose}>Keep my account</button>
       <button
@@ -217,8 +251,10 @@ export default function Account({ why: start, id, onClose, onChange, onSee }) {
   const [checking, setChecking] = useState(false);
   if (checking && me) return <Checks onClose={() => setChecking(false)} />;
   if (deleting) return <Delete key="delete" onClose={() => setDeleting(false)} onDone={onClose} />;
-  if (why === 'share' && getMade(id)) return <Share key="share" id={id} onSend={() => { play('open'); setWhy('send'); }} onPublic={() => { play('open'); setWhy('public'); }} onClose={onClose} />;
+  if (why === 'share' && !COMMUNITY) setWhy('send'); // the only way to share it
+  else if (why === 'share' && getMade(id)) return <Share key="share" id={id} onSend={() => { play('open'); setWhy('send'); }} onPublic={() => { play('open'); setWhy('public'); }} onClose={onClose} />;
   if (!me) return <SignIn key="in" why={why} onClose={onClose} />;
+  if (!SOCIAL) return why === 'me' ? <Mine key="mine" onClose={onClose} onDelete={() => setDeleting(true)} /> : <Closed onClose={onClose} />;
   if (!me.name || why === 'me') return <Name key="name" me={me} onClose={onClose} onSaved={() => { play('select'); if (why !== 'send' && why !== 'public') onClose(); }} onDelete={() => setDeleting(true)} onReports={() => { play('open'); setChecking(true); }} />;
   if (why === 'send' && getCategory(id)) return <Send key="send" id={id} onClose={onClose} />;
   if (why === 'public' && getMade(id)) return <GoPublic key="public" id={id} onChange={onChange} onSee={onSee} onClose={onClose} />;

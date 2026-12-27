@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from 'react';
 import { showPool } from '../data/categories.js';
 import { cleanOwn, isPlayable, mark } from '../data/own.js';
+import { COMMUNITY } from './features.js';
 import { askAnyone, askAsMe, getMe, setReports, sync, watchAccount } from './account.js';
 import { borrow, getBorrowed, getMade, isFull, keepMade, removeMade } from './yours.js';
 
@@ -86,7 +87,7 @@ export const isChanged = (share, own, name) => !!share.mark && share.mark !== ma
 
 let who = null;
 watchAccount(() => {
-  const now = getMe()?.name || null;
+  const now = (COMMUNITY && getMe()?.name) || null;
   if (!!now === !!who) return;
   who = now;
   if (who) loadShares();

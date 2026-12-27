@@ -34,6 +34,7 @@ import Gift from './components/Gift.jsx';
 import Invite from './components/Invite.jsx';
 import { got, inviteInUrl } from './lib/friends.js';
 import { giftInUrl, hold } from './lib/account.js';
+import { FRIENDS } from './lib/features.js';
 
 const STORAGE_KEY = 'category-detectives:v2';
 const DEALING_MS = 1500; // long enough for four cards to land
@@ -71,6 +72,9 @@ export default function App() {
   const [online, setOnline] = useState(() => (codeInUrl() ? { how: 'link', code: codeInUrl() } : null));
   const [gift, setGift] = useState(giftInUrl); // a friend's category, opened from a link
   const [invite, setInvite] = useState(inviteInUrl); // somebody wants to be friends
+  useEffect(() => {
+    if (!FRIENDS && /[?&](gift|friend)=/.test(window.location.search)) window.history.replaceState(null, '', '/'); // an old link just opens the game
+  }, []);
   const [toFriends, setToFriends] = useState(false); // Setup opens at the friends page
   useEffect(() => {
     if (toFriends) setToFriends(false); // once: Setup has started there by now

@@ -19,6 +19,7 @@ async function phone(browser, info, who, ...made) {
   await page.addInitScript(
     ([w, m]) => {
       window.devWho = w;
+      localStorage.setItem('guesswork:all', '1'); // these parts are off for launch (src/lib/features.js)
       if (m.length && !sessionStorage.once) localStorage.setItem('guesswork:yours', JSON.stringify({ v: 1, made: m, saved: [] }));
       sessionStorage.once = 1;
     },

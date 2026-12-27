@@ -18,6 +18,7 @@ import Report from './Report.jsx';
 import Sheet from './Sheet.jsx';
 import { isPlayable } from '../data/own.js';
 import { useAccount } from '../lib/account.js';
+import { COMMUNITY, SOCIAL } from '../lib/features.js';
 import { news, useCircle } from '../lib/friends.js';
 import { borrowIfNeeded, flag } from '../lib/community.js';
 import { hasPlayed } from '../online/api.js';
@@ -111,10 +112,10 @@ function Home({ s, deck, choose, open, ways, onInside, onRules, onRematch, onAcc
       <header className="hero">
         <div className="topbar">
           <span className="grow">2–4 players</span>
-          <button type="button" className={cx('square', me && 'me')} aria-label={me ? `Friends and account${waiting ? ', something new' : ''}` : 'Sign in'} onClick={() => (me?.name ? open('friends') : onAccount('keep'))}>
+          {SOCIAL && <button type="button" className={cx('square', me && 'me')} aria-label={me ? `Friends and account${waiting ? ', something new' : ''}` : 'Sign in'} onClick={() => (me?.name ? open('friends') : onAccount('keep'))}>
             {me && waiting && <span className="dot" />}
             {me ? <Critter p={me.monster} /> : <Icon of={User} />}
-          </button>
+          </button>}
           <button type="button" className="square" aria-label="How to play" onClick={onRules}>
             <Icon of={BookOpen} />
           </button>
@@ -276,14 +277,14 @@ export default function Setup({ s: state, send, onDeal, onRules, onRematch, onOn
           {ways(inside)}
           {isMine ? (
             <div className="quiet">
-              <button type="button" onClick={() => { play('open'); setAccount({ why: 'share', id: inside }); }}>
+              {SOCIAL && <button type="button" onClick={() => { play('open'); setAccount({ why: 'share', id: inside }); }}>
                 <Icon of={ShareNetwork} /> Share
-              </button>
+              </button>}
               <button type="button" aria-label={`Change ${getCategory(inside).name}`} onClick={() => make(inside)}>
                 <Icon of={PencilSimple} /> Change
               </button>
             </div>
-          ) : getCategory(inside).pool && (
+          ) : COMMUNITY && getCategory(inside).pool && (
             <div className="quiet">
               <button type="button" onClick={() => { play('open'); setAccount({ why: 'report', id: inside }); }}>
                 <Icon of={Flag} /> Report

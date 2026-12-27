@@ -3,6 +3,7 @@ import { Check, PaperPlaneTilt, UsersThree } from '@phosphor-icons/react';
 import { iconOf } from '../data/categoryIcons.js';
 import { useAccount } from '../lib/account.js';
 import { trackEvent } from '../lib/analytics.js';
+import { FRIENDS } from '../lib/features.js';
 import { isChanged, shareWithAll, unshare, useCommunity } from '../lib/community.js';
 import { EMAIL } from '../lib/contact.js';
 import { play } from '../lib/sound.js';
@@ -53,7 +54,7 @@ export function Share({ id, onSend, onPublic, onClose }) {
               : 'Only people you send it to can see it now.';
   return (
     <Sheet title={`Share ${own.name}`} onClose={onClose}>
-      <button type="button" className="btn tall" onClick={onSend}><Icon of={PaperPlaneTilt} /> Send to a friend</button>
+      {FRIENDS && <button type="button" className="btn tall" onClick={onSend}><Icon of={PaperPlaneTilt} /> Send to a friend</button>}
       {!gone && !waiting && (!live || changed) && (
         <button type="button" className="btn tall mint" onClick={onPublic}><Icon of={UsersThree} /> {fix ? 'See what to fix' : live ? 'Share your changes' : 'Share with everyone'}</button>
       )}

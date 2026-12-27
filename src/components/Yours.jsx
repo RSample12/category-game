@@ -4,6 +4,7 @@ import { getCategory } from '../data/categories.js';
 import { iconOf } from '../data/categoryIcons.js';
 import { MIN_CARDS, isPlayable } from '../data/own.js';
 import { useAccount } from '../lib/account.js';
+import { SOCIAL } from '../lib/features.js';
 import { isChanged, toggleKept, useCommunity } from '../lib/community.js';
 import { keepMade, removeMade, toggleSaved, useYours } from '../lib/yours.js';
 import { play } from '../lib/sound.js';
@@ -141,7 +142,7 @@ export default function Yours({ open, onMake, onAccount }) {
         <div className="mine">
           {me && <Critter p={me.monster} />}
           <span className="two">
-            <b>{me ? me.name || 'Signed in' : 'Only on this phone'}</b>
+            <b>{me ? (SOCIAL && me.name) || 'Signed in' : 'Only on this phone'}</b>
             <span>{me ? 'Kept in your account.' : 'Sign in to keep them safe.'}</span>
           </span>
           <button type="button" className="btn" onClick={() => onAccount(me ? 'me' : 'keep')}>{me ? 'Account' : 'Sign in'}</button>

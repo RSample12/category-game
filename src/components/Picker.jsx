@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { CaretLeft, MagnifyingGlass, Shuffle, SquaresFour, X } from '@phosphor-icons/react';
 import { A_TO_Z, GROUPS, getCategory } from '../data/categories.js';
 import { iconOf } from '../data/categoryIcons.js';
+import { COMMUNITY } from '../lib/features.js';
 import { findCategories } from '../lib/findCategories.js';
 import Critter from './Critter.jsx';
 import Icon from './Icon.jsx';
@@ -127,7 +128,7 @@ export default function Picker({ start, startTab, surprise, onBack, onOpen: open
           <Icon of={Shuffle} />
         </button>
         <div className="seg" role="group" aria-label="Whose categories">
-          {[['ours', 'Ours'], ['community', 'Community'], ['yours', 'Yours']].map(([id, name]) => (
+          {[['ours', 'Ours'], ...(COMMUNITY ? [['community', 'Community']] : []), ['yours', 'Yours']].map(([id, name]) => (
             <button
               key={id}
               type="button"

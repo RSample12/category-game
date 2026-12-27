@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from 'react';
 import { clearYours, everything, takeIn, whenChanged } from './yours.js';
+import { FRIENDS } from './features.js';
 import { fullLink } from './site.js';
 
 /**
@@ -169,7 +170,7 @@ export async function deleteAccount(g) {
 /** A category somebody sent. */
 export const giftInUrl = () => {
   const code = new URLSearchParams(window.location.search).get('gift') ?? '';
-  return /^[a-z0-9]{10}$/.test(code) ? code : null;
+  return FRIENDS && /^[a-z0-9]{10}$/.test(code) ? code : null;
 };
 export const openGift = (code) => ask('open', { code });
 /** Resolves to null when it arrived. */

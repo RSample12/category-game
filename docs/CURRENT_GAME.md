@@ -16,6 +16,8 @@ A Duel for 2 players with a phone each. Pick a category, tap **Online**, then **
 
 ## Your own categories
 
+**Off for the first launch** (`docs/LAUNCH.md`): Community, Send to a friend, Friends and Reporting below, and the person button on Home. Signing in is only at the bottom of Yours.
+
 - **See all** has two tabs. **Ours** is the A to Z list. **Yours** has "Make a category", the ones you made, and the ones you saved with the heart in a category's top corner.
 - Making one: name (20 characters), color, picture, then cards. 12 to 21 cards, 22 characters each, no word over 13 letters, no doubles. A pasted list (lines or commas) adds many at once.
 - Everything is kept as you type. With fewer than 12 cards it shows as "Not finished" and can't be played.

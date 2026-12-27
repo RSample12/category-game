@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from 'react';
 import { askAsMe, askAnyone, getMe, sync, watchAccount } from './account.js';
+import { FRIENDS } from './features.js';
 import { fullLink } from './site.js';
 
 /**
@@ -29,7 +30,7 @@ export const loadCircle = async () => take(await askAsMe('friends', {}));
 
 let known = false;
 watchAccount(() => {
-  const now = !!getMe()?.name;
+  const now = FRIENDS && !!getMe()?.name;
   if (now === known) return;
   known = now;
   if (now) loadCircle();
@@ -44,7 +45,7 @@ export async function inviteLink(fresh = false) {
 }
 export const inviteInUrl = () => {
   const code = new URLSearchParams(window.location.search).get('friend') ?? '';
-  return /^[a-z0-9]{10}$/.test(code) ? code : null;
+  return FRIENDS && /^[a-z0-9]{10}$/.test(code) ? code : null;
 };
 export const meet = (code) => askAnyone('meet', { code });
 /** These three resolve to null when it worked, or why not. */

@@ -1,3 +1,4 @@
+import { COMMUNITY } from './features.js';
 import { useSyncExternalStore } from 'react';
 import { setYours } from '../data/categories.js';
 import { EMPTY, MAX_MADE, cleanKeep, merge, stamp } from '../data/keep.js';
@@ -27,7 +28,7 @@ const BORROWED = 'guesswork:borrowed';
 const MAX_BORROWED = 3;
 let borrowed = [];
 try {
-  borrowed = JSON.parse(localStorage.getItem(BORROWED)).map(cleanOwn).filter(Boolean);
+  if (COMMUNITY) borrowed = JSON.parse(localStorage.getItem(BORROWED)).map(cleanOwn).filter(Boolean);
 } catch {
   /* none, or no storage */
 }
