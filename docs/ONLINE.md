@@ -44,6 +44,15 @@ Categories shared with everyone. `server/pool.js` has the rules, `server/check.j
 - The switch "Community sharing" on the owner's page stops new ones. It counts for test versions and the live game alike: they share the tables.
 - One played without saving is kept on the phone as "borrowed" (`src/lib/yours.js`, the last three), so a refresh finds it.
 
+## Counting games
+
+Vercel's free plan only records page views, so the function `count` keeps a number per day (UTC), mode, group size, category, and room or one phone, in the table `counts`. `server/counts.js` decides what may be counted; phones send it from `trackGame` in `src/lib/analytics.js`. Nothing about who played is saved, not even a scrambled address: the privacy page promises it.
+
+- `event` is `started`, `rematch` (also a new game) or `finished`. Only whole matches count, once each. In a room, one phone counts for everyone.
+- `test` is true for anything not played on the real addresses: previews, `vite preview`, the check scripts. There is one function for all of them.
+- To read it, in Supabase's SQL editor: `select mode, sum(n) from counts where not test and event = 'finished' group by 1 order by 2 desc`.
+- Deploy again (new commit in `index.ts`) after changing `counts.js`, modes or categories. A category it doesn't know is counted as `other`.
+
 ## Limits and reports
 
 - **`server/limits.js`** caps how often one connection may open or look for rooms, open links, sign in, sync and report. Counts are in the table `hits`, keyed by a scrambled address, and swept hourly. Moves in a game only meet a rough limit kept in memory. Over the limit, phones get `slow`. The dev server has no limits.
