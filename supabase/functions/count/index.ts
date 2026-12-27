@@ -1,8 +1,8 @@
 // Counts games for the owner: a number per day and kind of game. The rules are server/counts.js, fetched at one
 // fixed commit: see docs/ONLINE.md. Nothing about the phone that asks is saved.
 import { createClient } from 'jsr:@supabase/supabase-js@2.121.0';
-import { isTest, lineFor } from 'https://raw.githubusercontent.com/RSample12/category-game/6d87f88c1816464db48f329e398560758e9174db/server/counts.js';
-import { connectionOf, flood } from 'https://raw.githubusercontent.com/RSample12/category-game/6d87f88c1816464db48f329e398560758e9174db/server/limits.js';
+import { isTest, lineFor } from 'https://raw.githubusercontent.com/RSample12/category-game/703a06b30bba710089acf274e7684f9c9718781f/server/counts.js';
+import { connectionOf, flood } from 'https://raw.githubusercontent.com/RSample12/category-game/703a06b30bba710089acf274e7684f9c9718781f/server/limits.js';
 
 const KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
 const client = createClient(Deno.env.get('SUPABASE_URL')!, KEY, { auth: { persistSession: false } });
