@@ -51,7 +51,7 @@ function Rules() {
       <p><b>Last one standing:</b> guess right to knock a player out, then question the next one. For 3 or 4 players.</p>
       <p><b>First to solve:</b> the first right guess wins, even with 3 or 4 players.</p>
       <p><b>All against one:</b> you take turns holding the only secret. The others share one board, with the phone in the middle. Ask, rule out, and guess in the same turn if you dare: right is a point, wrong misses you a turn. Most points wins. For 3 or 4 players.</p>
-      <p><b>Online:</b> a phone each, for 2 players. Pick a category, tap Online and send your friend the link. Ask your questions out loud, in the same room or on a call.</p>
+      <p><b>Online:</b> a phone each, for 2 players. Pick a category, tap Online, then Host a room, and send your friend the link. Got a code from a friend? Tap Online, then Join a room. Ask your questions out loud, in the same room or on a call.</p>
       <div className="end">
         <ShareButton where="setup">Share the game</ShareButton>
       </div>

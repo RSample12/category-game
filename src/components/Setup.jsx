@@ -15,6 +15,7 @@ import { SoundButton } from './TopButtons.jsx';
 import Picker from './Picker.jsx';
 import Players from './Players.jsx';
 import Report from './Report.jsx';
+import Sheet from './Sheet.jsx';
 import { isPlayable } from '../data/own.js';
 import { useAccount } from '../lib/account.js';
 import { news, useCircle } from '../lib/friends.js';
@@ -55,14 +56,14 @@ function Title() {
 
 let greeted = false; // the Critters say hello once per page load, so again after every refresh
 
-/** The two ways to play. The same buttons under the deck and under a category's cards. */
-function Ways({ name, onPhone, onOnline }) {
+/** The two ways to play, under the deck and under a category's cards. With `asks`, Online opens a sheet first. */
+function Ways({ name, asks, onPhone, onOnline }) {
   return (
     <div className="pair">
       <button type="button" className="btn big" aria-label={`One phone, play ${name}`} onClick={onPhone}>
         <Icon of={DeviceMobile} /> One phone
       </button>
-      <button type="button" className="btn big mint" aria-label={`Online, play ${name}`} onClick={onOnline}>
+      <button type="button" className="btn big mint" aria-label={asks ? 'Online' : `Online, play ${name}`} aria-haspopup={asks && 'dialog'} onClick={onOnline}>
         <Icon of={UsersThree} /> Online
       </button>
     </div>
@@ -94,7 +95,7 @@ function Note({ onGift, onFriends }) {
   );
 }
 
-function Home({ s, deck, choose, open, ways, onInside, onRules, onRematch, onJoin, onAccount, onGift }) {
+function Home({ s, deck, choose, open, ways, onInside, onRules, onRematch, onAccount, onGift }) {
   const me = useAccount();
   const waiting = useCircle().gifts.length > 0 || me?.reports > 0;
   const [hello] = useState(!greeted);
@@ -141,16 +142,13 @@ function Home({ s, deck, choose, open, ways, onInside, onRules, onRematch, onJoi
       </section>
       <div className="foot dark">
         {ways}
-        <div className="quiet">
-          {s.last && getCategory(s.last.categoryId) && (
+        {s.last && getCategory(s.last.categoryId) && (
+          <div className="quiet">
             <button type="button" aria-label={`Rematch at ${getCategory(s.last.categoryId).name}`} onClick={onRematch}>
               <ArrowCounterClockwise className="icon" weight="bold" aria-hidden="true" /> Rematch
             </button>
-          )}
-          <button type="button" onClick={onJoin}>
-            <Icon of={SignIn} /> Join a room
-          </button>
-        </div>
+          </div>
+        )}
       </div>
     </div>
   );
@@ -170,6 +168,7 @@ export default function Setup({ s: state, send, onDeal, onRules, onRematch, onOn
   const [fresh, setFresh] = useState(false); // it couldn't be played before, so finishing it picks it
   const [view, setView] = useState(startFriends ? 'friends' : 'home');
   const [tab, setTab] = useState(null); // where the list opens, if not where it was
+  const [online, setOnline] = useState(false); // the sheet that asks: host or join?
   const [account, setAccount] = useState(null); // the account sheet: { why, id }
   const openAccount = (why) => {
     play('open');
@@ -210,16 +209,23 @@ export default function Setup({ s: state, send, onDeal, onRules, onRematch, onOn
     setFresh(!getCategory(id));
     open('make');
   };
-  const ways = (id) => (
+  const host = (id) => {
+    choose(id);
+    onOnline(id);
+  };
+  // Under a category's cards, Online hosts that category right away: joining would mean playing another one.
+  const ways = (id, asks) => (
     <Ways
+      asks={asks}
       name={getCategory(id).name}
       onPhone={() => {
         choose(id);
         open('players');
       }}
       onOnline={() => {
-        choose(id);
-        onOnline(id);
+        if (!asks) return host(id);
+        play('open');
+        setOnline(true);
       }}
     />
   );
@@ -241,13 +247,13 @@ export default function Setup({ s: state, send, onDeal, onRules, onRematch, onOn
       />
     );
   } else if (view === 'players') screen = <Players s={s} send={send} onBack={() => back(from)} onDeal={onDeal} />;
-  else screen = <Home s={s} deck={deck} choose={choose} open={open} ways={ways(s.categoryId)} onInside={() => look(s.categoryId)} onRules={onRules} onRematch={onRematch} onJoin={onJoin} onAccount={openAccount} onGift={onGift} />;
+  else screen = <Home s={s} deck={deck} choose={choose} open={open} ways={ways(s.categoryId, true)} onInside={() => look(s.categoryId)} onRules={onRules} onRematch={onRematch} onAccount={openAccount} onGift={onGift} />;
   return (
     <>
       <div
         ref={(el) => {
           ref.current = el;
-          if (el) el.inert = !!inside || !!account; // React 18 drops the attribute
+          if (el) el.inert = !!inside || !!account || online; // React 18 drops the attribute
         }}
         tabIndex={-1}
         className="view"
@@ -281,6 +287,22 @@ export default function Setup({ s: state, send, onDeal, onRules, onRematch, onOn
             </div>
           )}
         </Inside>
+      )}
+      {online && (
+        <Sheet title="Play online" onClose={() => { play('close'); setOnline(false); }}>
+          <p>Everyone uses their own phone.</p>
+          <div className="pair host-join">
+            <button type="button" className="btn big mint" onClick={() => host(s.categoryId)}>
+              <Icon of={UsersThree} /> Host a room
+            </button>
+            <button type="button" className="btn big plain" onClick={onJoin}>
+              <Icon of={SignIn} /> Join a room
+            </button>
+          </div>
+          <div className="quiet">
+            <button type="button" onClick={() => { play('close'); setOnline(false); }}>Not now</button>
+          </div>
+        </Sheet>
       )}
       {account?.why === 'report' && <Report code={getCategory(account.id).pool} send={flag} done="Done" onClose={() => { play('close'); setAccount(null); }} onDone={() => { play('close'); setAccount(null); setInside(null); }} />}
       {account && account.why !== 'report' && (

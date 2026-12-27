@@ -305,6 +305,8 @@ html:has(.home),body:has(.home),.home .fill{overscroll-behavior-y:auto}
 .slip .wrong{padding:8px 12px;border-radius:10px;background:#fff;color:#b3142e;font-weight:700}
 .slip .quiet{margin:-4px 0 -8px}
 .slip .write{text-align:center}
+.host-join .btn.big{flex-direction:column;gap:6px;min-height:112px;padding:10px 6px;font-size:20px}
+.host-join .btn.big .icon{width:40px;height:40px}
 .slip .btn.google{background:#fff;color:#1f1f1f;--lip:#b9aee6;font-size:20px}
 .slip .btn:disabled{opacity:.65}
 .monsters{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}

@@ -17,7 +17,9 @@ async function phone(browser, page) {
 
 async function open(page, name = 'Bo') {
   await page.goto('/');
-  await button(page, /^Online/).click();
+  await button(page, 'Online').click();
+  await snap(page, 'host-or-join');
+  await button(page, 'Host a room').click();
   await page.getByRole('textbox', { name: 'Your name' }).fill(name);
   await snap(page, 'name');
   await button(page, 'Open the room').click();
@@ -125,6 +127,10 @@ test('joining by code, a full room, a wrong code, and a room that closed', async
   const room = await open(bo);
   const sam = await phone(browser, bo);
   await sam.goto('/');
+  await button(sam, 'Online').click();
+  await button(sam, 'Not now').click();
+  await expect(sam.getByRole('dialog')).toHaveCount(0);
+  await button(sam, 'Online').click();
   await button(sam, 'Join a room').click();
   const box = sam.getByRole('textbox', { name: /^Room code/ });
   await box.fill('QQQQ');
