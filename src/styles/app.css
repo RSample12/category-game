@@ -642,7 +642,7 @@ a.step:active{transform:translateY(3px);box-shadow:0 1px 0 0 var(--shadow)}
 .option.plain{background:var(--night);box-shadow:none}
 .who .btn{min-height:44px;margin-top:6px;padding:0 14px;font-size:15px}
 .standings{margin:0 16px;padding:14px 16px;border-radius:16px;background:var(--panel)}
-.tip .btn{flex:none;min-height:44px;padding:0 14px;font-size:15px}
+.tip .btn{flex:none;width:auto;min-height:44px;padding:0 14px;font-size:15px}
 .btn.big:disabled{background:var(--button);color:#cfc4f2;--lip:var(--shadow);font-size:18px}
 .invite{--y:32dvh}
 .invite .fill{display:flex;flex-direction:column;align-items:center;gap:0;padding:0 16px 12px;text-align:center}

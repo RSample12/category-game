@@ -56,7 +56,7 @@ Categories shared with everyone. `server/pool.js` has the rules, `server/check.j
 
 ## Deploying the room server
 
-It does not deploy with Vercel. `supabase/functions/rooms/index.ts` imports the logic from GitHub at a fixed commit. After changing `server/rooms.js`, `limits.js`, `engine.js`, `categories.js` or `own.js`: push, put the new commit in `index.ts`, and deploy the function (JWT check off: seats prove themselves with the room's token). Then `npm run build && node scripts/online-check.mjs` plays a game against the real server. **New or renamed categories need this too**, or online games of them fail.
+It does not deploy with Vercel. `supabase/functions/rooms/index.ts` imports the logic from GitHub at a fixed commit. After changing `server/rooms.js`, `limits.js`, `engine.js`, `categories.js` or `own.js`: push, put the new commit in `index.ts`, and deploy the function (JWT check off: seats prove themselves with the room's token). Then `npm run build && node scripts/online-check.mjs` plays a game against the real server, and `online-check-3.mjs` one with three phones, a clock and a phone that goes away. **New or renamed categories need this too**, or online games of them fail.
 
 **Test versions have their own function**, `rooms-preview`: same code, same table. Vercel previews are built to use it (`vite.config.js`), so a branch can change the server without touching live games. Deploy a branch's `index.ts` there first. When shipping, deploy it as `rooms` *before* merging: new servers understand old phones, not the other way around. To check the preview server: `VITE_ROOMS=rooms-preview npm run build && node scripts/online-check.mjs`.
 

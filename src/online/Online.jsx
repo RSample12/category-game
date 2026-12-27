@@ -612,7 +612,7 @@ function TheirTurn({ room, here, move, tools, onOut }) {
       </header>
       <div className="controls">
         <p className="news" role="status">{said}</p>
-        <div className={cx('tip', !away && !!mine && them.name.length > 8 && 'long')}>
+        <div className={cx('tip', (away ?? them).name.length > 8 && 'long')}>
           {away ? (
             <Away player={away} room={room} onOut={onOut} />
           ) : (

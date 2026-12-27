@@ -62,7 +62,7 @@ try {
   await bo.waitForTimeout(10000);
   console.log('requests in 10 idle seconds:', bo.calls - at);
   await priya.close();
-  await took('Bo sees Priya is away', () => bo.getByText('Their phone is away').waitFor({ timeout: 60000 }));
+  await took('Bo sees Priya is away', () => bo.getByText(/Priya’s phone is away/).waitFor({ timeout: 60000 }));
   await button(bo, /^Home/).click();
   await button(bo, 'Leave and go home').click();
   await bo.waitForTimeout(1500);
