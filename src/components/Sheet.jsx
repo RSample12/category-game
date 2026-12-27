@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef } from 'react';
 
-/** Slides up over the screen. Tapping beside it or Escape closes it; what's behind must be inert. */
-export default function Sheet({ title, onClose, children }) {
+/** Slides up over the screen. `above` goes over the title. Tapping beside it or Escape closes it; what's behind must be inert. */
+export default function Sheet({ title, above, onClose, children }) {
   const id = useId();
   const box = useRef(null);
   const close = useRef(onClose);
@@ -23,6 +23,7 @@ export default function Sheet({ title, onClose, children }) {
   return (
     <div className="over-all" onClick={(e) => e.target === e.currentTarget && onClose()}>
       <div className="slip" role="dialog" aria-modal="true" aria-labelledby={id} tabIndex={-1} ref={box}>
+        {above}
         <h2 id={id}>{title}</h2>
         {children}
       </div>

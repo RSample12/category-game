@@ -81,6 +81,7 @@ test('an invite, a category sent both ways, then removed', async ({ browser }, i
   await button(bo, /^See all/).click();
   await button(bo, 'Yours').click();
   await button(bo, /^Our Family/).click();
+  await button(bo, 'Share').click();
   await button(bo, 'Send to a friend').click();
   await expect(button(bo, 'Send a link instead')).toBeEnabled();
   await button(bo, 'Send to Priya').click();

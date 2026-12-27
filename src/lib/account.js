@@ -58,9 +58,9 @@ export function prepare() {
   return google;
 }
 
-async function ask(op, body, token) {
+async function ask(op, body, token, wait = 12000) {
   const stop = new AbortController();
-  const t = setTimeout(() => stop.abort(), 12000);
+  const t = setTimeout(() => stop.abort(), wait);
   try {
     const res = await fetch(LOCAL ? '/__people' : `${SITE}/functions/v1/${PEOPLE}`, {
       method: 'POST',
@@ -78,7 +78,7 @@ async function ask(op, body, token) {
 /** For what needs no account. */
 export const askAnyone = (op, body) => ask(op, body);
 /** Asks as whoever is signed in. If the account is gone, this phone goes back to keeping its own. */
-export async function askAsMe(op, body) {
+export async function askAsMe(op, body, wait) {
   let token;
   try {
     const g = await prepare();
@@ -86,7 +86,7 @@ export async function askAsMe(op, body) {
   } catch {
     return { error: 'offline' };
   }
-  const answer = token ? await ask(op, body, token) : { error: 'who' };
+  const answer = token ? await ask(op, body, token, wait) : { error: 'who' };
   if (answer.error === 'who' || answer.error === 'gone') setMe(null);
   return answer;
 }
@@ -175,13 +175,7 @@ export const openGift = (code) => ask('open', { code });
 /** Resolves to null when it arrived. */
 export const reportGift = async (code, reason) => (await ask('report', { code, reason })).error ?? null;
 
-/** The owner's: every reported link, and what to do with one. Both resolve to { reports } or { error }. */
-const reports = async (op, body) => {
-  const answer = await askAsMe(op, body);
-  if (answer.reports && me) setMe({ ...me, reports: answer.reports.length });
-  return answer;
-};
-export const getReports = () => reports('reports', {});
-export const review = (code, down) => reports('review', { code, down });
+/** How many things the owner still has to look at (lib/community.js). */
+export const setReports = (n) => me && setMe({ ...me, reports: n });
 
 if (me) sync();

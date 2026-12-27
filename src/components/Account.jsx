@@ -9,9 +9,11 @@ import { trackEvent } from '../lib/analytics.js';
 import { play } from '../lib/sound.js';
 import Critter from './Critter.jsx';
 import Icon from './Icon.jsx';
-import { Reports } from './Report.jsx';
+import Checks from './Checks.jsx';
+import { GoPublic, Share } from './Share.jsx';
 import Sheet from './Sheet.jsx';
 import { SendList } from './Friends.jsx';
+import { getMade } from '../lib/yours.js';
 import { useCircle } from '../lib/friends.js';
 import { EMAIL } from '../lib/contact.js';
 
@@ -52,8 +54,8 @@ function SignIn({ why, onClose }) {
   const [busy, setBusy] = useState(false);
   const google = useGoogle(setError);
   return (
-    <Sheet title={why === 'send' ? 'Send it to a friend' : why === 'friend' ? 'Sign in to be friends' : 'Keep them safe'} onClose={onClose}>
-      <p>{why === 'send' ? 'Sign in and your category gets a link. Your friend can open it without signing in.' : why === 'friend' ? 'So the game knows who to send things to. It’s one tap.' : 'Your categories will be waiting on any phone you sign in on. You can send them to friends, too.'}</p>
+    <Sheet title={why === 'send' ? 'Send it to a friend' : why === 'public' ? 'Share it with everyone' : why === 'friend' ? 'Sign in to be friends' : 'Keep them safe'} onClose={onClose}>
+      <p>{why === 'public' ? 'Sign in first, so it stays yours to change or take down. Others only see the player name you pick.' : why === 'send' ? 'Sign in and your category gets a link. Your friend can open it without signing in.' : why === 'friend' ? 'So the game knows who to send things to. It’s one tap.' : 'Your categories will be waiting on any phone you sign in on. You can send them to friends, too.'}</p>
       <button
         type="button"
         className="btn big google"
@@ -121,7 +123,7 @@ function Name({ me, onClose, onSaved, onDelete, onReports }) {
       </form>
       {!isNew && (
         <>
-          {me.reports !== undefined && <button type="button" className={me.reports ? 'btn mint' : 'btn'} onClick={onReports}>{me.reports ? `Reports to check: ${me.reports}` : 'Reports: none'}</button>}
+          {me.reports !== undefined && <button type="button" className={me.reports ? 'btn mint' : 'btn'} onClick={onReports}>{me.reports ? `To check: ${me.reports}` : 'To check: nothing'}</button>}
           <p className="small">Signing out takes your categories off this phone. They stay in your account.</p>
           <div className="quiet">
             <button type="button" disabled={busy} onClick={() => during(signOut, () => { play('close'); onClose(); })}>
@@ -143,7 +145,7 @@ function Delete({ onClose, onDone }) {
   const google = useGoogle(setError);
   return (
     <Sheet title="Delete your account?" onClose={onClose}>
-      <p>Your name, your friends, your account’s copy of your categories and every link you sent are deleted for good. This phone keeps its own copy.</p>
+      <p>Your name, your friends, what you shared with everyone, your account’s copy of your categories and every link you sent are deleted for good. This phone keeps its own copy.</p>
       <p>Google will ask you to sign in once more, to make sure it’s you.</p>
       <button type="button" className="btn big" onClick={onClose}>Keep my account</button>
       <button
@@ -204,16 +206,22 @@ function Send({ id, onClose }) {
   );
 }
 
-/** Everything about the account, one step at a time. `why`: 'keep', 'me', 'friend' (from an invite), or 'send' with a category's id. */
-export default function Account({ why, id, onClose }) {
+/**
+ * Everything about the account, one step at a time. `start`: 'keep', 'me', 'friend' (from an invite), or with a
+ * category's id: 'share' (with who?), 'send' (to a friend) or 'public' (with everyone).
+ */
+export default function Account({ why: start, id, onClose, onChange, onSee }) {
+  const [why, setWhy] = useState(start);
   const me = useAccount();
   const [deleting, setDeleting] = useState(false);
   const [checking, setChecking] = useState(false);
-  if (checking && me) return <Reports onClose={() => setChecking(false)} />;
+  if (checking && me) return <Checks onClose={() => setChecking(false)} />;
   if (deleting) return <Delete key="delete" onClose={() => setDeleting(false)} onDone={onClose} />;
+  if (why === 'share' && getMade(id)) return <Share key="share" id={id} onSend={() => { play('open'); setWhy('send'); }} onPublic={() => { play('open'); setWhy('public'); }} onClose={onClose} />;
   if (!me) return <SignIn key="in" why={why} onClose={onClose} />;
-  if (!me.name || why === 'me') return <Name key="name" me={me} onClose={onClose} onSaved={() => { play('select'); if (why !== 'send') onClose(); }} onDelete={() => setDeleting(true)} onReports={() => { play('open'); setChecking(true); }} />;
+  if (!me.name || why === 'me') return <Name key="name" me={me} onClose={onClose} onSaved={() => { play('select'); if (why !== 'send' && why !== 'public') onClose(); }} onDelete={() => setDeleting(true)} onReports={() => { play('open'); setChecking(true); }} />;
   if (why === 'send' && getCategory(id)) return <Send key="send" id={id} onClose={onClose} />;
+  if (why === 'public' && getMade(id)) return <GoPublic key="public" id={id} onChange={onChange} onSee={onSee} onClose={onClose} />;
   return <Closed onClose={onClose} />;
 }
 /** Nothing left to do. */

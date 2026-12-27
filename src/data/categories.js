@@ -440,9 +440,13 @@ export const DEFAULT_CATEGORY_ID = 'dogs';
  * keeps earlier ones until it leaves the room, because answers can arrive out of order.
  */
 let yours = new Map();
+let pooled = new Map(); // from the community, while looking around in it (lib/community.js)
 let lent = new Map();
 export const setYours = (list) => {
   yours = new Map(list.map((own) => [own.id, toCategory(own)]));
+};
+export const showPool = (list) => {
+  pooled = new Map(list.map((own) => [own.id, toCategory(own)]));
 };
 export const lend = (own, keep = false) => {
   if (!keep) lent = new Map();
@@ -450,7 +454,7 @@ export const lend = (own, keep = false) => {
 };
 
 export const isOurs = (id) => CATEGORIES.some((c) => c.id === id);
-export const getCategory = (id) => CATEGORIES.find((c) => c.id === id) ?? lent.get(id) ?? yours.get(id);
+export const getCategory = (id) => CATEGORIES.find((c) => c.id === id) ?? lent.get(id) ?? yours.get(id) ?? pooled.get(id);
 /** What analytics may know: never anything about a category somebody made. */
 export const publicId = (id) => (isOurs(id) ? id : 'own');
 export const getItem = (categoryId, itemId) =>

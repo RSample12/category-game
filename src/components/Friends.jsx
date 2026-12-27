@@ -232,7 +232,7 @@ export default function Friends({ onBack, onAccount, onGift, onMake }) {
           <div className="mine">
             <Critter p={me.monster} />
             <span className="two"><b>{me.name}</b><span>That’s you</span></span>
-            <button type="button" className={cx('btn', me.reports > 0 && 'mint')} onClick={() => onAccount('me')}>{me.reports > 0 ? `Reports: ${me.reports}` : 'Account'}</button>
+            <button type="button" className={cx('btn', me.reports > 0 && 'mint')} onClick={() => onAccount('me')}>{me.reports > 0 ? `To check: ${me.reports}` : 'Account'}</button>
           </div>
           <button type="button" className="btn tall mint" onClick={() => open('add')}>
             <Plus className="icon" weight="bold" aria-hidden="true" /> Add a friend

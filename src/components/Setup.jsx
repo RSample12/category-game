@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowCounterClockwise, BookOpen, CaretRight, DeviceMobile, PaperPlaneTilt, PencilSimple, Shuffle, User, SignIn, UsersThree } from '@phosphor-icons/react';
+import { ArrowCounterClockwise, BookOpen, CaretRight, DeviceMobile, Flag, PencilSimple, ShareNetwork, Shuffle, User, SignIn, UsersThree } from '@phosphor-icons/react';
 import { A_TO_Z, DEFAULT_CATEGORY_ID, getCategory } from '../data/categories.js';
 import { play } from '../lib/sound.js';
 import { usePull } from '../lib/usePull.js';
@@ -14,10 +14,12 @@ import { cx } from './shared.jsx';
 import { SoundButton } from './TopButtons.jsx';
 import Picker from './Picker.jsx';
 import Players from './Players.jsx';
+import Report from './Report.jsx';
 import { isPlayable } from '../data/own.js';
 import { useAccount } from '../lib/account.js';
 import { news, useCircle } from '../lib/friends.js';
-import { getMade, useYours } from '../lib/yours.js';
+import { borrowIfNeeded, flag } from '../lib/community.js';
+import { getBorrowed, getMade, useYours } from '../lib/yours.js';
 
 /** Any of these categories but the one just seen. */
 function surprise(cards, currentId) {
@@ -25,13 +27,15 @@ function surprise(cards, currentId) {
   return others[Math.floor(Math.random() * others.length)].id;
 }
 
-/** The deck on Home: what you made, what you saved, then everything else from A to Z. */
+/** The deck on Home: what you made, what you saved, what you last played from the community, then everything else from A to Z. */
 function useDeck() {
-  const { made, saved } = useYours();
+  const yours = useYours();
   return useMemo(() => {
+    const { made, saved } = yours;
     const first = [...made.filter(isPlayable).map((c) => c.id), ...saved].map(getCategory);
-    return { cards: [...first, ...A_TO_Z.filter((c) => !first.includes(c))], kept: first.length };
-  }, [made, saved]);
+    const others = getBorrowed().map((c) => getCategory(c.id)).filter((c) => !first.includes(c));
+    return { cards: [...first, ...others, ...A_TO_Z.filter((c) => !first.includes(c))], kept: first.length };
+  }, [yours]);
 }
 
 /** The game's name, one letter to a card. With `.hello` on the screen the "o" turns over from a "?". */
@@ -165,7 +169,7 @@ export default function Setup({ s: state, send, onDeal, onRules, onRematch, onOn
   const [making, setMaking] = useState(null); // the category being changed, or null for a new one
   const [fresh, setFresh] = useState(false); // it couldn't be played before, so finishing it picks it
   const [view, setView] = useState(startFriends ? 'friends' : 'home');
-  const [made, setMade] = useState(false); // back from making one: the list opens at Yours
+  const [tab, setTab] = useState(null); // where the list opens, if not where it was
   const [account, setAccount] = useState(null); // the account sheet: { why, id }
   const openAccount = (why) => {
     play('open');
@@ -182,7 +186,7 @@ export default function Setup({ s: state, send, onDeal, onRules, onRematch, onOn
   const open = (next) => {
     play('open');
     if (next === 'players') setFrom(view);
-    setMade(next === 'make');
+    setTab(next === 'make' ? 'yours' : null);
     if (next === 'list') setSeen(null);
     setView(next);
     setInside(null);
@@ -191,7 +195,10 @@ export default function Setup({ s: state, send, onDeal, onRules, onRematch, onOn
     play('close');
     setView(to);
   };
-  const choose = (id) => send({ type: 'SET_CATEGORY', id });
+  const choose = (id) => {
+    borrowIfNeeded(id);
+    send({ type: 'SET_CATEGORY', id });
+  };
 
   const look = (id) => {
     play('open');
@@ -217,8 +224,9 @@ export default function Setup({ s: state, send, onDeal, onRules, onRematch, onOn
     />
   );
 
+  const isMine = getMade(inside) && !getMade(inside).from;
   let screen;
-  if (view === 'list') screen = <Picker start={seen} surprise={() => surprise(deck.cards, seen)} onBack={() => back()} onOpen={look} onMake={make} onAccount={openAccount} startYours={made} />;
+  if (view === 'list') screen = <Picker key={tab} start={seen} surprise={() => surprise(deck.cards, seen)} onBack={() => back()} onOpen={look} onMake={make} onAccount={openAccount} startTab={tab} />;
   else if (view === 'friends') screen = <Friends onBack={() => back()} onAccount={openAccount} onGift={onGift} onMake={() => make(null)} />;
   else if (view === 'make') {
     screen = (
@@ -256,19 +264,37 @@ export default function Setup({ s: state, send, onDeal, onRules, onRematch, onOn
           }}
         >
           {ways(inside)}
-          {getMade(inside) && !getMade(inside).from && (
+          {isMine ? (
             <div className="quiet">
-              <button type="button" onClick={() => { play('open'); setAccount({ why: 'send', id: inside }); }}>
-                <Icon of={PaperPlaneTilt} /> Send to a friend
+              <button type="button" onClick={() => { play('open'); setAccount({ why: 'share', id: inside }); }}>
+                <Icon of={ShareNetwork} /> Share
               </button>
               <button type="button" aria-label={`Change ${getCategory(inside).name}`} onClick={() => make(inside)}>
                 <Icon of={PencilSimple} /> Change
               </button>
             </div>
+          ) : getCategory(inside).pool && (
+            <div className="quiet">
+              <button type="button" onClick={() => { play('open'); setAccount({ why: 'report', id: inside }); }}>
+                <Icon of={Flag} /> Report
+              </button>
+            </div>
           )}
         </Inside>
       )}
-      {account && <Account {...account} onClose={() => { play('close'); setAccount(null); }} />}
+      {account?.why === 'report' && <Report code={getCategory(account.id).pool} send={flag} done="Done" onClose={() => { play('close'); setAccount(null); }} onDone={() => { play('close'); setAccount(null); setInside(null); }} />}
+      {account && account.why !== 'report' && (
+        <Account
+          {...account}
+          onClose={() => { play('close'); setAccount(null); }}
+          onChange={(id) => { setAccount(null); make(id); }}
+          onSee={() => {
+            setAccount(null);
+            open('list');
+            setTab('community');
+          }}
+        />
+      )}
     </>
   );
 }

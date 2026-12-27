@@ -8,7 +8,7 @@ import { cleanOwn } from './own.js';
  * whoever touched it last is right. The server uses this too, so nothing here may depend on a browser.
  */
 export const EMPTY = { made: [], saved: [], at: {} };
-export const MAX_MADE = 100;
+export const MAX_MADE = 200;
 const MAX_IDS = 1000;
 const OLD = 1; // kept before times were noted
 

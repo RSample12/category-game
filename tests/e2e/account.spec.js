@@ -41,6 +41,7 @@ test('sign in to send a category; the friend keeps it without signing in', async
   await snap(bo, 'yours-out');
   await button(bo, /^Our Family/).click();
   await snap(bo, 'inside');
+  await button(bo, 'Share').click();
   await button(bo, 'Send to a friend').click();
   await snap(bo, 'sign-in');
   await bo.evaluate(() => { window.realWho = window.devWho; window.devWho = 'blocked'; });
@@ -81,7 +82,7 @@ test('sign in to send a category; the friend keeps it without signing in', async
   await expect(priya.getByText('12 cards, from Bo')).toBeVisible();
   await snap(priya, 'yours-friend');
   await button(priya, /^Our Family/).click();
-  await expect(button(priya, 'Send to a friend')).toHaveCount(0); // not hers to send or change
+  await expect(button(priya, 'Share')).toHaveCount(0); // not hers to send or change
   await button(priya.getByRole('dialog'), 'Back').click();
   await button(priya, 'Save Our Family').click(); // the heart takes it away, and gives it back
   await button(priya, /^Our Family/).click();
@@ -179,6 +180,7 @@ test('reporting a link, and the owner taking it down', async ({ browser }, info)
   await bo.goto('/');
   await openYours(bo);
   await button(bo, /^Bad/).click();
+  await button(bo, 'Share').click();
   await button(bo, 'Send to a friend').click();
   await button(bo, 'Continue with Google').click();
   await bo.getByRole('textbox', { name: 'Your name' }).fill('Bo');
@@ -206,21 +208,13 @@ test('reporting a link, and the owner taking it down', async ({ browser }, info)
   await button(owner, 'Done').click();
   await snap(owner, 'owner-home');
   await button(owner, 'Friends and account, something new').click();
-  await button(owner, /^Reports: /).click();
+  await button(owner, /^To check: \d/).click();
   await snap(owner, 'owner-account');
-  await button(owner, /^Reports to check/).click();
-  const mine = owner.getByRole('heading', { name: `Bad ${id.slice(-6)}` });
-  await expect(async () => {
-    // The other screen size may be running this too, and its report can be first: look again later.
-    if (await button(owner, 'Later').isVisible() && !(await mine.isVisible())) {
-      await button(owner, 'Later').click();
-      await button(owner, /^Reports to check/).click();
-    }
-    await expect(mine).toBeVisible({ timeout: 1000 });
-  }).toPass({ timeout: 20000 });
-  await expect(owner.getByRole('dialog')).toContainText('Mean or hateful');
+  await button(owner.getByRole('dialog'), /^To check: \d/).click();
+  const mine = owner.getByRole('listitem', { name: `Bad ${id.slice(-6)}` });
+  await expect(mine).toContainText('1 person said: mean or hateful');
   await snap(owner, 'owner-report');
-  await button(owner, 'Take the link down').click();
+  await button(mine, 'Take it down').click();
   await expect(mine).toHaveCount(0);
 
   await priya.goto(url);
@@ -228,6 +222,7 @@ test('reporting a link, and the owner taking it down', async ({ browser }, info)
   await bo.reload();
   await openYours(bo);
   await button(bo, /^Bad/).click();
+  await button(bo, 'Share').click();
   await button(bo, 'Send to a friend').click();
   await expect(button(bo, 'Link is off')).toBeDisabled();
   await snap(bo, 'link-off');
@@ -262,6 +257,7 @@ test('account sheets fit the smallest phone', async ({ browser }, info) => {
   await openYours(page);
   await check('yours');
   await button(page, /^WWW/).click();
+  await button(page, 'Share').click();
   await button(page, 'Send to a friend').click();
   await check('sign in');
   await button(page, 'Continue with Google').click();

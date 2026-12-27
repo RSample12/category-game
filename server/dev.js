@@ -10,6 +10,7 @@ export function memoryDb() {
     insert: async (code, data) => !rows.has(code) && !!rows.set(code, copy({ v: 1, data })),
     update: async (code, v, data) => rows.get(code)?.v === v && !!rows.set(code, copy({ v: v + 1, data })),
     remove: async (code) => rows.delete(code),
+    all: async () => [...rows].map(([key, row]) => ({ key, ...copy(row) })),
   };
 }
 
@@ -22,6 +23,16 @@ export function memoryPeople() {
   let pairs = []; // { uid, friend, key }
   let blocks = [];
   let sends = []; // { uid, sender, code }
+  const pool = new Map();
+  let saves = []; // { code, who }
+  let flags = []; // { code, who, reason }
+  const settings = new Map();
+  const rows = () => [...pool.values()].map((r) => JSON.parse(JSON.stringify(r)));
+  const drop = (code) => {
+    pool.delete(code);
+    saves = saves.filter((x) => x.code !== code);
+    flags = flags.filter((x) => x.code !== code);
+  };
   const linkFor = async (uid, own) => [...links].find(([, l]) => l.uid === uid && l.own === own)?.[0] ?? null;
   return {
     person: people.get,
@@ -31,6 +42,7 @@ export function memoryPeople() {
       await people.remove(uid);
       for (const [code, l] of links) if (l.uid === uid) links.delete(code);
       reports = reports.filter((r) => links.has(r.code));
+      for (const r of rows()) if (r.uid === uid) drop(r.code);
       invites.delete(uid);
       pairs = pairs.filter((x) => x.uid !== uid && x.friend !== uid);
       blocks = blocks.filter((x) => x.uid !== uid && x.other !== uid);
@@ -63,6 +75,37 @@ export function memoryPeople() {
     got: async (uid, code) => {
       sends = sends.filter((x) => !(x.uid === uid && x.code === code));
     },
+    poolGet: async (code) => rows().find((r) => r.code === code) ?? null,
+    poolFor: async (uid, own) => rows().find((r) => r.uid === uid && r.own === own) ?? null,
+    poolOf: async (uid) => rows().filter((r) => r.uid === uid),
+    poolAdd: async (row) => !rows().some((r) => r.uid === row.uid && r.own === row.own) && !!pool.set(row.code, { find: '', same: '', ...row }),
+    poolSet: async (code, v, changes) => pool.get(code)?.v === v && !!pool.set(code, { ...pool.get(code), ...changes, v: v + 1, at: pool.get(code).at ?? (changes.live && Date.now()) }),
+    poolDrop: async (code) => drop(code),
+    poolCopied: async (same, code) => rows().some((r) => r.live && r.same === same && r.code !== code),
+    poolList: async ({ sort, q, from, count }) =>
+      rows()
+        .filter((r) => r.live && !r.hidden && !r.down && (q ? r.find.includes(q) : sort === 'new' || r.saves >= POPULAR))
+        .sort((a, b) => (sort === 'popular' || q ? b.saves - a.saves : 0) || b.at - a.at)
+        .slice(from, from + count),
+    poolSave: async (code, who, on) => {
+      saves = saves.filter((x) => !(x.code === code && x.who === who));
+      if (on) saves.push({ code, who });
+      if (pool.has(code)) pool.get(code).saves = saves.filter((x) => x.code === code).length;
+    },
+    poolFlag: async (code, who, reason) => {
+      if (!flags.some((x) => x.code === code && x.who === who)) flags.push({ code, who, reason });
+      return flags.filter((x) => x.code === code).length;
+    },
+    poolUnflag: async (code) => {
+      flags = flags.filter((x) => x.code !== code);
+    },
+    poolChecks: async () => ({
+      unsure: rows().filter((r) => r.state === 'checking' && !r.down),
+      flagged: rows().map((r) => ({ ...r, reasons: flags.filter((x) => x.code === r.code).map((x) => x.reason) })).filter((r) => r.live && r.reasons.length),
+    }),
+    stopped: async () => (await people.all()).filter((p) => p.data.noshare).map((p) => ({ uid: p.key, name: p.data.name })),
+    setting: async (key) => settings.get(key),
+    setSetting: async (key, value) => void settings.set(key, value),
     link: async (code) => (links.has(code) ? { ...links.get(code), reports: reports.filter((r) => r.code === code).length } : null),
     linkFor,
     addLink: async (code, uid, own) => !links.has(code) && !(await linkFor(uid, own)) && !!links.set(code, { uid, own, down: false }),
@@ -76,6 +119,15 @@ export function memoryPeople() {
     },
   };
 }
+
+/** Saved by this many people before it can show under Popular. The real one is in supabase/functions/people. */
+const POPULAR = 3;
+/** Stands in for the computer that reads what people share: a card says what it should think. */
+export const devCheck = async ({ cards }) => {
+  const card = cards.find((c) => /^(Not ok|Unsure|Broken)/.test(c));
+  if (card?.startsWith('Broken')) throw new Error('no checker');
+  return { verdict: !card ? 'fine' : card.startsWith('Not ok') ? 'no' : 'unsure', why: card ? 'private' : 'other', card: card ?? '', note: card ? 'Could be somebody they know.' : '' };
+};
 
 /** Vite: answers /__rooms and /__people the way the real servers would. */
 export const devRooms = {
@@ -95,7 +147,7 @@ export const devRooms = {
     // No limits here: the tests are one very busy connection. The owner is anybody signed in as "owner…".
     serve('/__people', (body) => {
       const uid = body?.token?.match(/^dev:(\w+)$/)?.[1] ?? null;
-      return handlePeople(body, { uid, who: 'dev', owner: !!uid?.startsWith('owner'), db: people });
+      return handlePeople(body, { uid, who: 'dev', owner: !!uid?.startsWith('owner'), db: people, check: devCheck });
     });
   },
 };

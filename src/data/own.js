@@ -1,6 +1,6 @@
 /**
  * Categories people make themselves. Kept small, the way they are stored and sent to a room:
- *   { id: 'own-…', name, color, icon, cards: [names], from?: the friend who made it }
+ *   { id: 'own-…', name, color, icon, cards: [names], from?: whoever made it, pool?: its code in the community }
  * `toCategory` turns that into the same shape as the game's own (see categories.js).
  * The room server uses this too, so nothing here may depend on a browser.
  */
@@ -62,16 +62,21 @@ export function cleanOwn(x) {
     icon: /^[a-z]{2,20}$/.test(x.icon) ? x.icon : 'cake',
     cards,
     ...(from && { from }),
+    ...(from && /^[a-z0-9]{10}$/.test(x.pool) && { pool: x.pool }),
   };
 }
 
-export const toCategory = ({ id, name, color, icon, cards, from }) => ({
+export const toCategory = ({ id, name, color, icon, cards, from, pool }) => ({
   id,
   name: name || 'No name yet',
-  blurb: from ? `From ${from}` : 'Made by you',
+  blurb: pool ? `By ${from}` : from ? `From ${from}` : 'Made by you',
   themes: [color],
   icon,
   own: true,
   from,
+  pool,
   items: cards.map((card, i) => ({ id: `${id}-${i}`, name: card })),
 });
+
+/** Everything about a category that others see, as one text: two with the same mark look the same. */
+export const mark = ({ name, color, icon, from, cards }) => [name, color, icon, from, ...cards].join('\n');

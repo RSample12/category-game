@@ -36,7 +36,12 @@ function Rules() {
       <h2>Your own categories</h2>
       <p>Tap See all, then Yours, to make one with 12 to 21 cards. Tap the heart on any category to keep it there too. Both come first when you swipe on Home.</p>
       <p>They’re kept on this phone only, so clearing your browser’s data for this site deletes them. Sign in with Google (the person button on Home) to have them on any phone.</p>
-      <p>To send one you made, open it and tap Send to a friend. They don’t need to sign in.</p>
+      <p>To send one you made, open it and tap Share, then Send to a friend. They don’t need to sign in.</p>
+      <h2>The community</h2>
+      <p>Tap See all, then Community, to play what other people made. Tap a heart to keep one in Yours.</p>
+      <p>To add your own, open it, tap Share, then Share with everyone. You sign in first. It’s checked before anyone sees it, most in a few seconds. You can take it down anytime. If you change your cards, share again so everyone gets the new ones.</p>
+      <p>By sharing with everyone you agree to keep it fine for all ages: nothing mean, sexual or violent, no names of people you know, no phone numbers, addresses or links, and nothing copied from someone else’s category. We can take down what breaks these rules, and stop people who keep breaking them.</p>
+      <p>See one that isn’t OK? Open it and tap Report.</p>
       <h2>Friends</h2>
       <p>Tap your monster at the top of Home, then Add a friend, and send them your invite link. Once you’re friends, you can send each other categories in one tap. You both need to be signed in. You can remove or block anyone, and they aren’t told.</p>
       <p>Got one that isn’t OK? Tap the flag on the page its link opens. We check every report and take down what’s mean, sexual or private.</p>
@@ -83,6 +88,10 @@ function Privacy() {
       <p>When you send a category, anyone with its link can see its cards and the name and monster you picked. The link stops working when you delete the category or your account.</p>
       <p>To delete your account, tap your monster at the top of Home, then Account, then Delete account. That removes everything above from both places right away, though backups may take a few weeks to clear.</p>
       <p>Accounts aren’t meant for children under 13.</p>
+      <h2>If you share with everyone</h2>
+      <p>Anyone can then see that category and the player name you picked. Others can keep a copy, which stays with them when you take yours down.</p>
+      <p>Before that, a computer reads it: the category’s name, its cards and your player name go to an AI model by Anthropic, through Vercel’s AI Gateway. Nothing else about you goes along. If the AI isn’t sure, or doesn’t answer, one of us reads it. We keep the answer with your category. It all goes when you take it down or delete your account, unless it was reported and we still have to look.</p>
+      <p>When someone saves or reports a category in the community, we keep a scrambled code of their internet connection with it, so one person counts once.</p>
       <h2>If you add friends</h2>
       <p>Our server also keeps who your friends are, your invite link, who you blocked, and which categories are waiting for you. Friends only see the name and monster you picked and what you send them. Anyone with your invite link sees your name and monster too. All of it goes when you delete your account.</p>
       <h2>If you report a category</h2>
@@ -90,7 +99,7 @@ function Privacy() {
       <h2>When you play online</h2>
       <p>Two phones need somewhere to meet, so a room is kept on a server run by Supabase, in the United States. It holds the names you both typed, the category (with its cards, if you made it), the boards, and who won. It is not used for anything but your game. A room is deleted when everyone leaves it, or after a day without a move. Anyone with a room’s link or code can join it while there is a free seat. Your phone remembers the name you used and the room you are in.</p>
       <h2>Anonymous analytics</h2>
-      <p>We use Vercel Web Analytics to understand how many people visit and which parts of the game get used. It records page views and a few simple events, such as a game starting or finishing, which of our categories was picked, and when someone taps Share opens a room, signs in, sends or keeps a friend’s category, or adds a friend. It also sees rough information your browser sends, like country, device type and browser.</p>
+      <p>We use Vercel Web Analytics to understand how many people visit and which parts of the game get used. It records page views and a few simple events, such as a game starting or finishing, which of our categories was picked, and when someone taps Share opens a room, signs in, sends, shares or keeps a category, or adds a friend. It also sees rough information your browser sends, like country, device type and browser.</p>
       <p>Analytics uses no cookies. No names, and nothing you type, is sent. A category you made is only counted as “own”. Visitors are not tracked across other websites, and the data is not sold.</p>
       <h2>Stopping abuse</h2>
       <p>So nobody can flood the game, our server counts how often one internet connection opens rooms or links, signs in or sends a report. It turns the IP address into a scrambled code first, and only keeps the code. The counts are deleted within a few hours. A report keeps the code until it’s been checked, so one person can’t report twice.</p>
@@ -99,7 +108,7 @@ function Privacy() {
       <h2>Questions</h2>
       <p>To ask what we have about you, or for anything else about your privacy, write to <a className="mail" href={`mailto:${EMAIL}`}>{EMAIL}</a>.</p>
       <h2>Changes</h2>
-      <p>If this policy changes, the date here will change with it. Last updated December 26, 2026.</p>
+      <p>If this policy changes, the date here will change with it. Last updated December 27, 2026.</p>
     </>
   );
 }

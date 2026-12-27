@@ -8,12 +8,14 @@
  *         dropPerson(uid) (their links go too), link(code) -> { uid, own, down, reports: how many } | null, linkFor(uid, own) -> code | null,
  *         addLink(code, uid, own) -> bool, addReport(code, who, reason, own), reports() -> [{ code, reason, own }] oldest first,
  *         review(code, down): forgets a link's reports, and takes it down if `down`
- *         and more for friends (see friends.js)
- * A person is { name, monster, keep }. No email and no real name: those stay with Google's sign-in.
+ *         and more for friends (see friends.js) and the community (pool.js)
+ *   check how to have a category read before everyone sees it (pool.js)
+ * A person is { name, monster, keep, noshare?: the owner stopped them from sharing with everyone }. No email and no real name: those stay with Google's sign-in.
  */
 import { EMPTY, cleanKeep, merge } from '../src/data/keep.js';
 import { MAX_PERSON, isPlayable, tidy } from '../src/data/own.js';
 import { friendOps, meet } from './friends.js';
+import { POOL_OPEN, POOL_OWNER, poolOps, withdraw } from './pool.js';
 
 const LETTERS = 'bcdfghjkmnpqrstvwxz23456789'; // no vowels, so a link never spells anything
 const fail = (error) => ({ error });
@@ -45,7 +47,13 @@ const OPS = {
   /** The phone sends what it has and gets back everything, from every phone. */
   async sync({ keep }, uid, db) {
     const mine = cleanKeep(keep);
-    const p = await change(db, uid, (data) => ({ ...data, keep: cleanKeep(merge(data.keep, mine)) }));
+    let before = [];
+    const p = await change(db, uid, (data) => {
+      before = data.keep.made;
+      return { ...data, keep: cleanKeep(merge(data.keep, mine)) };
+    });
+    // Deleting a category takes it out of the community too.
+    for (const { id } of p ? before.filter((c) => !c.from && !p.keep.made.some((x) => x.id === c.id)) : []) await withdraw(id, uid, db);
     return p ? { me: about(p), keep: p.keep } : fail('gone');
   },
   async name({ name, monster }, uid, db) {
@@ -85,6 +93,12 @@ async function opened({ code }, db) {
 }
 
 Object.assign(OPS, friendOps({ newCode, link: OPS.link, opened }));
+const setNoshare = (db) => (uid, on) => change(db, uid, ({ noshare, ...data }) => (on ? { ...data, noshare: true } : data));
+/** Everything the owner should look at. */
+const waiting = async (db) => {
+  const { unsure, flagged } = await POOL_OWNER.checks(null, db);
+  return unsure.length + flagged.length + (await OWNER.reports(null, db)).reports.length;
+};
 
 /** For the owner only. */
 const OWNER = {
@@ -103,7 +117,7 @@ const OWNER = {
   },
 };
 
-export async function handlePeople(body, { uid, who, owner = false, db }) {
+export async function handlePeople(body, { uid, who, owner = false, db, check }) {
   if (!body || typeof body !== 'object') return fail('bad');
   if (body.op === 'open') return (await opened(body, db)) ?? fail('gone');
   if (body.op === 'meet') return meet(body, db);
@@ -113,10 +127,13 @@ export async function handlePeople(body, { uid, who, owner = false, db }) {
     await db.addReport(body.code, who, body.reason, gift.own);
     return { reported: true };
   }
+  if (Object.hasOwn(POOL_OPEN, body.op)) return POOL_OPEN[body.op](body, { db, who, reasons: REASONS });
+  if (Object.hasOwn(POOL_OWNER, body.op)) return uid && owner ? POOL_OWNER[body.op](body, db, setNoshare(db)) : fail('bad');
   if (Object.hasOwn(OWNER, body.op)) return uid && owner ? OWNER[body.op](body, db) : fail('bad');
-  if (!Object.hasOwn(OPS, body.op)) return fail('bad');
+  const ops = { ...OPS, ...poolOps({ newCode, check }) };
+  if (!Object.hasOwn(ops, body.op)) return fail('bad');
   if (!uid) return fail('who');
-  const answer = await OPS[body.op](body, uid, db);
-  if (owner && answer.me) answer.me.reports = (await OWNER.reports(null, db)).reports.length;
+  const answer = await ops[body.op](body, uid, db);
+  if (owner && answer.me) answer.me.reports = await waiting(db);
   return answer;
 }

@@ -4,6 +4,8 @@ import { getCategory } from '../data/categories.js';
 import { iconOf } from '../data/categoryIcons.js';
 import Icon from './Icon.jsx';
 import { cx, wordSize } from './shared.jsx';
+import { getMade } from '../lib/yours.js';
+import { ownOf, toggleKept } from '../lib/community.js';
 import { HeartButton } from './Yours.jsx';
 
 /**
@@ -12,7 +14,7 @@ import { HeartButton } from './Yours.jsx';
  */
 export default function Inside({ id, onBack, covered, children }) {
   const category = getCategory(id);
-  const { name, items, themes, own, from } = category;
+  const { name, items, themes, own, from, pool } = category;
   const top = useRef(null);
   const back = useRef(onBack);
   back.current = onBack;
@@ -38,9 +40,10 @@ export default function Inside({ id, onBack, covered, children }) {
         </span>
         <div className="two">
           <h1 id="inside" className={cx(name.length > 13 && 'long')}>{name}</h1>
-          <span>{items.length} cards{from && `, from ${from}`}</span>
+          <span>{items.length} cards{from && `, ${pool ? 'by' : 'from'} ${from}`}</span>
         </div>
         {!own && <HeartButton id={id} name={name} />}
+        {pool && ownOf(id) && !(getMade(id) && !getMade(id).from) && <HeartButton id={id} name={name} toggle={() => toggleKept(ownOf(id))} />}
       </header>
       <ul className="fill board" style={{ '--rows': 7 }}>
         {items.map((i) => (

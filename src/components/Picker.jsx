@@ -9,20 +9,27 @@ import { cx } from './shared.jsx';
 import { isPlayable } from '../data/own.js';
 import { useYours } from '../lib/yours.js';
 import { play } from '../lib/sound.js';
+import Community from './Community.jsx';
 import Yours from './Yours.jsx';
 
 const FILTERS = [{ id: 'all', name: 'All' }, ...[...GROUPS].sort((a, b) => a.name.localeCompare(b.name))];
 
+/** Where the list was left, to come back to after playing or changing something. */
+let left = { tab: 'ours', sort: 'popular' };
+
 /**
  * Every category. "Ours" is one A to Z list: themes are filters, not folders, so uneven themes never
- * leave gaps. "Yours" is what you made and saved. Search looks through both. `onMake(id or null)` opens
+ * leave gaps. "Community" is what people shared with everyone, with its own search. "Yours" is what you made and saved; search looks through it and ours. `onMake(id or null)` opens
  * the maker; it is absent while in a room. A tap only opens a category (`onOpen(id)`): nothing here is picked,
  * so nothing is marked as picked. `start` is the one to come back to, after playing or changing it.
  */
-export default function Picker({ start, startYours, surprise, onBack, onOpen: open, onMake, onAccount }) {
+export default function Picker({ start, startTab, surprise, onBack, onOpen: open, onMake, onAccount }) {
   const { made } = useYours();
   const mine = useMemo(() => made.filter(isPlayable).map((c) => getCategory(c.id)), [made]);
-  const [tab, setTab] = useState(() => (startYours || getCategory(start)?.own ? 'yours' : 'ours'));
+  const [tab, setTab] = useState(startTab ?? (start ? left.tab : 'ours'));
+  const [sort, setSort] = useState(startTab === 'community' ? 'new' : left.sort);
+  left = { tab, sort };
+  const community = tab === 'community';
   const [theme, setTheme] = useState('all');
   const [query, setQuery] = useState('');
   // Stays on until Back or X, so the list never moves under a finger when the keyboard closes.
@@ -45,7 +52,7 @@ export default function Picker({ start, startYours, surprise, onBack, onOpen: op
     const id = surprise();
     stopSearch();
     setTheme('all');
-    setTab(getCategory(id).own ? 'yours' : 'ours');
+    setTab(getCategory(id).own && !getCategory(id).pool ? 'yours' : 'ours');
     setGoTo(id);
     open(id);
   };
@@ -55,7 +62,8 @@ export default function Picker({ start, startYours, surprise, onBack, onOpen: op
   const shown = A_TO_Z.filter((c) => theme === 'all' || c.themes.includes(theme));
 
   let body;
-  if (typed && results.length === 0) {
+  if (community) body = <Community sort={sort} q={searching ? typed : ''} open={open} onNew={() => setSort('new')} />;
+  else if (typed && results.length === 0) {
     body = (
       <div className="middle none">
         <Critter p={1} />
@@ -119,7 +127,7 @@ export default function Picker({ start, startYours, surprise, onBack, onOpen: op
           <Icon of={Shuffle} />
         </button>
         <div className="seg" role="group" aria-label="Whose categories">
-          {[['ours', 'Ours'], ['yours', 'Yours']].map(([id, name]) => (
+          {[['ours', 'Ours'], ['community', 'Community'], ['yours', 'Yours']].map(([id, name]) => (
             <button
               key={id}
               type="button"
@@ -146,8 +154,8 @@ export default function Picker({ start, startYours, surprise, onBack, onOpen: op
             autoCorrect="off"
             spellCheck="false"
             maxLength={24}
-            aria-label="Search categories or cards"
-            placeholder="Search categories or cards"
+            aria-label={community ? 'Search the community' : 'Search categories or cards'}
+            placeholder={community ? 'Search the community' : 'Search categories or cards'}
             value={query}
             onFocus={() => setSearching(true)}
             onChange={(e) => setQuery(e.target.value)}
@@ -162,23 +170,41 @@ export default function Picker({ start, startYours, surprise, onBack, onOpen: op
             </button>
           )}
         </label>
-        <div className="filters" role="group" aria-label="Themes" style={{ '--cols': Math.ceil(FILTERS.length / 2) }}>
-          {FILTERS.map((f) => (
-            <button
-              key={f.id}
-              type="button"
-              aria-pressed={theme === f.id}
-              onClick={() => {
-                setTheme(f.id);
-                list.current?.scrollTo(0, 0);
-              }}
-            >
-              {f.name}
-            </button>
-          ))}
-        </div>
+        {community ? (
+          <div className="filters" role="group" aria-label="Order" style={{ '--cols': 2 }}>
+            {[['popular', 'Popular'], ['new', 'New']].map(([id, name]) => (
+              <button
+                key={id}
+                type="button"
+                aria-pressed={sort === id}
+                onClick={() => {
+                  setSort(id);
+                  list.current?.scrollTo(0, 0);
+                }}
+              >
+                {name}
+              </button>
+            ))}
+          </div>
+        ) : (
+          <div className="filters" role="group" aria-label="Themes" style={{ '--cols': Math.ceil(FILTERS.length / 2) }}>
+            {FILTERS.map((f) => (
+              <button
+                key={f.id}
+                type="button"
+                aria-pressed={theme === f.id}
+                onClick={() => {
+                  setTheme(f.id);
+                  list.current?.scrollTo(0, 0);
+                }}
+              >
+                {f.name}
+              </button>
+            ))}
+          </div>
+        )}
       </header>
-      <div className={cx('fill list', tab === 'yours' && !searching && 'yours')} ref={list}>
+      <div className={cx('fill list', tab === 'yours' && !searching && 'yours', community && 'pool')} ref={list}>
         {body}
       </div>
     </div>

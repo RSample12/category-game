@@ -2,7 +2,7 @@ import { useCallback, useEffect, useReducer, useRef, useState } from 'react';
 import { ArrowCounterClockwise, CaretLeft, CaretRight, Cards, CheckCircle, EyeSlash, House, Lock, ShareNetwork, SignOut, SquaresFour } from '@phosphor-icons/react';
 import { CATEGORIES, getCategory, getItem, lend, publicId } from '../data/categories.js';
 import { iconOf } from '../data/categoryIcons.js';
-import { getMade } from '../lib/yours.js';
+import { ownOf } from '../lib/community.js';
 import { reducer } from '../game/engine.js';
 import { buzz } from '../lib/haptics.js';
 import { play } from '../lib/sound.js';
@@ -104,7 +104,7 @@ function Door({ entry, enter, busy, gone, onExit }) {
   }, [entry.code, gone, look]);
 
   const go = async (as = name) => {
-    const problem = await enter(hosting ? { op: 'create', name: as, categoryId: entry.categoryId, own: getMade(entry.categoryId) } : { op: 'join', code, name: as });
+    const problem = await enter(hosting ? { op: 'create', name: as, categoryId: entry.categoryId, own: ownOf(entry.categoryId) } : { op: 'join', code, name: as });
     if (!problem) {
       play('open');
       trackEvent(hosting ? 'room_opened' : 'room_joined', { category: publicId(hosting ? entry.categoryId : found.categoryId) });
@@ -279,7 +279,7 @@ function Lobby({ room, here, move, busy, onLeave }) {
               type="button"
               className="btn big"
               onClick={() => {
-                move('category', { categoryId: pick, own: getMade(pick) });
+                move('category', { categoryId: pick, own: ownOf(pick) });
                 play('select');
                 setView(null);
               }}

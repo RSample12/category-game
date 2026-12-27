@@ -20,11 +20,23 @@ Optional. Google sign-in is Firebase Authentication (project `playguesswork`, fr
 - **Sign-in only works on addresses listed in Firebase** (Authentication, Settings, Authorized domains): playguesswork.app (with and without www), the first address category-game-woad.vercel.app, which stays on, and a branch's preview address while testing. A new domain has to be added there.
 - **Google's sign-in window says playguesswork.app** because `authDomain` in `src/lib/google.js` is ours and `vercel.json` passes `/__/auth/` on to Firebase. Google's OAuth client must list `https://playguesswork.app/__/auth/handler` as a redirect address, or nobody can sign in. A new domain needs all three changed.
 - The dev server and tests use a stand-in for Google (`src/lib/googleDev.js`), which is never in a build.
-- `people-preview` is to `people` what `rooms-preview` is to `rooms`, below. It uses the same tables, so test accounts are real accounts. Deploy again after changing `limits.js`, `people.js`, `keep.js`, `own.js` or `categories.js`.
+- `people-preview` is to `people` what `rooms-preview` is to `rooms`, below. It uses the same tables, so test accounts are real accounts. Deploy again after changing `limits.js`, `people.js`, `pool.js`, `check.js`, `keep.js`, `own.js` or `categories.js`.
 
 ## Friends
 
 `server/friends.js`, part of the `people` function. Tables: `invites` (one code each), `friends` (a row each way), `blocks`, `sends` (what hasn't been looked at; it points at the category's link, so newest cards and takedowns apply). A phone knows a friend only by `key`, never by account number. Nothing about friends is stored on the phone except which gifts were already announced.
+
+## The community
+
+Categories shared with everyone. `server/pool.js` has the rules, `server/check.js` the check, both part of the `people` function. Tables: `pool` (one row per shared category), `pool_saves`, `pool_reports`, `settings`.
+
+- **Others only ever see `live`**, a copy from when it passed. Changes wait in `next` and have to pass too.
+- **The check**: plain rules first (rude words, phone numbers, links, copies), then an AI model through Vercel's AI Gateway. Only a clear "fine" goes live by itself. "Not sure", no answer, no key or no money left all wait for the owner, under To check. It gets the category's name, cards and player name, nothing else: the privacy page promises it.
+- **To switch the AI on**: the secret `AI_GATEWAY_API_KEY` in Supabase (Edge Functions, Secrets), from a Vercel AI Gateway key with a monthly limit; and which model, in the table `settings`, key `checker`. Without either, everything waits for the owner.
+- **Reports**: three hide it until the owner looks. Two taken down and somebody can't share anymore (`noshare` on the person), until the owner lets them back in.
+- **Popular** needs three saves. Everything starts under New.
+- The switch "Community sharing" on the owner's page stops new ones. It counts for test versions and the live game alike: they share the tables.
+- One played without saving is kept on the phone as "borrowed" (`src/lib/yours.js`, the last three), so a refresh finds it.
 
 ## Limits and reports
 
