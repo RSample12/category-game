@@ -108,8 +108,8 @@ export function GoPublic({ id, onChange, onSee, onClose }) {
   }
   if (now === 'checking' && !busy) {
     return (
-      <Sheet key="wait" above={<Who p={0} />} title="We need a closer look" onClose={onClose}>
-        <p>We weren’t sure about this one, so a person will check it. You can still play it and send it to friends.</p>
+      <Sheet key="wait" above={<Who p={0} />} title="It’s being checked" onClose={onClose}>
+        <p>A person looks at every category before everyone sees it. You can still play it and send it to friends.</p>
         <button type="button" className="btn big" onClick={onClose}>OK</button>
       </Sheet>
     );

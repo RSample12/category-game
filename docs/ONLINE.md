@@ -32,7 +32,7 @@ Categories shared with everyone. `server/pool.js` has the rules, `server/check.j
 
 - **Others only ever see `live`**, a copy from when it passed. Changes wait in `next` and have to pass too.
 - **The check**: plain rules first (rude words, phone numbers, links, copies), then an AI model through Vercel's AI Gateway. Only a clear "fine" goes live by itself. "Not sure", no answer, no key or no money left all wait for the owner, under To check. It gets the category's name, cards and player name, nothing else: the privacy page promises it.
-- **To switch the AI on**: the secret `AI_GATEWAY_API_KEY` in Supabase (Edge Functions, Secrets), from a Vercel AI Gateway key with a monthly limit; and which model, in the table `settings`, key `checker`. Without either, everything waits for the owner.
+- **To switch the AI on**: the secret `AI_GATEWAY_API_KEY` in Supabase (Edge Functions, Secrets), from a Vercel AI Gateway key with a monthly limit; and which model, in the table `settings`, key `checker`. Without either, everything waits for the owner. **It's off for now** (Vercel's smallest top-up is $10): the key is saved, `checker` is empty. When it goes on, the app has to say so again first: that the category goes to an AI model by Anthropic through Vercel (Privacy), how long it takes (Rules), and that we weren't sure (`Share.jsx`). Those words were in commit 994dd2b.
 - **Reports**: three hide it until the owner looks. Two taken down and somebody can't share anymore (`noshare` on the person), until the owner lets them back in.
 - **Popular** needs three saves. Everything starts under New.
 - The switch "Community sharing" on the owner's page stops new ones. It counts for test versions and the live game alike: they share the tables.

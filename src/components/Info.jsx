@@ -39,7 +39,7 @@ function Rules() {
       <p>To send one you made, open it and tap Share, then Send to a friend. They don’t need to sign in.</p>
       <h2>The community</h2>
       <p>Tap See all, then Community, to play what other people made. Tap a heart to keep one in Yours.</p>
-      <p>To add your own, open it, tap Share, then Share with everyone. You sign in first. It’s checked before anyone sees it, most in a few seconds. You can take it down anytime. If you change your cards, share again so everyone gets the new ones.</p>
+      <p>To add your own, open it, tap Share, then Share with everyone. You sign in first. A person checks it before anyone sees it, so it can take a day or two. You can take it down anytime. If you change your cards, share again so everyone gets the new ones.</p>
       <p>By sharing with everyone you agree to keep it fine for all ages: nothing mean, sexual or violent, no names of people you know, no phone numbers, addresses or links, and nothing copied from someone else’s category. We can take down what breaks these rules, and stop people who keep breaking them.</p>
       <p>See one that isn’t OK? Open it and tap Report.</p>
       <h2>Friends</h2>
@@ -90,7 +90,7 @@ function Privacy() {
       <p>Accounts aren’t meant for children under 13.</p>
       <h2>If you share with everyone</h2>
       <p>Anyone can then see that category and the player name you picked. Others can keep a copy, which stays with them when you take yours down.</p>
-      <p>Before that, a computer reads it: the category’s name, its cards and your player name go to an AI model by Anthropic, through Vercel’s AI Gateway. Nothing else about you goes along. If the AI isn’t sure, or doesn’t answer, one of us reads it. We keep the answer with your category. It all goes when you take it down or delete your account, unless it was reported and we still have to look.</p>
+      <p>Before that, one of us reads it: the category’s name, its cards and your player name. We keep the answer with your category. It all goes when you take it down or delete your account, unless it was reported and we still have to look.</p>
       <p>When someone saves or reports a category in the community, we keep a scrambled code of their internet connection with it, so one person counts once.</p>
       <h2>If you add friends</h2>
       <p>Our server also keeps who your friends are, your invite link, who you blocked, and which categories are waiting for you. Friends only see the name and monster you picked and what you send them. Anyone with your invite link sees your name and monster too. All of it goes when you delete your account.</p>

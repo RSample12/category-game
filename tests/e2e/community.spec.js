@@ -149,7 +149,7 @@ test('one card isn’t OK, another needs a closer look, and the owner decides', 
   await button(bo, 'Share').click();
   await button(bo, 'Share with everyone').click();
   await button(bo, 'Share it').click();
-  await expect(bo.getByRole('heading', { name: 'We need a closer look' })).toBeVisible();
+  await expect(bo.getByRole('heading', { name: 'It’s being checked' })).toBeVisible();
   await snap(bo, 'wait');
   await button(bo, 'OK').click();
   await button(bo.getByRole('dialog'), 'Back').click();
