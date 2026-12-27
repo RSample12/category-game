@@ -21,7 +21,7 @@ import Picker from '../components/Picker.jsx';
 import TopButtons from '../components/TopButtons.jsx';
 import Turn from '../components/Turn.jsx';
 import { cx, plural, useSettled, wordSize } from '../components/shared.jsx';
-import { ask, codeInUrl, putInUrl, roomLink, savedName } from './api.js';
+import { ask, codeInUrl, markPlayed, putInUrl, roomLink, savedName } from './api.js';
 import { useRoom } from './useRoom.js';
 
 const DEALING_MS = 1500;
@@ -555,6 +555,7 @@ export default function Online({ entry, onExit }) {
     was.current = screen;
     top.current?.focus({ preventScroll: true });
     if (screen === 'lobby' || screen === 'door') setLeaving(false);
+    if (screen === 'over') markPlayed();
     if (screen === 'over' && from !== 'over' && from !== 'back') {
       setLeaving(false);
       play(room.game.winner === room.you ? 'win' : 'lose');

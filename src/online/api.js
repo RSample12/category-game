@@ -99,6 +99,9 @@ const write = (key, value) => {
 
 export const savedName = () => read('guesswork:name') ?? '';
 export const saveName = (name) => write('guesswork:name', name);
+/** Has a game been finished online on this phone? Then Home stops offering the rules (Setup.jsx). */
+export const hasPlayed = () => read('guesswork:played') !== null;
+export const markPlayed = () => write('guesswork:played', '1');
 /** This phone's seat: { code, token, seen } where `seen` is the last deal whose secret was put away. */
 export const savedSeat = () => {
   try {

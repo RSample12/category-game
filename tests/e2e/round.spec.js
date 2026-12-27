@@ -219,11 +219,15 @@ test('home: every card is the same width and holds its name, on the narrowest ph
 test('home offers a rematch of the last game, whatever is picked now', async ({ page }) => {
   await page.goto('/');
   await expect(page.getByRole('button', { name: /^Rematch/ })).toHaveCount(0);
+  await page.locator('.foot').getByRole('button', { name: 'How to play' }).click();
+  await expect(page.getByRole('heading', { name: 'How to play', level: 1 })).toBeVisible();
+  await page.getByRole('button', { name: 'Back to the game' }).click();
   await playRound(page);
   await expect(page.getByRole('list', { name: 'Wins so far' }).getByRole('listitem').first()).toContainText('Player 1, 1 win');
   await page.getByRole('button', { name: 'Home' }).click();
   await page.reload();
   await page.getByRole('button', { name: 'Surprise me' }).click();
+  await expect(page.locator('.foot').getByRole('button', { name: 'How to play' })).toHaveCount(0);
   await page.getByRole('button', { name: 'Rematch at Dog Breeds' }).click();
   await expect(page.getByRole('button', { name: 'Show my secret' })).toBeVisible();
   expect((await stored(page).then((x) => x.state ?? x)).categoryId).toBe('dogs');
@@ -247,7 +251,7 @@ test('main buttons stay on screen and nothing scrolls sideways', async ({ page }
 test('rules, about, privacy and feedback slide between each other without reloading', async ({ page }) => {
   await page.goto('/');
   await page.evaluate(() => { window.sameVisit = true; });
-  await page.getByRole('button', { name: 'How to play' }).click();
+  await page.getByRole('button', { name: 'How to play' }).first().click();
   for (const [tab, title] of [['Feedback', 'Feedback'], ['About', 'About'], ['Privacy', 'Privacy'], ['Rules', 'How to play']]) {
     await page.getByRole('link', { name: tab, exact: true }).click();
     await expect(page.getByRole('heading', { name: title, level: 1 })).toBeVisible();
@@ -263,7 +267,7 @@ test('rules, about, privacy and feedback slide between each other without reload
   await page.goBack();
   await expect(page.locator('.info')).toHaveCount(0);
   await expect(page.getByRole('heading', { name: 'Guesswork' })).toBeVisible();
-  await page.getByRole('button', { name: 'How to play' }).click();
+  await page.getByRole('button', { name: 'How to play' }).first().click();
   await page.getByRole('button', { name: 'Back to the game' }).click();
   await expect(page).toHaveURL(/\/$/);
   expect(await page.evaluate(() => window.sameVisit)).toBe(true);

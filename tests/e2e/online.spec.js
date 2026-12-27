@@ -117,6 +117,7 @@ test('two phones: link, a whole game, a rematch, and goodbye', async ({ page: bo
   await snap(priya, 'leave');
   await button(priya, 'Leave and go home').click();
   await expect(priya.getByRole('heading', { name: 'Guesswork' })).toBeVisible();
+  await expect(priya.locator('.foot').getByRole('button')).toHaveCount(2); // she has played: no How to play, and no game here to rematch
   expect(code(priya)).toBeNull();
   await expect(bo.getByText('Priya left. Someone else can join with the same link.')).toBeVisible();
   await snap(bo, 'left');

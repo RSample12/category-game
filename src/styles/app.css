@@ -58,6 +58,9 @@ a{color:inherit}
 .btn.tall{min-height:60px;border-radius:18px;font-size:18px}
 .btn.big{min-height:64px;gap:12px;border-radius:18px;background:var(--coral);color:var(--night);--lip:var(--coral-lip);box-shadow:0 5px 0 0 var(--lip);font-size:22px;font-weight:800;line-height:28px}
 .btn.big .icon{width:28px;height:28px}
+.btn.line{min-height:52px;border:2px solid #8f7fe0;background:none;box-shadow:none}
+.btn.line .icon{width:22px;height:22px}
+.btn.line:active{box-shadow:none}
 .btn.mint{background:var(--mint);color:var(--night);--lip:var(--mint-lip)}
 .square:active,.round:active,.btn:active,.cats button:active,.results button:active,.card:not(.locked):active{transform:translateY(3px);box-shadow:0 1px 0 0 var(--lip)}
 .choice{justify-content:flex-start;gap:12px;min-height:84px;padding:8px 16px;border-radius:18px;box-shadow:0 5px 0 0 var(--lip);text-align:left}

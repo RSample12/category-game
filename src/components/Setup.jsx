@@ -20,6 +20,7 @@ import { isPlayable } from '../data/own.js';
 import { useAccount } from '../lib/account.js';
 import { news, useCircle } from '../lib/friends.js';
 import { borrowIfNeeded, flag } from '../lib/community.js';
+import { hasPlayed } from '../online/api.js';
 import { getBorrowed, getMade, useYours } from '../lib/yours.js';
 
 /** Any of these categories but the one just seen. */
@@ -142,12 +143,15 @@ function Home({ s, deck, choose, open, ways, onInside, onRules, onRematch, onAcc
       </section>
       <div className="foot dark">
         {ways}
-        {s.last && getCategory(s.last.categoryId) && (
-          <div className="quiet">
-            <button type="button" aria-label={`Rematch at ${getCategory(s.last.categoryId).name}`} onClick={onRematch}>
-              <ArrowCounterClockwise className="icon" weight="bold" aria-hidden="true" /> Rematch
-            </button>
-          </div>
+        {/* The rules until a game has been finished, then a rematch of it. Nothing after only online ones: there's no game here to bring back. */}
+        {s.last && getCategory(s.last.categoryId) ? (
+          <button type="button" className="btn line" aria-label={`Rematch at ${getCategory(s.last.categoryId).name}`} onClick={onRematch}>
+            <ArrowCounterClockwise className="icon" weight="bold" aria-hidden="true" /> Rematch
+          </button>
+        ) : !s.last && !hasPlayed() && (
+          <button type="button" className="btn line" onClick={onRules}>
+            <Icon of={BookOpen} /> How to play
+          </button>
         )}
       </div>
     </div>
