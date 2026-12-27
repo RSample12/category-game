@@ -1,12 +1,14 @@
 /**
- * Privacy-friendly analytics (Vercel Web Analytics): anonymous page views and a few
- * game events. No cookies, no accounts, no personal data. It only runs on the deployed
- * site, never in development, and any failure is swallowed so it can never break the game.
+ * Privacy-friendly analytics: no cookies, no accounts, no personal data. It never runs in
+ * development, and any failure is swallowed so it can never break the game.
  *
- * Custom events (game_started and friends) are recorded on Vercel plans that support them;
- * page views work on every plan.
+ * Vercel Web Analytics counts page views. It's also sent a few events (trackEvent), which only
+ * paid plans record. So games are counted by our own server too (trackGame, server/counts.js).
  */
 import { inject, track } from '@vercel/analytics';
+import { publicId } from '../data/categories.js';
+import { limitOf } from '../game/engine.js';
+import { SITE } from './server.js';
 
 export function startAnalytics() {
   try {
@@ -19,8 +21,18 @@ export function startAnalytics() {
 export function trackEvent(name, props) {
   try {
     if (import.meta.env.PROD) track(name, props);
-    else (window.tracked ??= []).push(name); // for the tests: nothing is sent in development
+    else (window.tracked ??= []).push({ name, ...props }); // for the tests: nothing is sent in development
   } catch {
     /* analytics is optional */
   }
+}
+
+/** `event` is started, rematch or finished. */
+export function trackGame(event, game, online = false) {
+  const kind = { category: publicId(game.categoryId), players: game.count };
+  const mode = game.count > 2 ? game.rules : game.duel;
+  trackEvent(`${online ? 'room' : 'game'}_${event}`, { ...kind, rules: mode, timer: limitOf(game) });
+  if (!import.meta.env.PROD) return;
+  // As plain text, so the browser doesn't ask for permission first. `keepalive`: also if the game is closed right after.
+  fetch(`${SITE}/functions/v1/count`, { method: 'POST', body: JSON.stringify({ event, mode, online, ...kind }), keepalive: true }).catch(() => {});
 }

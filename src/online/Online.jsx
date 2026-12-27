@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { House, SignOut } from '@phosphor-icons/react';
-import { getCategory, lend, publicId } from '../data/categories.js';
-import { isAllOnOne, limitOf, midMatch } from '../game/engine.js';
-import { trackEvent } from '../lib/analytics.js';
+import { getCategory, lend } from '../data/categories.js';
+import { isAllOnOne, midMatch } from '../game/engine.js';
+import { trackGame } from '../lib/analytics.js';
 import { buzz } from '../lib/haptics.js';
 import { play } from '../lib/sound.js';
 import Critter from '../components/Critter.jsx';
@@ -60,13 +60,17 @@ export default function Online({ entry, onExit }) {
     const from = was.current;
     was.current = screen;
     top.current?.focus({ preventScroll: true });
+    // One phone counts the game for everyone. After a refresh (`back`) it was counted already.
+    const counting = room?.players.findIndex((p) => !p.gone) === room?.you;
+    const fresh = screen === 'dealing' && !(isAllOnOne(room.game) ? room.game.round : room.game.rounds.some(Boolean)); // not the next round of a match
+    if (fresh && counting && from !== 'back') trackGame(from === 'over' ? 'rematch' : 'started', room.game, true);
     if (screen === 'lobby' || screen === 'door') setLeaving(false);
     if (screen === 'over') markPlayed();
     if (screen === 'over' && from !== 'over' && from !== 'back') {
       setLeaving(false);
       play(room.game.winner === room.you || room.game.tied?.includes(room.you) ? 'win' : 'lose');
       buzz([30, 60, 30]);
-      if (room.you === 0 && !midMatch(room.game)) trackEvent('room_finished', { category: publicId(room.game.categoryId), players: room.game.count, rules: room.game.count > 2 ? room.game.rules : room.game.duel, timer: limitOf(room.game) });
+      if (counting && !midMatch(room.game)) trackGame('finished', room.game, true);
     }
     if (screen === 'wait' && from === 'turn') play(['accused', 'out'].includes(room.game.report?.kind) ? 'wrong' : 'close');
     if (screen !== 'turn') {

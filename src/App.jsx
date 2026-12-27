@@ -7,15 +7,14 @@ import {
   dealSecrets,
   remainingIds,
   isAllOnOne,
-  limitOf,
   midMatch,
   revealing,
 } from './game/engine.js';
-import { getCategory, publicId } from './data/categories.js';
+import { getCategory } from './data/categories.js';
 import './lib/yours.js'; // before a saved game is read: it may be of a category made on this phone
 import { buzz } from './lib/haptics.js';
 import { play, unlock } from './lib/sound.js';
-import { trackEvent } from './lib/analytics.js';
+import { trackGame } from './lib/analytics.js';
 import { read, write } from './lib/storage.js';
 import { soundFor } from './lib/soundEvents.js';
 import TopButtons from './components/TopButtons.jsx';
@@ -105,12 +104,7 @@ export default function App() {
   const deal = useCallback(
     (type) => {
       const game = type === 'REMATCH' && state.screen === 'setup' ? state.last : state; // Home rematches the last finished game
-      trackEvent(type === 'REMATCH' ? 'rematch' : 'game_started', {
-        category: publicId(game.categoryId),
-        players: game.count,
-        rules: game.count > 2 ? game.rules : game.duel,
-        timer: limitOf(game),
-      });
+      trackGame(type === 'REMATCH' ? 'rematch' : 'started', game);
       send({ type, ...dealSecrets(game.categoryId, game.count) });
     },
     [send, state],
@@ -122,7 +116,7 @@ export default function App() {
   useEffect(() => {
     const from = counted.current;
     counted.current = state.screen;
-    if (state.screen === 'over' && from !== 'over' && !midMatch(state)) trackEvent('game_finished', { category: publicId(state.categoryId) });
+    if (state.screen === 'over' && from !== 'over' && !midMatch(state)) trackGame('finished', state);
   }, [state.screen]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Persist so an accidental refresh can resume the game (secrets stay hidden on restore).

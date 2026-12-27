@@ -26,14 +26,14 @@ export async function tooMany(server, op, who, hit) {
 const MOST = 900;
 let seen = new Map();
 let since = 0;
-export function flood(who, now = Date.now()) {
+export function flood(who, now = Date.now(), most = MOST) {
   if (now - since > MINUTE * 1000) {
     seen = new Map();
     since = now;
   }
   const n = (seen.get(who) ?? 0) + 1;
   seen.set(who, n);
-  return n > MOST;
+  return n > most;
 }
 
 /** A code for an address that can't be turned back into it. One home has many IPv6 addresses but one start. */
