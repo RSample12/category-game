@@ -56,7 +56,7 @@ function Rules() {
       <p><b>Last one standing:</b> guess right to knock a player out, then question the next one. For 3 or 4 players.</p>
       <p><b>First to solve:</b> the first right guess wins, even with 3 or 4 players.</p>
       <p><b>All against one:</b> you take turns holding the only secret. The others share one board, with the phone in the middle. Ask, rule out, and guess in the same turn if you dare: right is a point, wrong misses you a turn. Most points wins. For 3 or 4 players.</p>
-      <p><b>Online:</b> a phone each, for 2 players. Pick a category, tap Online, then Host a room, and send your friend the link. Got a code from a friend? Tap Online, then Join a room. Ask your questions out loud, in the same room or on a call.</p>
+      <p><b>Online:</b> a phone each, for 2 to 4 players, with every mode and clock above. Pick a category, tap Online, then Host a room, and send your friends the link. Got a code from a friend? Tap Online, then Join a room. Ask your questions out loud, in the same room or on a call. If someone’s phone goes away in a game of 3 or 4, the others can go on without them.</p>
       <div className="end">
         <ShareButton where="setup">Share the game</ShareButton>
       </div>
@@ -108,7 +108,7 @@ function Privacy() {
         <p>We keep the reason you picked and the category as it was, so we can check it. You stay anonymous: we never tell its maker who reported it. It’s deleted once we’ve decided, or when the maker deletes their account.</p>
       </>}
       <h2>When you play online</h2>
-      <p>Two phones need somewhere to meet, so a room is kept on a server run by Supabase, in the United States. It holds the names you both typed, the category (with its cards, if you made it), the boards, and who won. It is not used for anything but your game. A room is deleted when everyone leaves it, or after a day without a move. Anyone with a room’s link or code can join it while there is a free seat. Your phone remembers the name you used and the room you are in.</p>
+      <p>Your phones need somewhere to meet, so a room is kept on a server run by Supabase, in the United States. It holds the names you all typed, the category (with its cards, if you made it), the mode, the boards, how long each turn takes, and who won. It is not used for anything but your game. A room is deleted when everyone leaves it, or after a day without a move. Anyone with a room’s link or code can join it while there is a free seat. Your phone remembers the name you used and the room you are in.</p>
       <h2>Anonymous analytics</h2>
       <p>We use Vercel Web Analytics to understand how many people visit and which parts of the game get used. It records page views and a few simple events, such as a game starting or finishing, which of our categories was picked, and when someone taps Share, opens a room{SOCIAL ? ', signs in, sends, shares or keeps a category, or adds a friend' : ' or signs in'}. It also sees rough information your browser sends, like country, device type and browser.</p>
       <p>Analytics uses no cookies. No names, and nothing you type, is sent. A category you made is only counted as “own”. Visitors are not tracked across other websites, and the data is not sold.</p>

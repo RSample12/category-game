@@ -15,7 +15,7 @@ export async function ask(body) {
     const res = await fetch(LOCAL ? '/__rooms' : `${SITE}/functions/v1/${ROOMS}`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', apikey: KEY },
-      body: JSON.stringify(body),
+      body: JSON.stringify({ kit: 2, ...body }), // kit: which rooms this version can play in (server/rooms.js)
       signal: stop.signal,
     });
     if (!res.ok) return { error: 'offline' };

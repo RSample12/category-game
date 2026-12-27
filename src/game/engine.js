@@ -344,6 +344,27 @@ function knockOut(state, out, by, how, itemId) {
   return { next, takeover };
 }
 
+/**
+ * Online, with 3 or 4: `out` left and the others play on. Whoever questioned them takes over their target
+ * with a fresh board. Not for all against one, where the room stops the game instead.
+ */
+function walkOut(before, out) {
+  // Somebody choosing a board waits for nobody: the choice may be about to change.
+  const state = before.sheet?.type === 'takeover' ? reducer(before, { type: 'TAKEOVER', keep: false }) : before;
+  const alive = state.alive.map((a, i) => a && i !== out);
+  const moved = state.targets.map((t, i) => i !== out && t === out);
+  const next = {
+    ...state,
+    alive,
+    knockouts: state.alive[out] ? [...state.knockouts, { by: null, out, how: 'left', turn: state.turn, itemId: null }] : state.knockouts,
+    targets: state.targets.map((t, i) => (moved[i] ? state.targets[out] : t)),
+    boards: state.boards.map((b, i) => (moved[i] ? emptyBoard() : b)),
+    sheet: moved[state.current] ? null : state.sheet,
+  };
+  if (state.alive[out] && aliveCount(next) === 1) return finish(next, alive.indexOf(true), 'left', null);
+  return state.current === out ? passTurn({ ...next, report: { p: out, kind: 'left' } }) : next;
+}
+
 function accuse(state, itemId) {
   const p = state.current;
   const b = state.boards[p];
@@ -544,6 +565,9 @@ export function reducer(state, action) {
 
     case 'SHEET_CONFIRM':
       return state.sheet && state.sheet.type !== 'takeover' ? accuse(clocked(state, action.ms), state.sheet.itemId) : state;
+
+    case 'LEAVE':
+      return state.count > 2 && !isAllOnOne(state) && ['turn', 'handoff'].includes(state.screen) ? walkOut(state, action.p) : state;
 
     case 'TAKEOVER': {
       // After a knockout: keep the knocked-out player's board, or start fresh.

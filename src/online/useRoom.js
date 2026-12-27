@@ -2,6 +2,9 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { lend } from '../data/categories.js';
 import { ask, codeInUrl, listen, putInUrl, saveName, saveSeat, savedSeat } from './api.js';
 
+/** `at`: when this phone heard it, to carry the server's clock on from there. */
+const dated = (room) => ({ ...room, at: Date.now() });
+
 /** This phone's place in a room, kept up to date. `room` is the server's view for this player. */
 export function useRoom() {
   const [seat, setSeatState] = useState(() => {
@@ -12,7 +15,7 @@ export function useRoom() {
   const [here, setHere] = useState(null);
   const [offline, setOffline] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [gone, setGone] = useState(false); // the room closed while this phone was away
+  const [gone, setGone] = useState(null); // 'gone' or 'out': the room closed, or the others went on without this phone
   const now = useRef(null);
   now.current = seat;
 
@@ -32,10 +35,10 @@ export function useRoom() {
   const take = useCallback(
     (answer) => {
       setOffline(answer.error === 'offline');
-      if (answer.room) setRoom((r) => (r && r.id === answer.room.id && r.v >= answer.room.v ? r : answer.room));
-      if (answer.error === 'gone') {
+      if (answer.room) setRoom((r) => (r && r.id === answer.room.id && r.v >= answer.room.v ? r : dated(answer.room)));
+      if (answer.error === 'gone' || answer.error === 'out') {
         setSeat(null);
-        setGone(true);
+        setGone(answer.error);
       }
     },
     [setSeat],
@@ -67,10 +70,10 @@ export function useRoom() {
       const answer = await ask(body);
       setBusy(false);
       if (answer.error) return answer.error;
-      setGone(false);
+      setGone(null);
       setOffline(false);
       saveName(body.name);
-      setRoom(answer.room);
+      setRoom(dated(answer.room));
       setSeat({ code: answer.room.code, token: answer.token, seen: 0 });
       return null;
     },
@@ -78,12 +81,12 @@ export function useRoom() {
   );
 
   const move = useCallback(
-    async (op, body = {}) => {
+    async (op, body = {}, quiet = false) => {
       const mine = now.current;
       if (!mine) return;
-      setBusy(true);
+      if (!quiet) setBusy(true); // quiet: nobody tapped anything
       const answer = await ask({ ...body, op, code: mine.code, token: mine.token });
-      setBusy(false);
+      if (!quiet) setBusy(false);
       if (now.current?.token === mine.token) take(answer);
     },
     [take],

@@ -26,8 +26,17 @@ const TIMERS = [
 ];
 const CLOCKS = [2, 3, 5].map((m) => ({ sec: m * 60, label: `${m} min`, aria: `${m} minutes` }));
 
+/** The modes for this many players: [all of them, the one picked, the action that picks]. */
+const modesFor = (s) => (s.count === 2 ? [DUELS, s.duel, (duel) => ({ type: 'SET_DUEL', duel })] : [RULES, s.rules, (rules) => ({ type: 'SET_RULES', rules })]);
+export const modeOf = (s) => {
+  const [modes, picked] = modesFor(s);
+  return modes.find((m) => m.id === picked);
+};
+/** What the clock is set to, in words. */
+export const clockOf = (s) => (duelOf(s) === 'speed' ? `${s.clock / 60} minutes each` : s.timer ? `${s.timer} seconds a turn` : 'No time limit');
+
 /** The clock, as one row that opens to its choices. A speed duel has its own: minutes for the whole game. */
-function Clock({ s, send }) {
+export function Clock({ s, send }) {
   const [open, setOpen] = useState(false);
   const row = useRef(null);
   const speed = duelOf(s) === 'speed';
@@ -61,12 +70,34 @@ function Clock({ s, send }) {
   );
 }
 
+export function Modes({ s, send }) {
+  const [modes, picked, set] = modesFor(s);
+  return (
+    <section>
+      <h2 id="mode">Game mode</h2>
+      <div className="modes" role="radiogroup" aria-labelledby="mode">
+        {modes.map((m) => (
+          <button key={m.id} type="button" role="radio" aria-checked={picked === m.id} onClick={() => send(set(m.id))}>
+            <span className={cx('tile', m.color)}>
+              <Icon of={m.icon} />
+            </span>
+            <span className="two">
+              <b>{m.name}</b>
+              <span>{m.blurb}</span>
+            </span>
+            {picked === m.id && <Tick />}
+          </button>
+        ))}
+      </div>
+    </section>
+  );
+}
+
 /** Everything about a game but its category, on one page: who, which mode, and the clock. */
 export default function Players({ s, send, onBack, onDeal }) {
   const players = playersOf(s);
   const ring = [...players, players[0]];
   const category = getCategory(s.categoryId);
-  const [modes, picked, set] = s.count === 2 ? [DUELS, s.duel, (duel) => ({ type: 'SET_DUEL', duel })] : [RULES, s.rules, (rules) => ({ type: 'SET_RULES', rules })];
   return (
     <div className="screen panel">
       <header className="titlebar">
@@ -105,23 +136,7 @@ export default function Players({ s, send, onBack, onDeal }) {
             </label>
           ))}
         </div>
-        <section>
-          <h2 id="mode">Game mode</h2>
-          <div className="modes" role="radiogroup" aria-labelledby="mode">
-            {modes.map((m) => (
-              <button key={m.id} type="button" role="radio" aria-checked={picked === m.id} onClick={() => send(set(m.id))}>
-                <span className={cx('tile', m.color)}>
-                  <Icon of={m.icon} />
-                </span>
-                <span className="two">
-                  <b>{m.name}</b>
-                  <span>{m.blurb}</span>
-                </span>
-                {picked === m.id && <Tick />}
-              </button>
-            ))}
-          </div>
-        </section>
+        <Modes s={s} send={send} />
         <Clock key={s.count === 2 && s.duel === 'speed'} s={s} send={send} />
         {s.count > 2 && !isAllOnOne(s) && (
           <section>

@@ -31,6 +31,7 @@ try {
   const [bo, priya] = [await phone('Bo'), await phone('Priya')];
   await bo.goto(site);
   await button(bo, /^Online/).click();
+  await button(bo, 'Host a room').click();
   await bo.getByRole('textbox').fill('Bo');
   await button(bo, 'Open the room').click();
   await took('room opens', () => bo.getByRole('heading', { name: 'Your room' }).waitFor());

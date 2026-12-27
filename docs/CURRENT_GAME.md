@@ -12,7 +12,7 @@ What Guesswork does. Behavior only, not looks. Source of truth: `src/game/engine
 
 ## Online
 
-A Duel for 2 players with a phone each. Pick a category, tap **Online**, then **Host a room** or **Join a room** (with a friend's code). Online under a category's cards hosts that one right away. A hosted room opens with a 4-letter code and a link to send. The host (first one in) picks the category and deals. Questions are still asked out loud. Each phone shows its own secret, its own board, and whose turn it is; peeking is only for your own card, on the other player's turn. The two take turns to start. After a game either can ask for a rematch, and it deals once both have; "Change game" goes back to the room. If one leaves, the other keeps the room. No clock yet. How it works: `docs/ONLINE.md`.
+For 2 to 4 players with a phone each, with every mode and clock below. Pick a category, tap **Online**, then **Host a room** or **Join a room** (with a friend's code). Online under a category's cards hosts that one right away. A hosted room opens with a 4-letter code and a link to send. The host (first one in) picks the category, the mode and the clock, and deals. The modes on offer depend on how many are in the room. Questions are still asked out loud. Each phone shows its own secret, its own board, whose turn it is and their clock; you can peek at your own card on anyone else's turn. Players take turns to start. Rounds and rematches deal once everyone has tapped; "Change game" goes back to the room. If somebody leaves a game of 3 or 4 the others play on (all against one stops). If a phone goes away in one, anybody left can go on without it. How it works: `docs/ONLINE.md`.
 
 ## Your own categories
 

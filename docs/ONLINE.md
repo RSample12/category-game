@@ -1,12 +1,18 @@
 # Playing in a room
 
-Two phones, one Duel. Supabase project `guesswork` (free plan, US East). No account needed.
+2 to 4 phones, every mode the one-phone game has. Supabase project `guesswork` (free plan, US East). No account needed.
 
-- **Every move goes through one function**, `rooms`. `server/rooms.js` is the logic, using the game's own rules in `src/game/engine.js`. A phone gets only its own view (`viewFor`): never the other secret, the other board or anyone's token.
+- **Every move goes through one function**, `rooms`. `server/rooms.js` is the logic, using the game's own rules in `src/game/engine.js`. A phone gets only its own view (`viewFor`): never another secret, another board or anyone's token. The exceptions are the rules' own: all against one shares one board, whoever knocks somebody out sees that board before choosing, and everything shows when a game is over (in all against one, only that round's secret).
 - **The table `rooms`** has one row per open room. Row level security is on with no policies, so only the function can reach it.
 - **"Something changed"** is sent on a realtime channel named after the room's random id, with no content. The phone then asks for its view. If that channel fails, phones ask every 4 seconds.
 - **A seat** is a random token kept in the phone's `localStorage`, so a refresh or the same link comes back to it.
 - **A category somebody made** is sent with `create` or `category` as `own`, checked by `cleanOwn` in `src/data/own.js`, and kept in the room. Phones get it with their view and `lend` it to `getCategory`.
+- **The mode** is the host's to set (`setup`). Which list counts depends on how many are in the room: `duel` with 2, `rules` with 3 or 4. Both are remembered.
+- **The clock** is the server's. `began` is when the turn started, and phones get `spent` and carry on counting. The first turn's clock starts when that player has put their secret away, or after 25 seconds. When a clock runs out the player's own phone says so; if it doesn't, any other phone can 3 seconds later (`time`).
+- **Rounds** (best of 3, all against one) and rematches deal once everyone has tapped. Only a whole match counts as a win.
+- **Leaving a game** with 3 or 4: whoever questioned them takes over their target with a fresh board (`LEAVE` in the engine), and they stay in `players` as `gone` until the room is back in the lobby. A duel, or all against one, stops instead. Nobody can join in the middle.
+- **A phone that is away** can be taken out: by the host in the lobby, by anyone in a game of 3 or 4. The server can't check that it really is away.
+- **Older phones** don't send `kit: 2`. Rooms they open stay a duel for 2, and newer rooms answer them `busy`.
 - **Rooms are deleted** when everyone leaves, or after a day without a move (hourly job in the database). The privacy page promises this.
 
 ## Accounts and links

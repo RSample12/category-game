@@ -141,12 +141,29 @@ test('joining by code, a full room, a wrong code, and a room that closed', async
   await button(sam, 'Join Bo’s room').click();
   await expect(sam.getByText('Player 2').or(sam.getByRole('textbox', { name: 'Your name' }))).toBeVisible();
 
+  const fill = [];
+  for (const name of ['Lee', 'Max']) {
+    const page = await phone(browser, bo);
+    await page.goto(`/join?room=${room}`);
+    await page.getByRole('textbox', { name: 'Your name' }).fill(name);
+    await button(page, 'Join Bo’s room').click();
+    await expect(button(page, /^Waiting for Bo/)).toBeVisible();
+    fill.push(page);
+  }
+  await expect(button(bo, 'Send the link')).toHaveCount(0); // no chairs left
+  await expect(button(bo, 'Deal to all 4')).toBeEnabled();
+  await snap(bo, 'room-four');
   const third = await phone(browser, bo);
   await third.goto(`/?room=${room}`);
-  await expect(third.getByText('That room is full. Two people are already playing.')).toBeVisible();
+  await expect(third.getByText('That room is full.')).toBeVisible();
   await button(third, 'Back').click();
   await expect(third.getByRole('heading', { name: 'Guesswork' })).toBeVisible();
 
+  for (const page of fill) {
+    await button(page, 'Back').click();
+    await button(page, 'Leave and go home').click();
+    await page.context().close();
+  }
   await expect(button(bo, 'Deal')).toBeEnabled();
   // Everyone leaves: the link says so instead of hanging.
   await button(bo, 'Back').click();

@@ -32,9 +32,9 @@ function useStopwatch(paused, spent) {
  * The player's Critter inside a ring that empties. Coral for the last ten seconds, a tick and
  * buzz for the last five. At zero it calls onUp: the turn ends and anything ruled out is kept
  * (in a speed duel, the game ends).
- * onSecond gets the time used, once for every number shown, so it can be saved.
+ * onSecond gets the time used, once for every number shown, so it can be saved. `quiet`: somebody else's clock.
  */
-function TimerRing({ p, seconds, elapsed, onUp, onSecond }) {
+export function TimerRing({ p, seconds, elapsed, onUp, onSecond, quiet }) {
   const total = seconds * 1000;
   const [ms, setMs] = useState(elapsed);
   const ticked = useRef(null);
@@ -46,20 +46,22 @@ function TimerRing({ p, seconds, elapsed, onUp, onSecond }) {
   const left = Math.max(0, total - ms);
   const secs = Math.ceil(left / 1000);
   useEffect(() => {
-    if (secs > 0) onSecond(total - secs * 1000);
+    if (secs > 0) onSecond?.(total - secs * 1000);
   }, [secs, total, onSecond]);
   useEffect(() => {
     if (secs > 0 && secs <= 5 && ticked.current !== secs) {
       ticked.current = secs;
-      play('tick');
-      buzz(10);
+      if (!quiet) {
+        play('tick');
+        buzz(10);
+      }
     }
     if (left === 0 && !done.current) {
       done.current = true;
-      buzz([20, 40, 20]);
+      if (!quiet) buzz([20, 40, 20]);
       onUp();
     }
-  }, [secs, left, onUp]);
+  }, [secs, left, onUp, quiet]);
   return (
     <div className={cx('clock', secs <= 10 && 'low')}>
       <svg viewBox="0 0 76 76" aria-hidden="true">
@@ -163,8 +165,8 @@ function KnockedOut({ s, send, tools }) {
   );
 }
 
-/** `paused` stops the clock while "Leave this game?" covers the screen. */
-export default function Turn({ s, send, tools, paused }) {
+/** `paused` stops the clock while "Leave this game?" covers the screen. `note` takes the place of the tip. */
+export default function Turn({ s, send, tools, paused, note }) {
   const elapsed = useStopwatch(paused, s.spent); // each turn mounts this screen fresh
   const timeUp = useCallback(() => send({ type: 'TIME_UP' }), [send]);
   const second = useCallback((ms) => send({ type: 'CLOCK', ms }), [send]);
@@ -252,7 +254,7 @@ export default function Turn({ s, send, tools, paused }) {
                 <Icon of={pending && !one ? Lock : Crosshair} /> {pending && !one ? 'Guess next turn' : 'Guess'}
               </button>
             </div>
-            <div className={cx('tip', opp.length > 8 && 'long')}>{tip}</div>
+            <div className={cx('tip', opp.length > 8 && 'long')}>{note ?? tip}</div>
           </div>
           <div className="fill board" style={{ '--rows': Math.ceil(getCategory(s.categoryId).items.length / 3) }} ref={board} onScroll={(e) => (scrolled.current = e.currentTarget.scrollTop)}>
             {getCategory(s.categoryId).items.map(({ id, name }) => {

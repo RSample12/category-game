@@ -67,6 +67,8 @@ export default function Over({ s, send, onRematch, onNextRound, tools, children 
   } else if (solved) {
     const item = getItem(s.categoryId, s.lastAccused)?.name ?? '';
     line = `${winner} guessed ${item}${s.count > 2 && s.rules === 'last' ? '\nand is the last one standing.' : '.'}`;
+  } else if (s.reason === 'left') {
+    line = `${nameOf(s, s.knockouts.at(-1).out)} left, so ${winner} is the last one in.`;
   } else if (s.reason === 'time') {
     line = `Time’s up! ${nameOf(s, 1 - w)}’s clock ran out.`;
   } else {
@@ -139,7 +141,7 @@ export default function Over({ s, send, onRematch, onNextRound, tools, children 
             {s.knockouts.map((k) => (
               <li key={k.out}>
                 <b>Turn {k.turn}</b>
-                <span>{k.how === 'cracked' ? `${nameOf(s, k.by)} knocked out ${nameOf(s, k.out)}` : `${nameOf(s, k.out)} ran out of cards`}</span>
+                <span>{k.how === 'cracked' ? `${nameOf(s, k.by)} knocked out ${nameOf(s, k.out)}` : `${nameOf(s, k.out)} ${k.how === 'left' ? 'left' : 'ran out of cards'}`}</span>
               </li>
             ))}
           </ol>
