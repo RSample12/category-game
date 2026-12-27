@@ -8,6 +8,8 @@
  * before a user gesture, and it stays silent when muted.
  */
 
+import { read, write } from './storage.js';
+
 const MUTE_KEY = 'category-detectives:muted';
 
 const tone = (freq, at, dur, gain, o = {}) => ({ kind: 'tone', wave: 'sine', freq, at, dur, gain, ...o });
@@ -99,22 +101,13 @@ let master = null;
 let recordings = null; // output for FILES: skips the low-pass that softens the made-in-code sounds
 const buffers = {};
 let noiseBuffer = null;
-let muted = false;
-try {
-  muted = localStorage.getItem(MUTE_KEY) === '1';
-} catch {
-  /* storage unavailable */
-}
+let muted = read(MUTE_KEY) === '1';
 
 export const isMuted = () => muted;
 
 export function setMuted(value) {
   muted = !!value;
-  try {
-    localStorage.setItem(MUTE_KEY, muted ? '1' : '0');
-  } catch {
-    /* ignore */
-  }
+  write(MUTE_KEY, muted ? '1' : '0');
 }
 
 /** Create / resume the audio context. Call from a user gesture. */

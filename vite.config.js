@@ -2,6 +2,7 @@ import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { devRooms } from './server/dev.js';
 import { sharePreviews } from './share-previews.js';
+import { trimIcons } from './trim-icons.js';
 
 /**
  * The asset lab (/asset-lab) is a design tool, not part of the game. The dev server always has it.
@@ -39,11 +40,25 @@ const loaderFirst = {
   },
 };
 
+/**
+ * React goes in a file of its own. It only changes when it is updated, so somebody who comes back after
+ * the game changed has it already.
+ */
+const manualChunks = (id) => (/node_modules\/(react|react-dom|scheduler)\//.test(id) ? 'react' : undefined);
+
 // `base: './'` keeps the build portable (static hosts, subpaths, Vercel previews).
 export default defineConfig({
-  plugins: [react(), devRooms, loaderFirst, sharePreviews(site)],
+  plugins: [react(), devRooms, trimIcons, loaderFirst, sharePreviews(site)],
   base: './',
-  ...(withLab && {
-    build: { rollupOptions: { input: { main: 'index.html', lab: 'asset-lab.html' } } },
-  }),
+  build: {
+    // The oldest browsers the game runs on. Updates of Vite raise their own choice, and that would shut out older phones.
+    target: ['es2020', 'edge88', 'firefox78', 'chrome87', 'safari14'],
+    // Only pictures go inside the code, so they're there with the first paint. A font for letters nobody may need,
+    // and sounds that wait for a tap anyway, shouldn't hold it up.
+    assetsInlineLimit: (file) => (/\.(woff2?|mp3)$/.test(file) ? false : undefined),
+    rollupOptions: {
+      output: { manualChunks },
+      ...(withLab && { input: { main: 'index.html', lab: 'asset-lab.html' } }),
+    },
+  },
 });

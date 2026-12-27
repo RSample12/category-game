@@ -118,7 +118,7 @@ function Glyph({ set, id }) {
     return <I size={36} weight="duotone" aria-hidden="true" />;
   }
   const i = icons[set][id];
-  if (!i) return <Question size={36} aria-hidden="true" />;
+  if (!i) return <Question size={36} weight="duotone" aria-hidden="true" />;
   // Icon bodies come from the pinned Iconify packages, never from user input.
   return <svg width="36" height="36" viewBox={`0 0 ${i.size} ${i.size}`} aria-hidden="true" dangerouslySetInnerHTML={{ __html: i.body }} />;
 }

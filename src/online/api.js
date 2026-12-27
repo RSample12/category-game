@@ -1,32 +1,16 @@
 import { fullLink } from '../lib/site.js';
+import { KEY, LOCAL, SITE, post } from '../lib/server.js';
+import { read, readJson, write, writeJson } from '../lib/storage.js';
 import { lend } from '../data/categories.js';
 
-/** The room server. Both of these are meant to be public: the key only says which project to ask. */
-const SITE = 'https://tlzvlvwasjjxgaiqpopj.supabase.co';
-const KEY = 'sb_publishable_ugldKxmO1U5_H-5ocbxeMg_AAPP_6Og';
 const ROOMS = import.meta.env.VITE_ROOMS || 'rooms'; // test versions have a server of their own: see vite.config.js
-const LOCAL = import.meta.env.DEV; // the dev server and the tests have a room server of their own (server/dev.js)
+const KIT = 2; // which rooms this version can play in (server/rooms.js)
 
 /** Sends one request to the room server. No answer in time counts as { error: 'offline' }. */
 export async function ask(body) {
-  const stop = new AbortController();
-  const t = setTimeout(() => stop.abort(), 12000);
-  try {
-    const res = await fetch(LOCAL ? '/__rooms' : `${SITE}/functions/v1/${ROOMS}`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', apikey: KEY },
-      body: JSON.stringify({ kit: 2, ...body }), // kit: which rooms this version can play in (server/rooms.js)
-      signal: stop.signal,
-    });
-    if (!res.ok) return { error: 'offline' };
-    const answer = await res.json();
-    lend(answer.room?.own ?? answer.own, true); // before anything draws it
-    return answer;
-  } catch {
-    return { error: 'offline' };
-  } finally {
-    clearTimeout(t);
-  }
+  const answer = await post(ROOMS, { kit: KIT, ...body });
+  lend(answer.room?.own ?? answer.own, true); // before anything draws it
+  return answer;
 }
 
 /**
@@ -81,22 +65,6 @@ export function listen(roomId, me, onChange, onHere) {
   };
 }
 
-const read = (key) => {
-  try {
-    return localStorage.getItem(key);
-  } catch {
-    return null;
-  }
-};
-const write = (key, value) => {
-  try {
-    if (value === null) localStorage.removeItem(key);
-    else localStorage.setItem(key, value);
-  } catch {
-    /* storage unavailable: a refresh asks for the name again */
-  }
-};
-
 export const savedName = () => read('guesswork:name') ?? '';
 export const saveName = (name) => write('guesswork:name', name);
 /** Has a game been finished online on this phone? Then Home stops offering the rules (Setup.jsx). */
@@ -104,14 +72,10 @@ export const hasPlayed = () => read('guesswork:played') !== null;
 export const markPlayed = () => write('guesswork:played', '1');
 /** This phone's seat: { code, token, seen } where `seen` is the last deal whose secret was put away. */
 export const savedSeat = () => {
-  try {
-    const s = JSON.parse(read('guesswork:room'));
-    return typeof s?.code === 'string' && typeof s.token === 'string' ? s : null;
-  } catch {
-    return null;
-  }
+  const s = readJson('guesswork:room');
+  return typeof s?.code === 'string' && typeof s.token === 'string' ? s : null;
 };
-export const saveSeat = (seat) => write('guesswork:room', seat && JSON.stringify(seat));
+export const saveSeat = (seat) => writeJson('guesswork:room', seat);
 
 /** The room in this page's address, if any. */
 export const codeInUrl = () => {

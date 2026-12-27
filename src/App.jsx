@@ -16,6 +16,7 @@ import './lib/yours.js'; // before a saved game is read: it may be of a category
 import { buzz } from './lib/haptics.js';
 import { play, unlock } from './lib/sound.js';
 import { trackEvent } from './lib/analytics.js';
+import { read, write } from './lib/storage.js';
 import { soundFor } from './lib/soundEvents.js';
 import TopButtons from './components/TopButtons.jsx';
 import LeaveGame from './components/LeaveGame.jsx';
@@ -41,10 +42,10 @@ const DEALING_MS = 1500; // long enough for four cards to land
 
 function init() {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (raw) return restoreState(raw);
+    const saved = read(STORAGE_KEY);
+    if (saved) return restoreState(saved);
   } catch {
-    /* storage unavailable: start fresh */
+    /* unreadable: start fresh */
   }
   return createInitialState();
 }
@@ -79,7 +80,7 @@ export default function App() {
   useEffect(() => {
     if (toFriends) setToFriends(false); // once: Setup has started there by now
   }, [toFriends]);
-  useEffect(() => hold(state.screen !== 'setup' || !!online), [state.screen, online]);
+  useEffect(() => hold(state.screen !== 'setup' || !!online), [state.screen, online]); // no changes from other phones during a game
   const [leaving, setLeaving] = useState(false);
   const root = useRef(null);
   const { page, go, close } = usePage();
@@ -122,11 +123,7 @@ export default function App() {
 
   // Persist so an accidental refresh can resume the game (secrets stay hidden on restore).
   useEffect(() => {
-    try {
-      localStorage.setItem(STORAGE_KEY, serialize(state));
-    } catch {
-      /* ignore */
-    }
+    write(STORAGE_KEY, serialize(state));
   }, [state]);
 
   // Browsers only allow audio after a gesture: start it on the first tap or key press.
@@ -161,7 +158,7 @@ export default function App() {
     window.scrollTo(0, 0);
     if (state.screen === 'handoff') buzz(14);
     if (state.screen === 'over') buzz([30, 60, 30]);
-  }, [state.screen, state.revealStep, state.current]);
+  }, [state.screen, state.revealStep, state.current]); // eslint-disable-line react-hooks/exhaustive-deps -- `current` is the player whose turn it is, not a ref
 
   // Leaving asks first while a game is on. Once it is over there is nothing to lose.
   const over = state.screen === 'over' && !midMatch(state);
@@ -201,7 +198,7 @@ export default function App() {
     default: view = null;
   }
 
-  if (invite) {
+  if (FRIENDS && invite) {
     return (
       <Invite
         code={invite}
@@ -213,7 +210,7 @@ export default function App() {
       />
     );
   }
-  if (gift) {
+  if (FRIENDS && gift) {
     return (
       <Gift
         code={gift}

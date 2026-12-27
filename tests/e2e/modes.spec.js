@@ -6,7 +6,7 @@ const snap = (page, name) => SNAP && page.waitForTimeout(1200).then(() => page.s
 
 test('best of 3: rounds count, only the match is a win, and leaving in between asks first', async ({ page }) => {
   await page.goto('/');
-  let [a, b] = await deal(page, { mode: 'Best of 3' });
+  let [, b] = await deal(page, { mode: 'Best of 3' });
   await startTurn(page);
   await guess(page, b);
   await expect(page.getByRole('heading', { name: 'Player 1 wins round 1!' })).toBeVisible();
@@ -18,8 +18,7 @@ test('best of 3: rounds count, only the match is a win, and leaving in between a
   for (let p = 0; p < 2; p += 1) {
     await page.getByRole('button', { name: 'Show my secret' }).click();
     const label = await page.getByRole('img', { name: /^Your secret is / }).getAttribute('aria-label');
-    if (p === 0) a = label.replace('Your secret is ', '');
-    else b = label.replace('Your secret is ', '');
+    if (p === 1) b = label.replace('Your secret is ', '');
     await page.getByRole('button', { name: /^Hide it/ }).click();
   }
   await expect(page.getByText('Round 2, turn 1')).toBeVisible();

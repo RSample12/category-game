@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { memo, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Cards, Crosshair, Lock, Stamp } from '@phosphor-icons/react';
 import { getCategory, getItem } from '../data/categories.js';
 import { aliveCount, isAllOnOne, limitOf, remainingIds } from '../game/engine.js';
@@ -165,6 +165,24 @@ function KnockedOut({ s, send, tools }) {
   );
 }
 
+/** One card on the board. `memo`: a tap, or a second on the clock, only draws the cards it changed. */
+const BoardCard = memo(function BoardCard({ id, name, look, wrong, just, disabled, send }) {
+  const said = wrong ? ', guessed wrong' : look === 'locked' ? ', ruled out' : look === 'out' ? ', ruled out this turn, tap to undo' : '';
+  return (
+    <button
+      type="button"
+      data-id={id}
+      className={cx('card', wordSize(name), look, just && 'just')}
+      disabled={disabled}
+      aria-label={`${name}${said}`}
+      onClick={() => send({ type: 'TAP_ITEM', id })}
+    >
+      <span className="nm">{name}</span>
+      {look === 'out' && <span className="stamp">Out!</span>}
+    </button>
+  );
+});
+
 /** `paused` stops the clock while "Leave this game?" covers the screen. `note` takes the place of the tip. */
 export default function Turn({ s, send, tools, paused, note }) {
   const elapsed = useStopwatch(paused, s.spent); // each turn mounts this screen fresh
@@ -262,18 +280,16 @@ export default function Turn({ s, send, tools, paused, note }) {
               const out = b.pending.includes(id);
               const wrong = b.wrong.includes(id);
               return (
-                <button
+                <BoardCard
                   key={id}
-                  type="button"
-                  data-id={id}
-                  className={cx('card', wordSize(name), locked && 'locked', out && 'out', s.justId === id && 'just')}
+                  id={id}
+                  name={name}
+                  look={locked ? 'locked' : out ? 'out' : ''}
+                  wrong={wrong}
+                  just={s.justId === id}
                   disabled={locked || (guessing && out)}
-                  aria-label={`${name}${wrong ? ', guessed wrong' : locked ? ', ruled out' : out ? ', ruled out this turn, tap to undo' : ''}`}
-                  onClick={() => send({ type: 'TAP_ITEM', id })}
-                >
-                  <span className="nm">{name}</span>
-                  {out && <span className="stamp">Out!</span>}
-                </button>
+                  send={send}
+                />
               );
             })}
           </div>

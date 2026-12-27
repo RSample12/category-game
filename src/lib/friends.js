@@ -1,7 +1,8 @@
-import { useSyncExternalStore } from 'react';
 import { askAsMe, askAnyone, getMe, sync, watchAccount } from './account.js';
 import { FRIENDS } from './features.js';
 import { fullLink } from './site.js';
+import { read, readJson, writeJson } from './storage.js';
+import { createStore } from './store.js';
 
 /**
  * Friends, and what they sent that hasn't been looked at. Only for somebody signed in. Nothing of this
@@ -9,34 +10,27 @@ import { fullLink } from './site.js';
  * where a gift's `key` says which friend. `ready` is false until it has loaded once.
  */
 const NONE = { friends: [], gifts: [], ready: false };
-let circle = NONE;
-const listeners = new Set();
-const set = (next) => {
-  circle = next;
-  listeners.forEach((f) => f());
-};
-const subscribe = (f) => {
-  listeners.add(f);
-  return () => listeners.delete(f);
-};
-export const useCircle = () => useSyncExternalStore(subscribe, () => circle);
+const circle = createStore(NONE);
+export const useCircle = circle.use;
 
 /** Takes in an answer that holds the whole circle. Returns why it didn't, or null. */
 function take({ friends, gifts, error }) {
-  if (friends && getMe()) set({ friends, gifts, ready: true });
+  if (friends && getMe()) circle.set({ friends, gifts, ready: true });
   return error ?? null;
 }
 export const loadCircle = async () => take(await askAsMe('friends', {}));
 
 let known = false;
-watchAccount(() => {
-  const now = FRIENDS && !!getMe()?.name;
-  if (now === known) return;
-  known = now;
-  if (now) loadCircle();
-  else set(NONE);
-});
-document.addEventListener('visibilitychange', () => !document.hidden && known && loadCircle());
+if (FRIENDS) {
+  watchAccount(() => {
+    const now = !!getMe()?.name;
+    if (now === known) return;
+    known = now;
+    if (now) loadCircle();
+    else circle.set(NONE);
+  });
+  document.addEventListener('visibilitychange', () => !document.hidden && known && loadCircle());
+}
 
 /** The link that makes whoever opens it a friend. `fresh` gets a new one, and the old one stops. */
 export async function inviteLink(fresh = false) {
@@ -61,19 +55,17 @@ export async function sendTo(key, id) {
 }
 /** Something a friend sent has been looked at. */
 export function got(code) {
-  if (!circle.gifts.some((g) => g.code === code)) return;
-  set({ ...circle, gifts: circle.gifts.filter((g) => g.code !== code) });
+  const now = circle.get();
+  if (!now.gifts.some((g) => g.code === code)) return;
+  circle.set({ ...now, gifts: now.gifts.filter((g) => g.code !== code) });
   askAsMe('got', { code });
 }
 
 /** Gifts this phone hasn't announced yet. Asking counts as announcing them. */
 const NOTED = 'guesswork:noted';
 export function news(gifts) {
-  try {
-    const seen = JSON.parse(localStorage.getItem(NOTED)) ?? [];
-    localStorage.setItem(NOTED, JSON.stringify(gifts.map((g) => g.code)));
-    return gifts.filter((g) => !seen.includes(g.code));
-  } catch {
-    return []; // no storage: the dot on the monster has to do
-  }
+  const seen = readJson(NOTED) ?? [];
+  writeJson(NOTED, gifts.map((g) => g.code));
+  if (!read(NOTED)) return []; // no storage, so they'd be announced every time: the dot on the monster has to do
+  return gifts.filter((g) => !seen.includes(g.code));
 }

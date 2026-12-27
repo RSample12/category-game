@@ -30,7 +30,7 @@ export default function Picker({ start, startTab, surprise, onBack, onOpen: open
   const [tab, setTab] = useState(startTab ?? (start ? left.tab : 'ours'));
   const [sort, setSort] = useState(startTab === 'community' ? 'new' : left.sort);
   left = { tab, sort };
-  const community = tab === 'community';
+  const community = COMMUNITY && tab === 'community';
   const [theme, setTheme] = useState('all');
   const [query, setQuery] = useState('');
   // Stays on until Back or X, so the list never moves under a finger when the keyboard closes.

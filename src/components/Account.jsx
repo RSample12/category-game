@@ -249,15 +249,15 @@ export default function Account({ why: start, id, onClose, onChange, onSee }) {
   const me = useAccount();
   const [deleting, setDeleting] = useState(false);
   const [checking, setChecking] = useState(false);
-  if (checking && me) return <Checks onClose={() => setChecking(false)} />;
+  if (SOCIAL && checking && me) return <Checks onClose={() => setChecking(false)} />;
   if (deleting) return <Delete key="delete" onClose={() => setDeleting(false)} onDone={onClose} />;
-  if (why === 'share' && !COMMUNITY) setWhy('send'); // the only way to share it
-  else if (why === 'share' && getMade(id)) return <Share key="share" id={id} onSend={() => { play('open'); setWhy('send'); }} onPublic={() => { play('open'); setWhy('public'); }} onClose={onClose} />;
+  if (!COMMUNITY && why === 'share') setWhy('send'); // the only way to share it
+  if (COMMUNITY && why === 'share' && getMade(id)) return <Share key="share" id={id} onSend={() => { play('open'); setWhy('send'); }} onPublic={() => { play('open'); setWhy('public'); }} onClose={onClose} />;
   if (!me) return <SignIn key="in" why={why} onClose={onClose} />;
   if (!SOCIAL) return why === 'me' ? <Mine key="mine" onClose={onClose} onDelete={() => setDeleting(true)} /> : <Closed onClose={onClose} />;
   if (!me.name || why === 'me') return <Name key="name" me={me} onClose={onClose} onSaved={() => { play('select'); if (why !== 'send' && why !== 'public') onClose(); }} onDelete={() => setDeleting(true)} onReports={() => { play('open'); setChecking(true); }} />;
   if (why === 'send' && getCategory(id)) return <Send key="send" id={id} onClose={onClose} />;
-  if (why === 'public' && getMade(id)) return <GoPublic key="public" id={id} onChange={onChange} onSee={onSee} onClose={onClose} />;
+  if (COMMUNITY && why === 'public' && getMade(id)) return <GoPublic key="public" id={id} onChange={onChange} onSee={onSee} onClose={onClose} />;
   return <Closed onClose={onClose} />;
 }
 /** Nothing left to do. */

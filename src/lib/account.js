@@ -1,7 +1,9 @@
-import { useSyncExternalStore } from 'react';
 import { clearYours, everything, takeIn, whenChanged } from './yours.js';
 import { FRIENDS } from './features.js';
+import { LOCAL, post } from './server.js';
 import { fullLink } from './site.js';
+import { readJson, writeJson } from './storage.js';
+import { createStore } from './store.js';
 
 /**
  * An account is optional: it keeps your categories off this phone too, and gives them links to send.
@@ -9,40 +11,22 @@ import { fullLink } from './site.js';
  * it also has `reports`, how many links are waiting to be checked.
  * The phone always works from its own copy; `sync` swaps changes with the account now and then.
  */
-const SITE = 'https://tlzvlvwasjjxgaiqpopj.supabase.co';
-const KEY = 'sb_publishable_ugldKxmO1U5_H-5ocbxeMg_AAPP_6Og'; // public: it only says which project to ask
 const PEOPLE = import.meta.env.VITE_PEOPLE || 'people';
-const LOCAL = import.meta.env.DEV; // the dev server and the tests have accounts of their own (server/dev.js)
 const STORED = 'guesswork:account';
 
-let me = null;
-try {
-  const x = JSON.parse(localStorage.getItem(STORED));
-  if (x && typeof x.name === 'string') me = { name: x.name, monster: x.monster | 0, ...(x.reports >= 0 && { reports: x.reports }) };
-} catch {
-  /* storage unavailable: signed out */
-}
-const listeners = new Set();
+const saved = readJson(STORED);
+const account = createStore(typeof saved?.name === 'string' ? { name: saved.name, monster: saved.monster | 0, ...(saved.reports >= 0 && { reports: saved.reports }) } : null);
 function setMe(next) {
-  me = next;
-  try {
-    if (me) localStorage.setItem(STORED, JSON.stringify(me));
-    else localStorage.removeItem(STORED);
-  } catch {
-    /* it lasts until the page closes */
-  }
-  listeners.forEach((f) => f());
+  writeJson(STORED, next);
+  account.set(next);
 }
-const subscribe = (f) => {
-  listeners.add(f);
-  return () => listeners.delete(f);
-};
+/** Calls `f` now and on every change. */
 export const watchAccount = (f) => {
-  subscribe(f);
+  account.watch(f);
   f();
 };
-export const getMe = () => me;
-export const useAccount = () => useSyncExternalStore(subscribe, () => me);
+export const getMe = account.get;
+export const useAccount = account.use;
 
 /** Google's part, loaded on first use. Its popup only opens straight from a tap, so load before that. */
 let google = null;
@@ -59,23 +43,7 @@ export function prepare() {
   return google;
 }
 
-async function ask(op, body, token, wait = 12000) {
-  const stop = new AbortController();
-  const t = setTimeout(() => stop.abort(), wait);
-  try {
-    const res = await fetch(LOCAL ? '/__people' : `${SITE}/functions/v1/${PEOPLE}`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', apikey: KEY },
-      body: JSON.stringify({ op, token, ...body }),
-      signal: stop.signal,
-    });
-    return res.ok ? await res.json() : { error: 'offline' };
-  } catch {
-    return { error: 'offline' };
-  } finally {
-    clearTimeout(t);
-  }
-}
+const ask = (op, body, token, wait) => post(PEOPLE, { op, token, ...body }, wait);
 /** For what needs no account. */
 export const askAnyone = (op, body) => ask(op, body);
 /** Asks as whoever is signed in. If the account is gone, this phone goes back to keeping its own. */
@@ -100,7 +68,7 @@ let busy = null;
 export function sync(op = 'sync') {
   clearTimeout(again);
   busy = (busy ?? Promise.resolve()).then(async () => {
-    if (op === 'sync' && (!me || held)) return false;
+    if (op === 'sync' && (!getMe() || held)) return false;
     const answer = await askAsMe(op, { keep: everything() });
     if (answer.error) return false;
     if (!held) takeIn(answer.keep);
@@ -112,14 +80,14 @@ export function sync(op = 'sync') {
 export function hold(on) {
   if (held === on) return;
   held = on;
-  if (!on && me) sync();
+  if (!on && getMe()) sync();
 }
 const soon = () => {
   clearTimeout(again);
-  if (me) again = setTimeout(sync, LOCAL ? 100 : 1500);
+  if (getMe()) again = setTimeout(sync, LOCAL ? 100 : 1500);
 };
 whenChanged(soon);
-document.addEventListener('visibilitychange', () => me && sync()); // leaving: send the last changes; back: get theirs
+document.addEventListener('visibilitychange', () => getMe() && sync()); // leaving: send the last changes; back: get theirs
 window.addEventListener('online', soon);
 
 /** Call straight from a tap. Returns null when it worked, or why not. */
@@ -177,6 +145,6 @@ export const openGift = (code) => ask('open', { code });
 export const reportGift = async (code, reason) => (await ask('report', { code, reason })).error ?? null;
 
 /** How many things the owner still has to look at (lib/community.js). */
-export const setReports = (n) => me && setMe({ ...me, reports: n });
+export const setReports = (n) => getMe() && setMe({ ...getMe(), reports: n });
 
-if (me) sync();
+if (getMe()) sync();

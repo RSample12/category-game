@@ -5,7 +5,7 @@ import { decide, getChecks, reviewLink } from '../lib/community.js';
 import { play } from '../lib/sound.js';
 import Icon from './Icon.jsx';
 import { REASONS } from './Report.jsx';
-import { cx, plural } from './shared.jsx';
+import { cx } from './shared.jsx';
 
 const people = (n) => (n === 1 ? '1 person' : `${n} people`);
 const said = (reasons) => `${people(reasons.length)} said: ${[...new Set(reasons)].map((r) => (REASONS[r] ?? r).toLowerCase()).join(', ')}`;

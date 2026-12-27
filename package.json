@@ -10,12 +10,14 @@
     "test": "node --test \"src/**/*.test.js\" \"server/**/*.test.js\"",
     "test:unit": "vitest run",
     "test:e2e": "playwright test",
-    "test:all": "npm test && npm run test:unit && npm run test:e2e",
+    "test:all": "npm run lint && npm test && npm run test:unit && npm run test:e2e",
     "build:lab": "ASSET_LAB=1 vite build --outDir dist-lab",
     "lab:icons": "node scripts/build-lab-icons.mjs",
     "playtest": "node scripts/playtest.mjs",
     "check:categories": "node scripts/check-categories.mjs",
-    "share-cards": "node scripts/share-cards.mjs"
+    "share-cards": "node scripts/share-cards.mjs",
+    "lint": "eslint .",
+    "compare": "node scripts/compare-builds.mjs"
   },
   "dependencies": {
     "@fontsource-variable/figtree": "6.0.0",
@@ -51,11 +53,15 @@
     "@iconify-json/fluent-emoji-flat": "1.2.6",
     "@iconify-json/game-icons": "1.2.4",
     "@playwright/test": "1.63.0",
-    "@vitejs/plugin-react": "^4.3.1",
+    "@vitejs/plugin-react": "^5.2.0",
+    "eslint": "^9.39.5",
+    "eslint-plugin-react": "^7.37.5",
+    "eslint-plugin-react-hooks": "^5.2.0",
+    "globals": "^17.15.1",
     "howler": "2.2.4",
     "lottie-web": "5.13.0",
     "motion": "15.0.3",
-    "vite": "^5.4.0",
-    "vitest": "3.2.7"
+    "vite": "^7.3.8",
+    "vitest": "^5.1.2"
   }
 }

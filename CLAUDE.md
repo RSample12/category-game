@@ -1,7 +1,7 @@
 # Guesswork
 
-Guessing game for 2–4 people on one phone, or 2 people with a phone each. React + Vite on Vercel; online rooms run on Supabase (project `guesswork`).
-What the game does today: `docs/CURRENT_GAME.md`. The README is out of date; trust that file instead.
+Guessing game for 2–4 people, on one phone or with a phone each. React + Vite on Vercel; online rooms run on Supabase (project `guesswork`).
+What the game does today: `docs/CURRENT_GAME.md`.
 
 ## Rules
 
@@ -21,6 +21,8 @@ What the game does today: `docs/CURRENT_GAME.md`. The README is out of date; tru
 npm install
 npm run dev               # game at :5173, asset lab at :5173/asset-lab
 npm run build             # exactly what production gets (no asset lab)
+npm run lint              # names that don't exist, unused code, hooks used wrongly
+npm run compare <old dist> <new dist>  # proves a refactor changed no screen: same markup, same pixels
 npm run build:lab         # game + asset lab, into dist-lab/
 npm test                  # game rules and sound mapping (Node's test runner, src/**/*.test.js)
 npm run test:unit         # Vitest, tests/unit
@@ -40,21 +42,24 @@ src/game/engine.js        every rule, as a pure reducer. No React, no randomness
 src/data/categories.js    all category content; categoryIcons.js holds one Phosphor icon per category
 src/data/own.js           rules for categories players make; src/lib/yours.js keeps them on the phone; keep.js merges two phones' copies
 src/components/           one component per screen, plus shared buttons
-src/online/               playing in a room: screens (Online.jsx), this phone's seat (useRoom.js), the server's address (api.js)
+src/online/               playing in a room. Online.jsx picks the screen: Door, Lobby, Playing, Finished. room.js: what to say about a room. useRoom.js: this phone's seat. api.js: the room server
 src/lib/account.js        the optional account: Google sign-in (google.js), syncing, links. Screens: components/Account.jsx, Gift.jsx
 src/lib/friends.js        friends and what they sent. Screens: components/Friends.jsx, Invite.jsx
 server/people.js          the account server's logic, with links and reports; friends.js is its friends part, pool.js the community and check.js the check before something goes public. server/limits.js stops floods
 src/lib/community.js      the community on this phone. Screens: components/Community.jsx, Share.jsx, Checks.jsx (the owner's)
 server/rooms.js           the room server's logic; the only code that sees both secrets. server/dev.js runs both locally
 supabase/                 the database tables and the deployed functions around server/rooms.js and people.js. See docs/ONLINE.md
-src/lib/                  sound, haptics, sharing, analytics, category search
+src/lib/                  sound, haptics, sharing, analytics, category search. server.js: every request to our servers. storage.js: everything saved on the phone. store.js: values several screens share
+src/lib/features.js       what is switched off. Use its constants as `FRIENDS && ...` around whole screens, so the build leaves them out
 src/styles/app.css        all styles
 src/assets/               the game's Critters, sun rays and recorded sounds
 public/                   licenses, share pictures, icon. About and privacy are in src/components/Info.jsx
 share-previews.js         the words and picture chat apps show for each kind of link; src/lib/site.js makes the links
 asset-lab.html, asset-lab/  the asset library page. Dev and Vercel previews only.
 tests/e2e/play.js         plays the game by its buttons. Update it when button labels change.
-scripts/                  playtest, category checks, lab icons
+trim-icons.js             leaves unused icon weights out of the build. A new `weight=` has to be listed there; a test checks
+vercel.json               addresses, caching and security headers. A new outside address must be added to its Content-Security-Policy
+scripts/                  playtest, comparing builds, category checks, lab icons
 docs/                     CURRENT_GAME, ASSETS, CUSTOM_ART, TOOLS
 ```
 

@@ -291,9 +291,9 @@ html:has(.home),body:has(.home),.home .fill{overscroll-behavior-y:auto}
 .duo .critter{width:clamp(80px,17dvh,132px)}
 .gift .trouble{padding:8px 12px;border-radius:10px;background:#fff;color:#b3142e}
 /* Something from a friend: comes down over Home's top row, and leaves by itself. */
-.drop{position:absolute;z-index:3;inset:max(8px,env(safe-area-inset-top)) 16px auto;display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:16px;background:#fff;color:var(--night);box-shadow:0 5px 0 var(--shadow);font-weight:700;line-height:20px;overflow-wrap:anywhere;animation:drop 8s cubic-bezier(.2,.9,.3,1) forwards}
+.drop{position:absolute;z-index:3;inset:max(8px,env(safe-area-inset-top)) 16px auto;display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:16px;background:#fff;color:var(--night);box-shadow:0 5px 0 var(--shadow);font-weight:700;line-height:20px;overflow-wrap:anywhere;animation:drop-by 8s cubic-bezier(.2,.9,.3,1) forwards}
 .drop .btn{width:auto;min-height:44px;padding:0 16px;font-size:16px}
-@keyframes drop{from,to{transform:translateY(-130%)}5%,95%{transform:none}}
+@keyframes drop-by{from,to{transform:translateY(-130%)}5%,95%{transform:none}}
 
 /* ---------- the account: slides up over the screen ---------- */
 .over-all{position:fixed;z-index:6;inset:0;display:flex;flex-direction:column;justify-content:flex-end;background:#0f0730b8;animation:dim .2s}
@@ -319,7 +319,6 @@ html:has(.home),body:has(.home),.home .fill{overscroll-behavior-y:auto}
 
 /* ---------- a category from a friend ---------- */
 .gift{--y:50dvh}
-.slip .evidence{max-height:30dvh;overflow:auto;padding:12px;border-radius:14px;background:#fff;color:var(--night);font-weight:700}
 .gift .fill{gap:clamp(8px,2.4dvh,20px);padding:4px 20px 12px;justify-content:safe center}
 .gift h1{font:400 28px/36px var(--display);text-wrap:balance;overflow-wrap:anywhere}
 .gift .say{font-size:17px;font-weight:600;line-height:23px;text-wrap:balance}

@@ -123,6 +123,7 @@ test('all against one with four: a shared board, a round each, and points', asyn
   await snap(bo, 'one-holder');
   await endTurn(priya);
   for (const page of [bo, lee]) await expect(page.locator('.board .locked')).toHaveCount(3);
+  await expect(button(sam, 'End turn')).toBeVisible();
   const wrong = await wrongOf(sam, a);
   await guess(sam, wrong);
   await expect(sam.getByText(`You guessed ${wrong}. Wrong! You miss a turn.`)).toBeVisible();
@@ -159,14 +160,14 @@ test('best of 3, and a speed duel', async ({ browser }, info) => {
   test.setTimeout(90000);
   const pages = await room(browser, info, ['Bo', 'Priya'], 'Best of 3');
   const [bo, priya] = pages;
-  let [a, b] = [await secret(bo), await secret(priya)];
+  let [, b] = [await secret(bo), await secret(priya)];
   await guess(bo, b);
   for (const page of pages) await expect(page.getByRole('heading', { name: 'Bo wins round 1!' })).toBeVisible();
   await snap(priya, 'bo3-round');
   await button(priya, 'Deal round 2').click();
   await expect(bo.getByText('Priya is ready')).toBeVisible();
   await button(bo, 'Deal round 2').click();
-  [a, b] = [await secret(bo), await secret(priya)];
+  [, b] = [await secret(bo), await secret(priya)];
   await endTurn(priya);
   await guess(bo, b);
   for (const page of pages) await expect(page.getByRole('heading', { name: 'Bo wins!' })).toBeVisible();

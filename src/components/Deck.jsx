@@ -41,13 +41,11 @@ export default function Deck({ cards, kept, chosen, choose, onOpen }) {
   const shown = useRef(null); // the cards it was last placed for
   const going = useRef(false); // moving by itself: the cards it passes are not choices
 
-  const xOf = (i) => {
-    // From the first card to the last: a card can be 212.4px wide, and offsetLeft is whole.
-    const { firstChild: a, lastChild: z } = row.current;
-    return (i * (z.offsetLeft - a.offsetLeft)) / (cards.length - 1);
-  };
+  const step = useRef(0); // px from one card to the next. Measured once per size: doing it on every scroll event is slow
+
+  /** Tells each card how far it is from the middle. Returns which card the middle is at, in between included. */
   const paint = () => {
-    let pos = row.current.scrollLeft / xOf(1);
+    let pos = row.current.scrollLeft / step.current;
     if (Math.abs(pos - Math.round(pos)) < 0.01) pos = Math.round(pos); // browsers stop on whole pixels
     [...row.current.children].forEach((card, i) => {
       const d = Math.max(-1, Math.min(1, i - pos)).toFixed(3);
@@ -56,15 +54,23 @@ export default function Deck({ cards, kept, chosen, choose, onOpen }) {
       card.style.setProperty('--d', d);
       card.style.setProperty('--a', Math.abs(d));
     });
+    return pos;
   };
   // The picture's way from the middle of the art to the middle of the card, and its size there.
   useLayoutEffect(() => {
     const measure = () => {
-      for (const card of row.current.children) {
+      const all = [...row.current.children];
+      // From the first card to the last: a card can be 212.4px wide, and offsetLeft is whole.
+      step.current = (all.at(-1).offsetLeft - all[0].offsetLeft) / (all.length - 1);
+      // Read every card before changing any. One at a time, the browser would lay the page out again for each.
+      const sizes = all.map((card) => {
         const [art, name] = card.firstChild.children;
-        card.style.setProperty('--y', `${name.offsetHeight / 2}px`);
-        card.style.setProperty('--s', SIDE_ICON / Math.min(92, art.clientHeight * 0.76));
-      }
+        return { y: name.offsetHeight / 2, s: SIDE_ICON / Math.min(92, art.clientHeight * 0.76) };
+      });
+      all.forEach((card, i) => {
+        card.style.setProperty('--y', `${sizes[i].y}px`);
+        card.style.setProperty('--s', sizes[i].s);
+      });
       paint();
     };
     measure();
@@ -80,13 +86,12 @@ export default function Deck({ cards, kept, chosen, choose, onOpen }) {
     const calm = moved || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     middle.current = at;
     going.current = !calm;
-    row.current.scrollTo({ left: xOf(at), behavior: calm ? 'instant' : 'smooth' });
+    row.current.scrollTo({ left: at * step.current, behavior: calm ? 'instant' : 'smooth' });
     paint();
   }, [at, cards]);
 
   const onScroll = () => {
-    paint();
-    const now = Math.min(cards.length - 1, Math.max(0, Math.round(row.current.scrollLeft / xOf(1))));
+    const now = Math.min(cards.length - 1, Math.max(0, Math.round(paint())));
     if (now === middle.current) going.current = false;
     else if (!going.current) {
       middle.current = now;
