@@ -20,6 +20,12 @@ test('a category somebody made never shows up by name', () => {
   assert.equal(lineFor({ ...game, category: { a: 1 } }).category, 'other');
 });
 
+test('a crash is counted by screen, and nothing else about it', () => {
+  assert.deepEqual(lineFor({ event: 'crashed', screen: 'turn', message: 'Bo' }), { event: 'crashed', mode: 'turn', players: 0, online: false, category: '' });
+  assert.equal(lineFor({ event: 'crashed', screen: 'room' }).online, true);
+  assert.equal(lineFor({ event: 'crashed', screen: '<b>' }).mode, 'unknown');
+});
+
 test('only the real addresses count as the live game', () => {
   assert.equal(isTest('https://playguesswork.app'), false);
   for (const o of [null, 'http://localhost:4173', 'https://category-game-git-x-rs-ample.vercel.app']) assert.equal(isTest(o), true);

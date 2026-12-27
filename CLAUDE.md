@@ -29,7 +29,7 @@ npm run test:unit         # Vitest, tests/unit
 npm run test:e2e          # Playwright at 390x844 and 360x640, tests/e2e
 npm run playtest          # plays a round, screenshots to playtest-shots/, lists problems
 npm run check:categories  # validates every category
-npm run share-cards       # redraws the pictures shown with shared links
+npm run share-cards       # redraws the pictures shown with shared links, and the home screen icons
 npm run lab:icons         # rebuilds the lab's icon subset
 ```
 
@@ -40,6 +40,7 @@ Before every push: `npm run build`, `npm run test:all`.
 ```
 src/game/engine.js        every rule, as a pure reducer. No React, no randomness.
 src/data/categories.js    all category content; categoryIcons.js holds one Phosphor icon per category
+src/data/questions.js     the example question in the help on a first turn, one per category
 src/data/own.js           rules for categories players make; src/lib/yours.js keeps them on the phone; keep.js merges two phones' copies
 src/components/           one component per screen, plus shared buttons
 src/online/               playing in a room. Online.jsx picks the screen: Door, Lobby, Playing, Finished. room.js: what to say about a room. useRoom.js: this phone's seat. api.js: the room server

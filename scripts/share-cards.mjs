@@ -1,5 +1,5 @@
 /**
- * Draws public/share/*.png, the pictures chat apps show with a link. Which link gets which: share-previews.js.
+ * Draws the home screen icons, and public/share/*.png, the pictures chat apps show with a link. Which link gets which: share-previews.js.
  * Some apps cut a square from the middle, so what matters stays in the middle 630 px. Run: npm run share-cards
  */
 import { mkdirSync, readFileSync, statSync } from 'node:fs';
@@ -62,5 +62,14 @@ for (const [name, body] of Object.entries(CARDS)) {
   const path = new URL(`public/share/${name}.png`, root).pathname;
   await tab.screenshot({ path });
   console.log(`Wrote public/share/${name}.png, ${Math.round(statSync(path).size / 1024)} KB`); // WhatsApp skips pictures over about 300 KB
+}
+
+// The home screen icon: the browser tab's own, filling the square. Phones round the corners themselves.
+const icon = readFileSync(new URL('public/favicon.svg', root), 'utf8');
+for (const [name, size] of [['apple-touch-icon', 180], ['icon-192', 192], ['icon-512', 512]]) {
+  await tab.setViewportSize({ width: size, height: size });
+  await tab.setContent(`<!doctype html><style>body{margin:0;background:#2a1866}body>svg{display:block;width:100vw;height:100vh}</style>${icon}`);
+  await tab.screenshot({ path: new URL(`public/${name}.png`, root).pathname });
+  console.log(`Wrote public/${name}.png`);
 }
 await browser.close();

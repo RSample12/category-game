@@ -49,6 +49,7 @@ Categories shared with everyone. `server/pool.js` has the rules, `server/check.j
 Vercel's free plan only records page views, so the function `count` keeps a number per day (UTC), mode, group size, category, and room or one phone, in the table `counts`. `server/counts.js` decides what may be counted; phones send it from `trackGame` in `src/lib/analytics.js`. Nothing about who played is saved, not even a scrambled address: the privacy page promises it.
 
 - `event` is `started`, `rematch` (also a new game) or `finished`. Only whole matches count, once each. In a room, one phone counts for everyone.
+- `event` `crashed` is the crash screen (`src/components/Crash.jsx`): `mode` holds the screen it happened on, `players` is 0.
 - `test` is true for anything not played on the real addresses: previews, `vite preview`, the check scripts. There is one function for all of them.
 - To read it, in Supabase's SQL editor: `select mode, sum(n) from counts where not test and event = 'finished' group by 1 order by 2 desc`.
 - Deploy again (new commit in `index.ts`) after changing `counts.js`, modes or categories. A category it doesn't know is counted as `other`.

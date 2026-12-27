@@ -36,6 +36,7 @@ async function screens(dist, [width, height]) {
   const phone = async (name) => {
     const context = await browser.newContext({ viewport: { width, height }, isMobile: true, hasTouch: true, reducedMotion: 'reduce' });
     await context.addInitScript(fixChance);
+    await context.addInitScript(() => localStorage.setItem('guesswork:helped', '1'));
     if (name) await context.addInitScript((n) => localStorage.setItem('guesswork:name', n), name);
     // Online play goes to the real room logic, kept in memory here.
     await context.route(/supabase\.co|_vercel/, async (route) => {

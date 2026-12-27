@@ -110,7 +110,7 @@ export default function Over({ s, send, onRematch, onNextRound, tools, children 
         </h1>
         <p className="line">{line}</p>
         {one && !more && <Points s={s} />}
-        <ul className={cx('secrets', shown.length === 1 && 'single')} aria-label={shown.length === 1 ? 'The secret' : 'Everyone’s secrets'}>
+        <ul className={cx('secrets', shown.length === 1 && 'single', shown.length === 2 && 'both')} aria-label={shown.length === 1 ? 'The secret' : 'Everyone’s secrets'}>
           {shown.map((p) => (
             <li key={p} className={p === guessed ? 'hot' : ''} style={{ '--d': `${delay(p)}s` }}>
               <Critter p={p} />

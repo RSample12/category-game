@@ -4,6 +4,7 @@ import '@fontsource/rammetto-one';
 import '@fontsource-variable/figtree';
 import './styles/app.css';
 import App from './App.jsx';
+import Crash from './components/Crash.jsx';
 import { startAnalytics } from './lib/analytics.js';
 
 startAnalytics();
@@ -11,7 +12,9 @@ startAnalytics();
 const start = () =>
   createRoot(document.getElementById('root')).render(
     <StrictMode>
-      <App />
+      <Crash>
+        <App />
+      </Crash>
     </StrictMode>,
   );
 

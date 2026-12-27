@@ -467,7 +467,7 @@ a.step:active{transform:translateY(3px);box-shadow:0 1px 0 0 var(--shadow)}
 .race li{display:flex;align-items:center;gap:12px;min-height:38px;font-size:17px;font-weight:700;line-height:19px}
 .race li:first-child{font-weight:800}
 .race .critter{width:36px}
-.race .who{width:92px}
+.race .who{display:block;flex:none;width:92px}
 .race .who .n{min-width:0;text-align:left;font:inherit;line-height:inherit}
 .race .track{flex:1;height:16px;border-radius:8px;background:var(--shadow);overflow:hidden}
 .race i{display:block;height:100%;border-radius:8px;background:var(--seat)}
@@ -588,6 +588,14 @@ a.step:active{transform:translateY(3px);box-shadow:0 1px 0 0 var(--shadow)}
 .secrets .two{align-self:center;padding:4px 0}
 .secrets .two span{width:100%;color:var(--muted);font-size:14px;line-height:17px;overflow-wrap:anywhere}
 .secrets b{font-size:17px;font-weight:800;line-height:19px;overflow-wrap:break-word;max-width:100%}
+/* Two players on a tall phone: the cards stand up and use the room that would be left empty. */
+@media (min-height:760px){
+  .secrets.both li{flex-direction:column;align-items:center;justify-content:flex-end;gap:0;min-height:clamp(150px,21dvh,200px);padding:14px 8px 0;text-align:center;overflow:hidden}
+  .secrets.both .two{order:-1;flex:none;width:100%;align-items:center;margin-bottom:auto;padding:0;text-align:center}
+  .secrets.both .n{text-align:center}
+  .secrets.both b{font-size:20px;line-height:23px}
+  .secrets.both .critter{width:clamp(76px,11.5dvh,112px)}
+}
 .secrets .hot{background:var(--coral);box-shadow:0 3px 0 0 var(--coral-lip)}
 .secrets .hot .two span{color:inherit;font-weight:600}
 .story{width:100%;display:grid;gap:4px;padding-top:16px;font-weight:600;line-height:21px}
@@ -736,6 +744,8 @@ a.step:active{transform:translateY(3px);box-shadow:0 1px 0 0 var(--shadow)}
   .fill,.confirm{flex:none}
   .fill{overflow:visible}
   .board{max-height:none;grid-template-rows:none;grid-auto-rows:44px}
+  .home .lineup{display:none}
+  .home .sheet .deck{flex:none;height:190px}
 }
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition:none!important}

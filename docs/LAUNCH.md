@@ -22,8 +22,8 @@ From the audit on December 27, 2026. Tick off as it's done.
 **Must, before sharing widely**
 - [ ] Play a real online game on the live site with an iPhone and an Android phone. Every automatic test runs in Chrome only; Safari has never been tested.
 - [ ] Watch 3 to 5 people who have never seen it play a first game, without helping.
-- [ ] Ship the game counter (`game-counts`), so there are numbers from day one.
-- [ ] A crash screen with a "start again" button, and a count of crashes. Today a crash leaves an empty page and nobody hears about it.
+- [x] Ship the game counter, so there are numbers from day one.
+- [x] A crash screen with a way back, and a count of crashes.
 - [ ] 2-step verification on playguesswork@gmail.com, GitHub, Vercel and Supabase. Email sign-ups off in Supabase.
 - [ ] Supabase on the paid plan: the free one pauses after a quiet week and has no backups to download.
 
@@ -34,9 +34,9 @@ From the audit on December 27, 2026. Tick off as it's done.
 - [ ] Decide whether the code stays public on GitHub. The server functions are deployed from it, so that needs changing first.
 
 **Should**
-- [ ] A home screen icon and app name (iPhones show a plain picture today).
-- [ ] Help on the first turn: an example question, shown once.
+- [x] A home screen icon and app name. It still opens in the browser: opening like an app needs Google sign-in tried on real phones first.
+- [x] Help on the first turn, with an example question, once per phone.
 - [ ] Works without signal: one phone needs no internet, but opening the page does.
-- [ ] Tidy: "Player 2" wraps in tiny letters on the pass screen; Home hides the cards when the phone is sideways; the winner screen has a big gap for two players.
+- [x] Tidy: "Player 2" wraps in tiny letters on the pass screen; Home hides the cards when the phone is sideways; the winner screen has a big gap for two players.
 
 **Fine as it is**: speed (96/100), accessibility (100/100, no problems on 7 main screens but page landmarks), packages (0 known problems), database access, broken or blocked phone storage, search and link previews.

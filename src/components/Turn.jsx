@@ -6,6 +6,7 @@ import { cx, minutes, nameOf, plural, useSettled, wordSize } from './shared.jsx'
 import { play } from '../lib/sound.js';
 import { buzz } from '../lib/haptics.js';
 import Critter from './Critter.jsx';
+import FirstTurn, { helped, needsHelp } from './FirstTurn.jsx';
 import FitName from './FitName.jsx';
 import Icon from './Icon.jsx';
 import PeekButton from './PeekButton.jsx';
@@ -185,7 +186,10 @@ const BoardCard = memo(function BoardCard({ id, name, look, wrong, just, disable
 
 /** `paused` stops the clock while "Leave this game?" covers the screen. `note` takes the place of the tip. */
 export default function Turn({ s, send, tools, paused, note }) {
-  const elapsed = useStopwatch(paused, s.spent); // each turn mounts this screen fresh
+  const here = !!s.secrets[s.targets[s.current]]; // one phone. In a room, the other player's secret isn't on it
+  // Everyone's first turn of the first game. Not while a room's clock runs: the server can't stop it.
+  const [help, setHelp] = useState(() => s.turn <= s.count && (here || !limitOf(s)) && needsHelp());
+  const elapsed = useStopwatch(paused || help, s.spent); // each turn mounts this screen fresh
   const timeUp = useCallback(() => send({ type: 'TIME_UP' }), [send]);
   const second = useCallback((ms) => send({ type: 'CLOCK', ms }), [send]);
   const board = useRef(null);
@@ -204,6 +208,11 @@ export default function Turn({ s, send, tools, paused, note }) {
 
   const one = isAllOnOne(s); // one board for every asker, and the phone doesn't change hands
   const ready = useSettled(s.turn) || !one; // so a double tap on End turn can't end the next one too
+
+  const main = useRef(null);
+  useLayoutEffect(() => {
+    if (main.current) main.current.inert = help; // React 18 drops the attribute
+  }, [help]);
 
   if (sheet === 'takeover') return <KnockedOut s={s} send={send} tools={tools} />;
 
@@ -232,7 +241,7 @@ export default function Turn({ s, send, tools, paused, note }) {
     tip = (
       <>
         <p>Ask {opp} a yes/no question.</p>
-        {s.secrets[target] && ( // in a room, the other player's secret isn't on this phone
+        {here && (
           <PeekButton
             className={`answerer p${target}`}
             secretName={getItem(s.categoryId, s.secrets[target]).name}
@@ -246,7 +255,18 @@ export default function Turn({ s, send, tools, paused, note }) {
   }
 
   return (
-    <div className={cx('screen rays turn', guessing && 'guessing')}>
+    <>
+    {help && (
+      <FirstTurn
+        asks={opp}
+        categoryId={s.categoryId}
+        onClose={() => {
+          if (!here || s.turn === s.count) helped();
+          setHelp(false);
+        }}
+      />
+    )}
+    <div className={cx('screen rays turn', guessing && 'guessing')} ref={main}>
       <header className="turnbar">
         {limit > 0 ? <TimerRing p={p} seconds={limit} elapsed={elapsed} onUp={timeUp} onSecond={second} /> : <Critter p={p} className="alone" />}
         <div className="grow">
@@ -307,5 +327,6 @@ export default function Turn({ s, send, tools, paused, note }) {
         </>
       )}
     </div>
+    </>
   );
 }

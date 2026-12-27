@@ -32,7 +32,17 @@ export function trackGame(event, game, online = false) {
   const kind = { category: publicId(game.categoryId), players: game.count };
   const mode = game.count > 2 ? game.rules : game.duel;
   trackEvent(`${online ? 'room' : 'game'}_${event}`, { ...kind, rules: mode, timer: limitOf(game) });
+  count({ event, mode, online, ...kind });
+}
+
+/** `screen`: where the game stopped drawing. Never what the mistake was, or anything about the player. */
+export function trackCrash(screen) {
+  trackEvent('crashed', { screen });
+  count({ event: 'crashed', screen });
+}
+
+function count(line) {
   if (!import.meta.env.PROD) return;
   // As plain text, so the browser doesn't ask for permission first. `keepalive`: also if the game is closed right after.
-  fetch(`${SITE}/functions/v1/count`, { method: 'POST', body: JSON.stringify({ event, mode, online, ...kind }), keepalive: true }).catch(() => {});
+  fetch(`${SITE}/functions/v1/count`, { method: 'POST', body: JSON.stringify(line), keepalive: true }).catch(() => {});
 }

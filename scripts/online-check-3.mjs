@@ -11,6 +11,7 @@ const browser = await chromium.launch();
 const button = (p, name) => p.getByRole('button', { name });
 const phone = async (name) => {
   const page = await (await browser.newContext({ viewport: { width: 390, height: 844 } })).newPage();
+  await page.addInitScript(() => localStorage.setItem('guesswork:helped', '1'));
   page.on('pageerror', (e) => console.log(name, 'ERROR', e.message));
   await page.addInitScript((n) => localStorage.setItem('guesswork:name', n), name);
   return page;

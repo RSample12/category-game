@@ -15,7 +15,7 @@ import './lib/yours.js'; // before a saved game is read: it may be of a category
 import { buzz } from './lib/haptics.js';
 import { play, unlock } from './lib/sound.js';
 import { trackGame } from './lib/analytics.js';
-import { read, write } from './lib/storage.js';
+import { GAME_KEY, read, write } from './lib/storage.js';
 import { soundFor } from './lib/soundEvents.js';
 import TopButtons from './components/TopButtons.jsx';
 import LeaveGame from './components/LeaveGame.jsx';
@@ -36,12 +36,11 @@ import { got, inviteInUrl } from './lib/friends.js';
 import { giftInUrl, hold } from './lib/account.js';
 import { FRIENDS } from './lib/features.js';
 
-const STORAGE_KEY = 'category-detectives:v2';
 const DEALING_MS = 1500; // long enough for four cards to land
 
 function init() {
   try {
-    const saved = read(STORAGE_KEY);
+    const saved = read(GAME_KEY);
     if (saved) return restoreState(saved);
   } catch {
     /* unreadable: start fresh */
@@ -121,7 +120,7 @@ export default function App() {
 
   // Persist so an accidental refresh can resume the game (secrets stay hidden on restore).
   useEffect(() => {
-    write(STORAGE_KEY, serialize(state));
+    write(GAME_KEY, serialize(state));
   }, [state]);
 
   // Browsers only allow audio after a gesture: start it on the first tap or key press.

@@ -29,6 +29,9 @@ export async function deal(page, { players = 2, mode, snap = async () => {} } = 
 
 export async function startTurn(page) {
   await button(page, /start my turn/).click();
+  await page.locator('.turn').waitFor();
+  const gotIt = button(page, 'Got it'); // the help, on a phone that has never played
+  if (await gotIt.count()) await gotIt.click();
 }
 
 /** Rule out the first `count` cards that are still open, never the `keep` one. */

@@ -2,6 +2,9 @@
  * What the phone remembers. Browsers can refuse storage (private windows, or none left), and the game
  * has to work all the same, so nothing here ever throws: reading gives null, and writing does nothing.
  */
+/** The one-phone game that's on. */
+export const GAME_KEY = 'category-detectives:v2';
+
 export function read(key) {
   try {
     return localStorage.getItem(key);
