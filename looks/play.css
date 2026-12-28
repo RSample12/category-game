@@ -1,0 +1,18 @@
+/* What both prototypes share: the phone, the screens and nothing about looks. */
+*{box-sizing:border-box;min-width:0;margin:0}
+html,body{height:100%}
+body{display:grid;place-items:center;overflow:hidden;-webkit-tap-highlight-color:transparent}
+#app{position:relative;width:100%;height:100%;max-width:440px;max-height:920px;overflow:hidden;container-type:inline-size;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+@media(min-width:500px){#app{border-radius:32px}}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;touch-action:manipulation}
+button:focus-visible,input:focus-visible{outline:3px solid currentColor;outline-offset:-5px}
+button:disabled{opacity:.4}
+img{display:block;-webkit-user-drag:none;pointer-events:none}
+.scr{position:absolute;inset:0;display:flex;flex-direction:column}
+.fit{text-wrap:balance}
+input{user-select:text;-webkit-user-select:text}
+.board{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(7,minmax(0,1fr));flex:1;min-height:0}
+#say{position:absolute;left:16px;right:16px;top:16px;z-index:9;padding:14px 20px;transform:translateY(-150%);transition:transform .25s;visibility:hidden}
+#say.on{transform:none;visibility:visible}
+@media(max-height:640px){.board{--f:13.5px}.c{line-height:1!important}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}

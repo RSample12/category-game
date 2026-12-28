@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mumzle prototype</title>
+<meta name="claude:search" content="A playable prototype of Mumzle, a two-player guessing game passed back and forth on one phone, like Guess Who with words. Pick one of 40 categories, each player gets a secret card, then ask yes/no questions and rule cards out. White background, soft pastel gradients, wide thin lettering and glowing marbles with hand-drawn faces that roll around as you swipe.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@300..800&display=swap">
+<link rel="stylesheet" href="play.css">
+<style>
+:root{--ink:#1b1b3a;--dim:#6d6d88;--p0:linear-gradient(120deg,#ffe0d6,#ffe0ef 50%,#e6e2ff);--p1:linear-gradient(120deg,#d3f4ff,#dfe6ff 55%,#d6fbe9)}
+body{background:#dedaf0;color:var(--ink);font:400 15px/1.35 Unbounded,system-ui,sans-serif;letter-spacing:-.03em}
+#app{background:#fff}
+.scr{background:#fff;padding:18px 22px 26px}
+.p1{--p0:var(--p1)}
+h1,h2{font-weight:300;letter-spacing:-.065em;line-height:1.08}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;flex:none;position:relative;z-index:3}.bar button{min-height:44px;padding:0 2px;font-weight:500}
+.logo{font-weight:800;font-size:27px;letter-spacing:-.05em}
+.foot{display:grid;gap:10px;flex:none;position:relative;z-index:3}.foot.two{grid-template-columns:1fr 1fr}.foot.odd{grid-template-columns:2fr 3fr}
+.btn{min-height:66px;border-radius:33px;font-weight:600;font-size:18px;letter-spacing:-.03em;background:linear-gradient(95deg,#ffd0e4,#d5d0ff 50%,#bdf0ff);transition:transform .12s}
+.btn.on{background:var(--ink);color:#fff}
+.btn:active:not(:disabled),.c:active{transform:scale(.96)}
+/* Home: marbles sit in five spots, and every swipe rolls each one along to the next */
+.home .m{position:absolute;left:0;top:0;width:100cqw;z-index:1;transform-origin:0 0;transition:transform .75s cubic-bezier(.35,.05,.2,1)}
+.home .m img{width:100%;transition:transform .75s cubic-bezier(.35,.05,.2,1)}
+.home .cat{margin-top:auto;position:relative;z-index:3;padding-bottom:18px}
+.home .cat h2{min-height:1.1em}
+.arr{display:flex;gap:4px;margin:0 0 4px -10px}.arr button{width:48px;height:44px;font-size:30px;font-weight:300;line-height:1}
+/* See all */
+.all{padding:0;overflow-y:auto}.all .bar{position:sticky;top:0;background:#fffffff2;padding:8px 22px}
+.all .g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px 4px;padding:4px 12px 30px}
+.all .g button{display:grid;justify-items:center;align-content:start;font-size:13px;line-height:1.2;font-weight:500;min-height:148px;overflow-wrap:normal}.all .g img{width:96%}.all .g span{margin-top:-2px}
+/* Players */
+.setup{padding:0}.setup .bar{padding:18px 22px 0}
+.half{flex:1;min-height:0;display:grid;grid-template-columns:46% 1fr;align-items:center;padding-right:24px}
+.half img{width:116%;margin-left:-14%}.half label{font-weight:500;color:var(--dim)}
+.half input{display:block;width:100%;font:300 40px/1.2 Unbounded,sans-serif;letter-spacing:-.065em;color:var(--ink);background:none;border:0;border-bottom:2px solid;border-radius:0;padding:0 0 6px}
+.setup .foot{padding:0 22px 26px}
+/* Hand over, pass, guess, winner */
+.big{flex:1;min-height:0;display:grid;place-items:center}.big img{height:112%;max-width:112%;object-fit:contain}
+.big img.roll{animation:roll .7s cubic-bezier(.2,.7,.2,1)}@keyframes roll{from{transform:translateX(-110%) rotate(-300deg)}}
+.say{flex:none;padding:6px 0 20px;position:relative;z-index:2}.say p{font-size:16px}.say h1+p{margin-top:8px;color:var(--dim)}
+/* Secret: the marble swells up around the word */
+.secret{overflow:hidden}.secret .glow{position:absolute;left:50%;top:46%;width:175cqw;height:175cqw;margin:-87.5cqw 0 0 -87.5cqw;border-radius:50%;background:var(--g);animation:swell .5s cubic-bezier(.2,.8,.3,1)}@keyframes swell{from{transform:scale(.1)}}
+.secret .in{position:relative;flex:1;display:flex;flex-direction:column;justify-content:center;text-align:center;gap:14px}.secret p{font-weight:500}.secret .foot .btn{position:relative}
+.beads{display:grid;gap:12px;margin:0 0 22px;flex:none}.beads b{display:flex;justify-content:space-between;font-weight:500;margin-bottom:6px}
+.beads div div{display:grid;grid-template-columns:repeat(21,1fr);background:linear-gradient(var(--ink),var(--ink)) 0 50%/100% 1.5px no-repeat}.beads i{aspect-ratio:1;border-radius:50%;margin:0 .5px}
+/* Turn */
+.turn{padding:8px 14px 20px;gap:8px}.turn header{display:flex;align-items:center;gap:6px;flex:none}.turn header img{width:86px;margin:-8px 0 -8px -8px}.turn header h1{font-size:32px;font-weight:700}.turn header p{color:var(--dim)}.turn header button{margin-left:auto;align-self:flex-start;min-height:44px;font-weight:500;padding:0 6px}
+.tip{flex:none;padding-left:4px}
+.board{gap:7px;--f:13px}
+.c{border-radius:40px;padding:2px 5px;font-weight:500;line-height:1.16;letter-spacing:-.04em;background:var(--p0);transition:transform .12s}
+.c.out{background:#fff;box-shadow:inset 0 0 0 1.5px #dcdce6;color:#74748c;animation:shrink .28s ease-out}@keyframes shrink{40%{transform:scale(.86)}}
+.turn.aim .c:not(.out){background:var(--ink);color:#fff}
+.turn .btn{min-height:58px;font-size:17px}
+/* Winner */
+.over .big{position:relative}.over .big>img{animation:hop .5s cubic-bezier(.3,0,.5,1) 8 alternate}@keyframes hop{from{transform:scale(1.04,.95)}to{transform:translateY(-7%) scale(.98,1.02)}}
+.over .fan{position:absolute;animation:roll .9s cubic-bezier(.2,.7,.2,1) both}
+.had{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:18px;flex:none}.had div{border-radius:26px;padding:13px 16px;font-size:13px}.had b{display:block;font-weight:600;font-size:15px;line-height:1.2;margin-top:3px}
+/* The curtain: one enormous marble rolls through */
+.curtain{position:absolute;inset:0;z-index:5;overflow:hidden}.curtain i{position:absolute;left:50%;top:50%;width:250cqmax;height:250cqmax;min-width:1150px;min-height:1150px;border-radius:50%;translate:-50% -50%;background:linear-gradient(120deg,#ffb7c9 34%,#cfc4ff 50%,#a8eaff 66%);animation:over .34s ease-in both}
+.curtain.open i{animation:off .36s ease-out both}@keyframes over{from{transform:translateX(100%)}}@keyframes off{to{transform:translateX(-100%)}}
+#say{border-radius:26px;background:var(--ink);color:#fff}
+@media(max-height:660px){.btn{min-height:54px}.scr{padding-top:10px;padding-bottom:18px}.turn header img{width:66px}.board{--f:11.5px}}
+</style>
+</head>
+<body>
+<main id="app"><div id="say" role="status"></div></main>
+<script src="categories.js"></script>
+<script src="play.js"></script>
+<script>
+{
+const N = 24;
+const marble = (k, cls = '') => `<img class="${cls}" src="art/m${((k % N) + N) % N}.webp" alt="">`;
+const app = document.getElementById('app');
+const quit = '<button data-do="home">Quit</button>';
+const YOU = [0, 1]; // the curly orange marble and the blue one
+const GLOW = ['radial-gradient(circle at 60% 22%,#ffb3a8,#ffe0b8 45%,#f1ddff 80%)', 'radial-gradient(circle at 35% 25%,#a9ecff,#c5dcff 45%,#c4f7de 80%)'];
+const BEAD = ['#ff9f93,#e9c14a', '#6bc4ff,#4fdcb0'];
+const beads = (G, p) => `<div><b><span>${p === G.S.p ? 'You' : G.nm(p)}</span><span>${G.left(p)} left</span></b><div>${G.items().map((_, i) => `<i style="background:${i < G.left(p) ? `linear-gradient(${BEAD[p]})` : 'none'}"></i>`).join('')}</div></div>`;
+
+/* x and y of the middle in % of the space above the words, and size in % of the screen's width */
+const SPOTS = { '-3': [-30, 60, 30], '-2': [17, 88, 34], '-1': [8, 21, 36], 0: [60, 51, 82], 1: [84, 96, 25], 2: [48, 107, 15], 3: [125, 100, 20] };
+const lay = (live, cat) => {
+  const w = app.clientWidth, h = live.querySelector('.cat').offsetTop - 62, n = CATEGORIES.length;
+  live.querySelectorAll('.m').forEach((el) => {
+    const d = ((+el.dataset.k - cat + n / 2 + n * 2) % n) - n / 2, to = Math.max(-3, Math.min(3, d)), [x, y, s] = SPOTS[to];
+    const k = Math.min(s / 100, (h * (s / 82) * 1.02) / w);
+    el.style.transform = `translate(${(x / 100) * w - (k * w) / 2}px,${62 + (y / 100) * h - (k * w) / 2}px) scale(${k})`;
+    el.style.visibility = Math.abs(d) > 3 ? 'hidden' : '';
+    el.firstChild.style.transform = `rotate(${d * 360 + (d ? 0 : 0)}deg)`;
+  });
+};
+const views = {
+  home: (G) => `<section class="scr home"><div class="bar"><span class="logo">Mumzle</span><button data-do="all">See all 40</button></div>
+    ${CATEGORIES.map((_, k) => `<div class="m" data-k="${k}">${marble(k)}</div>`).join('')}
+    <div class="cat"><div class="arr"><button data-do="prev" aria-label="Previous category">‹</button><button data-do="next" aria-label="Next category">›</button></div><h2 class="fit" data-max="44" data-tall=".15" aria-live="polite">${G.title}</h2></div>
+    <div class="foot"><button class="btn on" data-do="setup">One phone</button><button class="btn" data-do="online">Online</button></div></section>`,
+  all: () => `<section class="scr all"><div class="bar"><span class="logo">Pick one</span><button data-do="home">Close</button></div><div class="g">${CATEGORIES.map(([n], k) => `<button data-do="pick" data-n="${k}">${marble(k)}<span>${n.replace(/&/g, '&amp;')}</span></button>`).join('')}</div></section>`,
+  setup: (G) => `<section class="scr setup"><div class="bar"><span>${G.title}</span><button data-do="home">Back</button></div>
+    ${[0, 1].map((p) => `<div class="half">${marble(YOU[p])}<label>Player ${p + 1}<input id="name${p}" data-p="${p}" maxlength="10" autocomplete="off" value="${G.nm(p)}"></label></div>`).join('')}
+    <div class="foot"><button class="btn on" data-do="deal">Deal the secrets</button></div></section>`,
+  hand: (G) => `<section class="scr"><div class="bar"><span>Secret ${G.S.p + 1} of 2</span>${quit}</div><div class="big">${marble(YOU[G.S.p], 'roll')}</div>
+    <div class="say"><p>Hand it to</p><h1 class="fit" data-max="68" data-tall=".13">${G.nm(G.S.p)}</h1><p>${G.nm(1 - G.S.p)}, look away. Mum’s the word.</p></div><div class="foot"><button class="btn on" data-do="secret">Show my secret</button></div></section>`,
+  secret: (G) => `<section class="scr secret" style="--g:${GLOW[G.S.p]}"><div class="glow"></div><div class="in"><p>${G.nm(G.S.p)}’s secret</p><h1 class="fit" data-max="64" data-tall=".36">${G.item(G.S.secret[G.S.p])}</h1><p>Remember it. ${G.nm(1 - G.S.p)} will ask you about it.</p></div>
+    <div class="foot"><button class="btn on" data-do="hide">Hide it</button></div></section>`,
+  pass: (G) => `<section class="scr"><div class="bar"><span>${G.S.note || `Turn ${G.S.turn}`}</span>${quit}</div><div class="big">${marble(YOU[G.S.p], 'roll')}</div>
+    <div class="say"><p>Pass to</p><h1 class="fit" data-max="68" data-tall=".13">${G.nm(G.S.p)}</h1></div><div class="beads">${beads(G, G.S.p)}${beads(G, 1 - G.S.p)}</div><div class="foot"><button class="btn on" data-do="turn">Start my turn</button></div></section>`,
+  turn: (G) => `<section class="scr turn p${G.S.p}"><header>${marble(YOU[G.S.p])}<div><h1>${G.nm(G.S.p)}</h1><p id="left"></p></div>${quit}</header><p class="tip" id="tip"></p>
+    <div class="board">${G.board({ pad: 32, wide: 0.75 })}</div><div class="foot odd"><button class="btn" data-do="aim" id="aim"></button><button class="btn on" data-do="end">End turn</button></div></section>`,
+  sure: (G) => `<section class="scr"><div class="big">${marble(YOU[1 - G.S.p])}</div><div class="say"><p>Does ${G.nm(1 - G.S.p)} have</p><h1 class="fit" data-max="56" data-tall=".26">${G.item(G.S.pick)}?</h1><p>${G.sureNote()}</p></div>
+    <div class="foot odd"><button class="btn" data-do="back">Not yet</button><button class="btn on" data-do="guess">Guess it</button></div></section>`,
+  over: (G) => `<section class="scr over"><div class="big">${marble(YOU[G.S.won])}${[[2, -2, 8, 22], [3, 78, 0, 20], [6, 84, 62, 26], [9, -6, 70, 24], [13, 60, 92, 13]].map(([k, x, y, w], i) => marble(k, 'fan').replace('<img', `<img style="left:${x}%;top:${y}%;width:${w}%;height:auto;animation-delay:${i * 90}ms"`)).join('')}</div>
+    <div class="say"><h1 class="fit" data-max="64" data-tall=".2">${G.nm(G.S.won)} wins!</h1><p>${G.S.note}</p></div><div class="had">${[0, 1].map((p) => `<div style="background:var(--p${p})">${G.nm(p)} had<b>${G.item(G.S.secret[p])}</b></div>`).join('')}</div>
+    <div class="foot two"><button class="btn" data-do="home">Home</button><button class="btn on" data-do="deal">Rematch</button></div></section>`,
+};
+const place = (live, cat) => { live.classList.add('still'); live.querySelectorAll('.m,.m img').forEach((m) => { m.style.transition = 'none'; }); lay(live, cat); void live.offsetWidth; live.querySelectorAll('.m,.m img').forEach((m) => { m.style.transition = ''; }); };
+const { G, start } = play({
+  views,
+  curtain: { shut: 360, open: 370, html: () => '<div class="curtain"><i></i></div>' },
+  onCategory: (g, live) => { live.querySelector('.cat h2').innerHTML = g.title; g.fit(live); lay(live, g.S.cat); },
+  onShow: (g, live) => { if (g.S.at === 'home') place(live, g.S.cat); },
+});
+const again = new ResizeObserver(() => { const live = app.querySelector('.home'); if (live) place(live, G.S.cat); });
+start('Musical Instruments');
+again.observe(app);
+document.fonts?.ready.then(() => { const live = app.querySelector('.home'); if (live) place(live, G.S.cat); });
+}
+</script>
+</body>
+</html>

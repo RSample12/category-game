@@ -36,7 +36,7 @@ const solid = (scene, { shape, at = [0, 0, 0], size, color, glow, turn = [0, 0, 
   scene.add(mesh);
 };
 
-window.shoot = async ({ w, h, models, solids = [], cam, look = [0, 0, 0], fov = 28, sun = [5, 9, 6], sunColor = '#fff4e0', sunPower = 3, sky = '#ffffff', earth = '#b9a8d8', fill = 1.6, lamps = [], floor = true, dark = 0.25 }) => {
+window.shoot = async ({ w, h, models = [], solids = [], cam, look = [0, 0, 0], fov = 28, sun = [5, 9, 6], sunColor = '#fff4e0', sunPower = 3, sky = '#ffffff', earth = '#b9a8d8', fill = 1.6, lamps = [], floor = true, dark = 0.25 }) => {
   const scene = new T.Scene();
   await Promise.all(models.map((m) => place(scene, m)));
   solids.forEach((s) => solid(scene, s));

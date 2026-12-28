@@ -1,4 +1,4 @@
-/** Photographs the 3D sets in sets.mjs into looks/art: node looks/shoot.mjs <folder of Kenney 3D packs> [name]. */
+/** Photographs the 3D sets in sets.mjs into looks/art (or the set's own folder): node looks/shoot.mjs <folder of Kenney 3D packs> [name]. */
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { build } from 'vite';
 import { chromium } from 'playwright';
@@ -22,6 +22,6 @@ await page.waitForFunction('window.ready');
 for (const [name, set] of Object.entries(sets)) {
   if (only && !name.startsWith(only)) continue;
   const url = await page.evaluate((s) => window.shoot(s), set);
-  writeFileSync(`${root}art/${name}.png`, Buffer.from(url.split(',')[1], 'base64'));
+  writeFileSync(`${root}${set.to ?? 'art'}/${name}.png`, Buffer.from(url.split(',')[1], 'base64'));
 }
 await browser.close();

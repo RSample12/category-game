@@ -101,8 +101,10 @@ Only in the pictures `node looks/draw.mjs <folder>` makes. None of it is in the 
 | Fish Pack, Tiny Dungeon, Shape Characters (some, in `looks/art`) | Kenney | CC0 1.0 | Yes | No | Pictures | GitHub mirror `shorepine/kenney`; original kenney.nl |
 | Chewy | Sideshow | Apache-2.0 | Yes | License text | Pictures | npm `@fontsource/chewy` |
 | Shooting Gallery (some, in `looks/art`) | Kenney | CC0 1.0 | Yes | No | Pictures | GitHub mirror `shorepine/kenney`; original kenney.nl |
-| 3D models: Cube Pets, Food, Train, Furniture, Pirate, Nature. Only our photographs of them are kept, in `looks/art/*-home.png` and `*-turn.png` | Kenney | CC0 1.0 | Yes | No | Pictures | GitHub mirror `shorepine/kenney`; original kenney.nl |
+| 3D models: Cube Pets, Food, Train, Furniture, Pirate, Nature. Only our photographs of them are kept, in `looks/art/*-home.png`, `*-turn.png` and `looks/hunkahunch/art` | Kenney | CC0 1.0 | Yes | No | Pictures | GitHub mirror `shorepine/kenney`; original kenney.nl |
 | three.js (draws the 3D models) | three.js authors | MIT | Yes | License text | Pictures | npm `three` |
+| Marbles, 24 faces saved as pictures in `looks/mumzle/art` | DiceBear | CC0 1.0 | Yes | No | Prototype | npm `@dicebear/styles` 11.2.1, `LICENSE.md` |
+| Unbounded, Chewy, Fredoka, Bricolage Grotesque, loaded from Google Fonts by the prototypes | Their designers | OFL-1.1; Chewy Apache-2.0 | Yes | License text | Prototype | fonts.google.com |
 | Rough.js (hand-drawn lines) | Preet Shihn | MIT | Yes | License text | Pictures | npm `roughjs` |
 
 ## Rejected or on hold

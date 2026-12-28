@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Hunkahunch prototype</title>
+<meta name="claude:search" content="A playable prototype of Hunkahunch, a two-player guessing game passed back and forth on one phone, like Guess Who with words. Pick one of 40 categories, each player gets a secret card in a prize capsule, then ask yes/no questions and rule cards out. The home screen is a pink claw machine full of toy animals, and the claw grabs a new toy for each category.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chewy&family=Fredoka:wght@600&display=swap">
+<link rel="stylesheet" href="play.css">
+<style>
+:root{--a:#5b4bd6;--b:#a24fd0;--deep:#3b2a8a;--wine:#a8143f;--sun:#ffd23f;--sky:#4fd3ee}
+body{background:#231a55;color:#fff;font:600 17px/1.25 Fredoka,system-ui,sans-serif}
+.scr{padding:14px 16px 26px;background:radial-gradient(circle,#ffffff26 0 9px,#0000 10px) 0 0/52px 52px,radial-gradient(circle,#ffffff26 0 5px,#0000 6px) 26px 26px/52px 52px,linear-gradient(var(--a),var(--b))}
+.p1{--a:#0c7fb8;--b:#12a08f;--deep:#0b4a68}
+h1,h2{font:400 48px/1 Chewy,Fredoka,sans-serif}
+.bar{display:flex;justify-content:space-between;align-items:center;min-height:44px;flex:none;font-size:18px}.bar button{min-height:44px;padding:0 6px}
+.foot{display:grid;grid-template-columns:1fr 1fr;gap:16px;flex:none;padding:0 2px 6px}.foot.wide{grid-template-columns:1fr}.foot.odd{grid-template-columns:2fr 3fr;gap:12px}
+.btn{height:62px;border-radius:31px;font:400 26px Chewy,Fredoka,sans-serif;color:#5a3300;background:radial-gradient(ellipse at 50% 22%,#fff3a8,var(--sun) 58%);box-shadow:0 8px 0 #b97a00;transition:transform .08s,box-shadow .08s}
+.btn.bl{color:#063c4f;background:radial-gradient(ellipse at 50% 22%,#d3fbff,var(--sky) 58%);box-shadow:0 8px 0 #137b9a}
+.btn:active:not(:disabled){transform:translateY(7px);box-shadow:0 1px 0 #7a5200}
+/* Home is the machine. Everything on it is placed in % of the picture. */
+.home{padding:0 0 30px;--k:min(100cqw,calc((100cqh - 150px)*.643))}
+.home .hold{flex:1;min-height:0;display:grid;place-items:center;container-type:size}
+.mach{position:relative;width:min(100cqw,64.3cqh);aspect-ratio:360/560;container-type:inline-size}
+.mach>img{position:absolute;inset:0;width:100%;height:100%}
+.mach .logo{position:absolute;left:10%;top:7.4%;width:80%;overflow:visible}
+.win{position:absolute;left:12.4%;right:12.4%;top:26.2%;bottom:28.6%;overflow:hidden}
+.shine{position:absolute;left:11.8%;right:11.8%;top:26%;bottom:28.4%;background:linear-gradient(115deg,#fff0 0 16%,#ffffff3d 16% 27%,#fff0 27% 32%,#ffffff2b 32% 36%,#fff0 36%);pointer-events:none}
+.claw{position:absolute;left:50%;top:0;width:30%;margin-left:-15%;transform:translateY(-62%)}
+.claw i{position:absolute;left:47%;width:6%;bottom:96%;height:400%;background:linear-gradient(90deg,#8d93ad,#e4e7f2,#8d93ad)}
+.claw .g{position:relative;width:100%;z-index:1}.claw .g+.g{position:absolute;inset:0}
+.claw .t{position:absolute;width:108%;left:-4%;top:30%}
+.claw.open .shut,.claw:not(.open) .wideo{visibility:hidden}
+.pan{position:absolute;left:11.5%;right:11.5%;top:76%;height:17.6%;border-radius:5cqw;background:var(--wine);box-shadow:inset 0 1.2cqw 0 #7a0a2b;display:grid;grid-template-columns:44px 1fr 44px;align-items:center;text-align:center}
+.pan h2{color:#ffe36b}.pan>button{font:400 40px/64px Chewy,sans-serif}.pan .all40{min-height:32px;padding:0 14px;font-size:17px}
+.home .foot{display:flex;justify-content:center;gap:28px;padding:0}
+.home .btn{width:min(40cqw,160px);height:96px;border-radius:50%;font-size:27px;box-shadow:0 12px 0 #b97a00,0 16px 0 6px var(--deep)}.home .bl{box-shadow:0 12px 0 #137b9a,0 16px 0 6px var(--deep)}
+.home .btn:active{transform:translateY(9px);box-shadow:0 3px 0 #b97a00,0 7px 0 6px var(--deep)}
+/* See all: the prize shelf */
+.all{padding:0;overflow-y:auto}.all header{position:sticky;top:0;z-index:2;display:flex;justify-content:space-between;align-items:center;padding:10px 18px;background:var(--wine);flex:none}.all header h1{font-size:34px;color:#ffe36b}.all header button{min-height:44px}
+.shelf{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 0;padding:14px 0 30px}
+.shelf button{display:grid;justify-items:center;text-align:center;font-size:15px;line-height:1.1;align-content:start}
+.shelf img{width:78%;margin-bottom:-3px}.shelf span{width:100%;min-height:46px;display:grid;place-items:center;padding:4px 6px;background:#ff4f7b;box-shadow:inset 0 5px 0 var(--sun)}
+/* Players */
+.setup{padding:0;background:none}.half{flex:1;min-height:0;display:grid;grid-template-columns:44% 1fr;align-items:center;background:radial-gradient(circle,#ffffff26 0 9px,#0000 10px) 0 0/52px 52px,linear-gradient(var(--a),var(--b))}
+.half img{width:92%;margin:auto}.half label{padding-right:22px;font-size:17px}
+.half input{display:block;width:100%;font:400 46px/1.1 Chewy,sans-serif;color:inherit;background:none;border:0;border-bottom:4px solid var(--sun);border-radius:0;padding:0 0 4px}
+.setup .bar{position:absolute;z-index:1;left:16px;right:16px;top:14px}.setup .foot{position:absolute;left:16px;right:16px;bottom:26px}
+/* A big prize capsule */
+.cap{position:relative;flex:1;min-height:0;display:grid;place-items:center;container-type:size;margin:4px 0 10px}
+.ball{position:relative;width:min(66cqw,72cqh);aspect-ratio:1}
+.ball i{position:absolute;left:0;right:0;height:50%;box-sizing:border-box}
+.ball .u{top:0;border-radius:999px 999px 0 0;background:radial-gradient(ellipse 30% 26% at 32% 36%,#ffffffd9 0 60%,#fff0 62%),linear-gradient(#ffffff8c,#ffffff59);border:4px solid #ffffffb0;border-bottom:7px solid #fff;z-index:2}
+.ball .d{bottom:0;border-radius:0 0 999px 999px;background:linear-gradient(90deg,#ffffff40,#fff0 30%),var(--cap,var(--sun));box-shadow:inset -12px -14px 0 #0002;z-index:2}
+.ball img{position:absolute;width:76%;left:12%;top:-9%;z-index:1}
+.ball.sway{animation:sway 1.6s ease-in-out infinite alternate;transform-origin:50% -60%}@keyframes sway{from{transform:rotate(-4deg)}to{transform:rotate(4deg)}}
+.hang{position:absolute;left:50%;top:-30px;width:30cqw;max-width:130px;transform:translateX(-50%)}
+.say{flex:none;text-align:center;padding-bottom:18px}.say p{font-size:19px}.say h1+p{margin-top:8px}
+/* Secret: the capsule cracks open and the card grows out of it */
+.crack{position:relative;flex:1;min-height:0;display:grid;place-items:center;margin:6px 0 14px}
+.crack .card{position:relative;z-index:1;width:100%;border-radius:28px;background:#fff;color:#3b2a6a;text-align:center;padding:30px 16px;box-shadow:0 10px 0 var(--deep);animation:grow .45s .08s cubic-bezier(.2,1.5,.4,1) both}
+.crack .card h1{margin:10px 0}
+.crack i{position:absolute;left:50%;width:62cqw;max-width:270px;aspect-ratio:2;margin-left:max(-31cqw,-135px)}
+.crack .u{top:0;border-radius:999px 999px 0 0;background:linear-gradient(#ffffff8c,#ffffff4d);border:4px solid #ffffffb0;border-bottom:7px solid #fff;animation:up .35s ease-out}
+.crack .d{bottom:0;border-radius:0 0 999px 999px;background:linear-gradient(90deg,#ffffff40,#fff0 30%),var(--sun);animation:down .35s ease-out}
+@keyframes grow{from{transform:scale(.2)}}@keyframes up{from{top:28%}}@keyframes down{from{bottom:28%}}
+/* Pass */
+.toy{flex:1;min-height:0;display:grid;place-items:center;overflow:hidden}.toy img{width:auto;height:100%;max-height:330px;max-width:100%;object-fit:contain}
+.tally{display:grid;gap:10px;margin:0 0 20px;padding:14px 16px;border-radius:22px;background:var(--deep);flex:none}
+.tally b{display:flex;justify-content:space-between;margin-bottom:5px}.dots{display:grid;grid-template-columns:repeat(21,1fr);gap:2px}.dots i{aspect-ratio:1;border-radius:50%;background:#ffffff26}.dots i.a{background:linear-gradient(#fff 50%,var(--sun) 50%)}
+/* Turn */
+.turn{padding:8px 12px 24px;gap:8px}.turn header{display:flex;align-items:center;gap:6px;flex:none}.turn header img{width:86px;margin:-6px 0}.turn header h1{font-size:42px}.turn header button{margin-left:auto;align-self:flex-start;min-height:44px;padding:0 6px}
+.tip{font-size:18px;padding-left:6px;flex:none}.board{gap:8px 7px}
+.c{border-radius:40px;color:#3b2a6a;line-height:1.06;padding:2px 9px;background:linear-gradient(#fff 50%,var(--t,var(--sun)) 50%);box-shadow:0 4px 0 var(--deep);transition:transform .1s}
+.c:nth-child(4n+2){--t:#ff9ab5}.c:nth-child(4n+3){--t:#7fe3f2}.c:nth-child(4n){--t:#a5ec9b}
+.c:active{transform:scale(.95)}
+.c.out{background:#0003;box-shadow:inset 0 0 0 2px #ffffff40;color:#ffffffb8;animation:pop .25s ease-out}@keyframes pop{0%{transform:scale(1.12)}60%{transform:scale(.9)}}
+.turn.aim .c:not(.out){animation:jig .5s ease-in-out infinite alternate}.turn.aim .c:nth-child(2n){animation-delay:-.25s!important}@keyframes jig{from{transform:rotate(-1.6deg)}to{transform:rotate(1.6deg)}}
+.turn .foot{padding-top:2px}
+/* Winner */
+.over .toy img{animation:hop .55s cubic-bezier(.3,0,.5,1) 8 alternate;transform-origin:50% 90%}@keyframes hop{from{transform:scale(1.06,.93)}to{transform:translateY(-9%) scale(.97,1.03)}}
+.had{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0 0 20px;flex:none;text-align:center}.had div{border-radius:26px;padding:12px 10px 14px;color:#3b2a6a;font-size:15px;background:linear-gradient(#fff 50%,var(--sun) 50%);box-shadow:0 5px 0 var(--deep)}.had div+div{background:linear-gradient(#fff 50%,#7fe3f2 50%)}.had b{display:block;font-size:18px;line-height:1.1;margin-top:6px}
+/* The curtain: a giant capsule snaps shut over the screen, then opens */
+.curtain{position:absolute;inset:0;z-index:5;overflow:hidden}.curtain i{position:absolute;left:0;right:0;height:50.5%}
+.curtain .u{top:0;background:#fff;box-shadow:inset 0 -14px 0 #e6e2f7;animation:cu .26s ease-in both}.curtain .d{bottom:0;background:var(--sun);animation:cd .26s ease-in both}
+.curtain.open .u{animation:cu .28s ease-in reverse both;animation-name:cu2}.curtain.open .d{animation:cd2 .28s ease-in reverse both}
+@keyframes cu{from{transform:translateY(-102%)}}@keyframes cd{from{transform:translateY(102%)}}@keyframes cu2{from{transform:translateY(-102%)}}@keyframes cd2{from{transform:translateY(102%)}}
+#say{border-radius:24px;background:#fff;color:#3b2a6a}
+@media(max-height:660px){.home .btn{height:74px}.btn{height:54px}.scr{padding-bottom:20px}.turn{gap:6px}.turn header img{width:66px}}
+</style>
+</head>
+<body>
+<main id="app"><div id="say" role="status"></div></main>
+<script src="categories.js"></script>
+<script src="play.js"></script>
+<script>
+{
+const TOYS = ['fox', 'panda', 'bunny', 'tiger', 'crab', 'pig', 'koala', 'chick', 'lion', 'penguin', 'elephant', 'monkey'];
+const png = (f, cls = '') => `<img class="${cls}" src="art/${f}.png" alt="">`;
+const toy = (k, cls) => png(`toy-${TOYS[k % TOYS.length]}`, cls);
+const YOU = [7, 5]; // the chick on purple, the pig on blue
+const you = (p) => toy(YOU[p]);
+const quit = '<button data-do="home">Quit</button>';
+const claw = (k) => `<div class="claw"><i></i>${toy(k, 't')}${png('claw-shut', 'g shut')}${png('claw-open', 'g wideo')}</div>`;
+const dots = (G, p) => `<div><b><span>${p === G.S.p ? 'You' : G.nm(p)}</span><span>${G.left(p)} left</span></b><div class="dots">${G.items().map((_, i) => `<i class="${i < G.left(p) ? 'a' : ''}"></i>`).join('')}</div></div>`;
+
+const views = {
+  home: (G) => `<section class="scr home"><div class="hold"><div class="mach">${png('machine-back')}<div class="win">${claw(G.S.cat)}</div>${png('machine-front')}<div class="shine"></div>
+    <svg class="logo" viewBox="0 0 300 64" role="img" aria-label="Hunkahunch"><text x="150" y="50" text-anchor="middle" textLength="286" lengthAdjust="spacingAndGlyphs" style="font:400 60px Chewy,sans-serif;fill:#fff;stroke:#a8143f;stroke-width:14;stroke-linejoin:round;paint-order:stroke">Hunkahunch</text></svg>
+    <div class="pan"><button data-do="prev" aria-label="Previous category">‹</button><div><h2 class="fit" data-max="36" data-tall=".075" aria-live="polite">${G.title}</h2><button class="all40" data-do="all">See all 40</button></div><button data-do="next" aria-label="Next category">›</button></div></div></div>
+    <div class="foot"><button class="btn" data-do="setup">One phone</button><button class="btn bl" data-do="online">Online</button></div></section>`,
+  all: () => `<section class="scr all"><header><h1>Prize shelf</h1><button data-do="home">Close</button></header><div class="shelf">${CATEGORIES.map(([n], k) => `<button data-do="pick" data-n="${k}">${toy(k)}<span>${n.replace(/&/g, '&amp;')}</span></button>`).join('')}</div></section>`,
+  setup: (G) => `<section class="scr setup"><div class="bar"><span>${G.title}</span><button data-do="home">Back</button></div>
+    ${[0, 1].map((p) => `<div class="half p${p}" style="${p ? 'padding-bottom:64px' : 'padding-top:34px'}">${you(p)}<label>Player ${p + 1}<input id="name${p}" data-p="${p}" maxlength="10" autocomplete="off" value="${G.nm(p)}"></label></div>`).join('')}
+    <div class="foot wide"><button class="btn" data-do="deal">Drop the prizes</button></div></section>`,
+  hand: (G) => `<section class="scr p${G.S.p}"><div class="bar"><span>Secret ${G.S.p + 1} of 2</span>${quit}</div><div class="cap"><div class="ball sway">${you(G.S.p)}<i class="u"></i><i class="d"></i></div></div>
+    <div class="say"><p>Hand it to</p><h1 class="fit" data-max="78" data-tall=".14">${G.nm(G.S.p)}</h1><p>${G.nm(1 - G.S.p)}, look away.</p></div><div class="foot wide"><button class="btn" data-do="secret">Open my capsule</button></div></section>`,
+  secret: (G) => `<section class="scr p${G.S.p}"><div class="crack"><i class="u"></i><i class="d"></i><div class="card">${G.nm(G.S.p)}’s secret<h1 class="fit" data-max="72" data-tall=".3">${G.item(G.S.secret[G.S.p])}</h1><p>Remember it. ${G.nm(1 - G.S.p)} will ask you about it.</p></div></div>
+    <div class="foot wide"><button class="btn" data-do="hide">Snap it shut</button></div></section>`,
+  pass: (G) => `<section class="scr p${G.S.p}"><div class="bar"><span>${G.S.note || `Turn ${G.S.turn}`}</span>${quit}</div><div class="toy">${you(G.S.p)}</div>
+    <div class="say"><p>Pass to</p><h1 class="fit" data-max="78" data-tall=".14">${G.nm(G.S.p)}</h1></div><div class="tally">${dots(G, G.S.p)}${dots(G, 1 - G.S.p)}</div><div class="foot wide"><button class="btn" data-do="turn">Start my turn</button></div></section>`,
+  turn: (G) => `<section class="scr turn p${G.S.p}"><header>${you(G.S.p)}<div><h1>${G.nm(G.S.p)}</h1><p id="left"></p></div>${quit}</header><p class="tip" id="tip"></p><div class="board">${G.board({ pad: 36, wide: 0.54 })}</div>
+    <div class="foot odd"><button class="btn bl" data-do="aim" id="aim"></button><button class="btn" data-do="end">End turn</button></div></section>`,
+  sure: (G) => `<section class="scr p${G.S.p}"><div class="bar"></div><div class="toy">${you(1 - G.S.p)}</div><div class="say"><p>Does ${G.nm(1 - G.S.p)} have</p><h1 class="fit" data-max="68" data-tall=".26">${G.item(G.S.pick)}?</h1><p>${G.sureNote()}</p></div>
+    <div class="foot odd"><button class="btn bl" data-do="back">Not yet</button><button class="btn" data-do="guess">Grab it</button></div></section>`,
+  over: (G) => `<section class="scr over p${G.S.won}"><div class="toy" style="padding-top:8%;overflow:visible">${you(G.S.won)}</div><div class="say"><h1 class="fit" data-max="80" data-tall=".18">${G.nm(G.S.won)} wins!</h1><p>${G.S.note}</p></div>
+    <div class="had">${[0, 1].map((p) => `<div>${G.nm(p)} had<b>${G.item(G.S.secret[p])}</b></div>`).join('')}</div><div class="foot"><button class="btn bl" data-do="home">Home</button><button class="btn" data-do="deal">Rematch</button></div></section>`,
+};
+const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+/* The claw takes its toy down into the pile, lets go, and comes up with the new category's toy. */
+let run = 0;
+const UP = 'translateY(-62%)', TOP = 'translateY(-4%)', LOW = 'translateY(118%)';
+const grab = (G, live, first) => {
+  const c = live.querySelector('.claw'), t = c.querySelector('.t'), mine = run += 1;
+  const to = `art/toy-${TOYS[G.S.cat % TOYS.length]}.png`;
+  c.style.transform = TOP;
+  if (calm) { t.src = to; return; }
+  const now = getComputedStyle(c).transform;
+  c.getAnimations().forEach((a) => a.cancel());
+  c.classList.toggle('open', !!first); if (first) t.style.visibility = 'hidden';
+  c.animate([{ transform: first ? UP : now }, { transform: LOW }], { duration: first ? 620 : 340, easing: 'ease-in', fill: 'forwards' }).onfinish = () => {
+    if (mine !== run) return;
+    c.classList.add('open'); t.style.visibility = 'hidden';
+    setTimeout(() => {
+      if (mine !== run) return;
+      t.src = to; t.style.visibility = ''; c.classList.remove('open');
+      c.animate([{ transform: LOW }, { transform: 'translateY(-12%)', offset: 0.8 }, { transform: TOP }], { duration: 620, easing: 'cubic-bezier(.3,0,.3,1)', fill: 'forwards' });
+    }, 150);
+  };
+};
+TOYS.forEach((n) => { new Image().src = `art/toy-${n}.png`; });
+play({
+  views,
+  curtain: { shut: 290, open: 300, html: () => '<div class="curtain"><i class="u"></i><i class="d"></i></div>' },
+  onCategory: (G, live) => { live.querySelector('.pan h2').innerHTML = G.title; G.fit(live); grab(G, live); },
+  onShow: (G, live) => { if (G.S.at === 'home') grab(G, live, true); },
+}).start('Wild Animals');
+}
+</script>
+</body>
+</html>

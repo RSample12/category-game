@@ -20,6 +20,22 @@ const ufo = (x, y, z, k = 1) => [
   ...range(10, (i) => ({ shape: 'ball', size: [0.13 * k], at: [x + Math.cos(i * 0.628) * 1.5 * k, y - 0.04 * k, z + Math.sin(i * 0.628) * 1.5 * k], color: '#ffe36b', glow: 1 })),
 ];
 
+/** The claw machine again, in layers that can move: the machine, the front row, the claw and each toy. */
+const toys = () => {
+  const to = 'hunkahunch/art';
+  const machine = { to, w: 360, h: 560, cam: [0, 5.2, 21], look: [0, 3.72, 0], fov: 23.5, earth: '#ff9ac6', sun: [-1, 6, 14], fill: 2, sunPower: 2, floor: false, lamps: [{ at: [0, 5.3, 1], color: '#fff2b8', power: 14 }] };
+  const heap = (from, till) => pile.slice(from, till).map((n, k) => { const i = k + from; return pet(n, ((i % 4) - 1.5) * 0.98, 0.95 - Math.floor(i / 4) * 0.85, { y: 2.02 + Math.floor(i / 4) * 0.32, r: ((i * 37) % 50) - 25, s: 1.1 }); });
+  const box = (size, at, color) => ({ shape: 'box', size, at, color });
+  const claw = (k) => ({ to, w: 120, h: 90, cam: [0, 0.3, 12], look: [0, 0, 0], fov: 8.6, floor: false, fill: 2.2, solids: [{ shape: 'tube', size: [0.4, 0.5, 0.34], at: [0, 0.7, 0], color: '#8d93ad' }, ...[-1, 1].flatMap((d) => [{ ...box([0.15, 0.8, 0.3], [d * (0.5 + k * 0.16), 0.22, 0], '#c3c8da'), turn: [0, 0, d * k] }, { ...box([0.15, 0.62, 0.3], [d * (0.62 + k * 0.42), -0.38, 0], '#c3c8da'), turn: [0, 0, -d * (0.75 - k)] }])] });
+  return {
+    'machine-back': { ...machine, models: heap(4, 12), solids: [box([4.5, 1.9, 3], [0, 0.95, 0], '#ff4f7b'), box([4.5, 0.18, 3], [0, 1.95, 0], '#ffd23f'), box([4.5, 1.5, 3], [0, 6.7, 0], '#ff4f7b'), box([4.5, 0.18, 3], [0, 5.92, 0], '#ffd23f'), { ...box([4.5, 4, 0.1], [0, 4, -1.4], '#6fd3ea'), glow: 0.45 }, ...[-2.13, 2.13].flatMap((x) => [-1.38, 1.38].map((z) => box([0.24, 4, 0.24], [x, 4, z], '#ffd23f')))] },
+    'machine-front': { ...machine, models: heap(0, 4) },
+    'claw-open': claw(0.5),
+    'claw-shut': claw(0.15),
+    ...Object.fromEntries(pile.slice(0, 12).map((n) => [`toy-${n}`, { to, w: 180, h: 180, cam: [0, 1.6, 12], look: [0, 0.5, 0], fov: 6.6, floor: false, earth: '#ffc9e0', sun: [-4, 7, 8], models: [pet(n, 0, 0, { r: 14 })] }])),
+  };
+};
+
 export const sets = {
   'train-home': {
     ...phone, cam: [5.4, 10.5, 15.5], look: [0.5, 0, -0.2], fov: 38, earth: '#7fae4a',
@@ -86,4 +102,5 @@ export const sets = {
     models: [pet('bunny', 0, 0, { y: 1.35, s: 1.75, r: 8 }), pet('chick', -1.9, 1.6, { r: 25, s: 0.8 })],
   },
   'magic-turn': { ...strip, cam: [0, 2.4, 12], look: [0, 0.78, 0], fov: 10, earth: '#7a2a8a', solids: hat(1.85, 0, 0.6), models: [pet('bunny', -2.35, 0, { r: 20, s: 1.5 }), pet('chick', 1.85, 0, { y: 0.72, s: 0.8, r: -15 })] },
+  ...toys(),
 };
