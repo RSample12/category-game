@@ -1,36 +1,21 @@
 /**
- * Five ideas for a simpler Home. Each picks a category in its own way, and the monsters do the showing.
- * With the dev server running: /looks/homes/?n=1 to 5 (add &still to hide the row of numbers).
+ * Ten ideas for a simpler Home. Each picks a category in its own way, and the monsters do the showing.
+ * With the dev server running: /looks/homes/?n=1 to 10 (add &still to hide the row of numbers).
  */
 import { useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import { CaretRight, DotsThree } from '@phosphor-icons/react';
 import '@fontsource/rammetto-one';
 import '@fontsource-variable/figtree';
 import '../../src/styles/app.css';
 import './homes.css';
+import './more.css';
+import { Ask, Bungee, Everything, Parade, Wheel } from './more.jsx';
+import { All, Card, N, START, Top, Ways, nth } from './parts.jsx';
 import Critter from '../../src/components/Critter.jsx';
 import Icon from '../../src/components/Icon.jsx';
 import { cx } from '../../src/components/shared.jsx';
-import { A_TO_Z, getCategory } from '../../src/data/categories.js';
+import { A_TO_Z } from '../../src/data/categories.js';
 import { iconOf } from '../../src/data/categoryIcons.js';
-
-const N = A_TO_Z.length;
-const START = A_TO_Z.indexOf(getCategory('dogs'));
-/** A steady shuffle, so neighbours aren't neighbours in the alphabet. 11 and 40 share no factor. */
-const nth = (k) => A_TO_Z[(((START + k * 11) % N) + N) % N];
-
-const Title = () => (
-  <h1 aria-label="Guesswork">{['Guess', 'work'].map((w) => <span key={w} aria-hidden="true">{[...w].map((l, i) => <i key={i}>{l}</i>)}</span>)}</h1>
-);
-const Top = () => (
-  <header className="hero"><button type="button" className="more" aria-label="Rules and sound"><DotsThree weight="bold" /></button><Title /></header>
-);
-const Ways = () => <div className="foot"><div className="pair"><button type="button" className="btn big">One phone</button><button type="button" className="btn big mint">Online</button></div></div>;
-const All = () => <button type="button" className="link">See all 40 <CaretRight weight="bold" aria-hidden="true" /></button>;
-const Card = ({ c }) => (
-  <><span className={c.themes[0]}><Icon of={iconOf(c)} /></span><b className={cx(c.name.length > 13 && 'long')}>{c.name}</b></>
-);
 
 /** 1. A monster balances the card on its head. Tap: it ducks, and another one comes up with something else. */
 function Sign() {
@@ -170,11 +155,11 @@ function First() {
   );
 }
 
-const IDEAS = [Sign, Reel, Pile, Four, First];
+const IDEAS = [Sign, Reel, Pile, Four, First, Ask, Wheel, Everything, Parade, Bungee];
 const q = new URLSearchParams(location.search);
 
 function Homes() {
-  const [n, setN] = useState(() => Math.min(5, Math.max(1, +q.get('n') || 1)));
+  const [n, setN] = useState(() => Math.min(IDEAS.length, Math.max(1, +q.get('n') || 1)));
   const Idea = IDEAS[n - 1];
   return (
     <>
