@@ -16,14 +16,14 @@ let n = 0;
 /** Two pictures on one page can use the same ids inside, so each gets its own. */
 const own = (svg) => { n += 1; return svg.replace(/\bid="([^"]+)"/g, `id="$1-${n}"`).replace(/url\(#([^)]+)\)/g, `url(#$1-${n})`).replace(/href="#([^"]+)"/g, `href="#$1-${n}"`); };
 const art = (f) => data(`${root}looks/art/${f}.png`, 'image/png');
-const face = (style, seed) => own(new Avatar(new Style(json(`@dicebear/styles/${style}.json`)), { seed, ...(['sprouts', 'voxel-bot'].includes(style) && { backgroundColor: ['transparent'] }) }).toString());
+const face = (style, seed) => own(new Avatar(new Style(json(`@dicebear/styles/${style}.json`)), { seed, ...(['sprouts', 'voxel-bot', 'clay', 'marbles', 'lorelei', 'shadows', 'thumbs'].includes(style) && { backgroundColor: ['transparent'] }) }).toString());
 const icon = (set, name) => {
   const s = json(`@iconify-json/${set}/icons.json`);
   const i = s.icons[name];
   return own(`<svg class="i" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${i.width ?? s.width ?? 16} ${i.height ?? s.height ?? 16}">${i.body}</svg>`);
 };
-const VARIABLE = ['bricolage-grotesque', 'fredoka', 'rubik'];
-const font = (name, f) => (VARIABLE.includes(f) ? ['wght'] : f === 'gaegu' ? ['400', '700'] : ['400']).map((w) => `@font-face{font-family:${name};font-weight:${w === 'wght' ? '100 900' : w};src:url(${data(`${root}node_modules/${VARIABLE.includes(f) ? '@fontsource-variable' : '@fontsource'}/${f}/files/${f}-latin-${w}-normal.woff2`, 'font/woff2')})}`).join('');
+const VARIABLE = ['bricolage-grotesque', 'fredoka', 'rubik', 'unbounded', 'grandstander'];
+const font = (name, f) => (VARIABLE.includes(f) ? ['wght'] : ['gaegu', 'courier-prime'].includes(f) ? ['400', '700'] : ['400']).map((w) => `@font-face{font-family:${name};font-weight:${w === 'wght' ? '100 900' : w};src:url(${data(`${root}node_modules/${VARIABLE.includes(f) ? '@fontsource-variable' : '@fontsource'}/${f}/files/${f}-latin-${w}-normal.woff2`, 'font/woff2')})}`).join('');
 
 const BASE = `*{box-sizing:border-box;margin:0}i{font-style:normal}.s{position:relative;width:390px;height:844px;overflow:hidden}.btn{display:grid;place-items:center;text-align:center}
 .turn{position:relative;height:100%;display:flex;flex-direction:column;gap:12px;padding:18px 16px 24px}.turn header{display:flex;align-items:center;gap:14px}.turn header p,.tip{font:600 18px/22px B}
