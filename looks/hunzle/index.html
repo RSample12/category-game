@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Hunzle prototype</title>
+<meta name="claude:search" content="A playable prototype of Hunzle, a two-player guessing game passed back and forth on one phone, like Guess Who with words. Pick one of 40 categories, each player gets a secret card, then ask yes/no questions and rule cards out. Flat full-screen colors, huge type and simple shapes with eyes.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&display=swap">
+<style>
+*{box-sizing:border-box;min-width:0;margin:0}
+html,body{height:100%}
+body{background:#1b0a28;font:600 17px/1.25 'Bricolage Grotesque',system-ui,sans-serif;font-optical-sizing:none;display:grid;place-items:center;overflow:hidden;-webkit-tap-highlight-color:transparent}
+#app{position:relative;width:100%;height:100%;max-width:440px;max-height:920px;overflow:hidden;container-type:inline-size;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+@media(min-width:500px){#app{border-radius:36px}}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid currentColor;outline-offset:3px}
+h1,h2,.big{font-weight:800;letter-spacing:-.055em;line-height:.92;text-wrap:balance}
+svg.guy{display:block;overflow:visible}
+.eyes{transform:translate(var(--ex,0),var(--ey,0));transition:transform .18s ease-out}
+.lid{transform-box:fill-box;transform-origin:center;animation:blink 4.6s infinite}
+@keyframes blink{0%,93%,100%{transform:none}96%{transform:scaleY(.08)}}
+
+/* Every screen is one flat color: --g ground, --s soft (the character), --i ink */
+.scr{position:absolute;inset:0;background:var(--g);color:var(--i);display:flex;flex-direction:column;padding:22px 22px 26px}
+.scr.in{animation:flood .5s cubic-bezier(.5,0,.15,1)}
+@keyframes flood{from{clip-path:circle(0 at var(--x,50%) var(--y,85%))}to{clip-path:circle(150% at var(--x,50%) var(--y,85%))}}
+.top{display:flex;align-items:center;gap:20px;min-height:44px;font-size:17px}
+.top .logo{font-weight:800;font-size:29px;letter-spacing:-.06em;margin-right:auto}
+.top button{min-height:44px;min-width:44px}
+.btn{display:block;width:100%;min-height:66px;border-radius:33px;font-size:21px;letter-spacing:-.02em;box-shadow:inset 0 0 0 3px var(--i);transition:transform .12s}
+.btn.on{background:var(--i);color:var(--g)}
+.btn:active,.c:active{transform:scale(.96)}
+.foot{display:grid;gap:10px;margin-top:auto}
+.foot.two{grid-template-columns:2fr 3fr}
+
+/* Home */
+.home .pan{position:absolute;right:0;border-radius:26px 0 0 26px}
+.home>.top,.home>.foot{position:relative;z-index:2;pointer-events:none}.home>.top button,.home>.foot button{pointer-events:auto}
+.home .row{position:absolute;inset:0;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;z-index:1}
+.home .row::-webkit-scrollbar{display:none}
+.sl{flex:0 0 100%;scroll-snap-align:start;scroll-snap-stop:always;padding:78px 30px 196px 22px;display:flex;flex-direction:column}
+.sl .guy{flex:1;width:100%;min-height:0;max-height:330px;margin:auto}
+.sl h2{display:flex;align-items:flex-end}
+.next{position:absolute;right:0;top:15%;width:44px;height:55%;z-index:2}
+
+/* See all */
+.all{padding:0;overflow-y:auto}
+.all .top{position:sticky;top:0;z-index:2;padding:10px 22px;background:var(--g);flex:none}
+.all .it{flex:none;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 18px 0 22px;height:84px;text-align:left;background:var(--g);color:var(--i);font-size:33px}
+.all .it .guy{width:66px;flex:none}
+
+/* Players */
+.setup{padding:0}
+.half{flex:1;background:var(--g);color:var(--i);display:flex;align-items:center;gap:8px;padding:0 22px 0 14px}
+.half .guy{width:42%;flex:none;max-height:88%}
+.half label{flex:1;font-size:16px}
+.half input{display:block;width:100%;font:inherit;font-weight:800;font-size:46px;letter-spacing:-.055em;color:inherit;background:none;border:0;border-bottom:3px solid;border-radius:0;padding:0 0 4px;user-select:text;-webkit-user-select:text}
+.setup .top{position:absolute;left:22px;right:22px;top:22px;z-index:1}
+.setup .foot{position:absolute;left:22px;right:22px;bottom:26px}
+
+/* Hand over, secret, winner */
+.mid .guy{flex:1;min-height:0;width:100%;max-height:340px;margin:auto}
+.mid h1 small,.mid .lead{display:block;font-size:22px;font-weight:600;letter-spacing:-.02em;line-height:1.25;margin-bottom:8px}
+.note{margin:14px 0 22px;font-size:18px;max-width:34ch}
+.fit{overflow:visible}
+.secret{justify-content:flex-start}
+.secret .mid2{flex:1;display:flex;flex-direction:column;justify-content:center}
+.bars{display:grid;gap:8px;margin:18px 0 22px;font-size:17px}
+.bars div{position:relative;height:46px;border-radius:23px;box-shadow:inset 0 0 0 3px var(--i);overflow:hidden}
+.bars i{position:absolute;inset:0 auto 0 0;background:var(--i);border-radius:23px}
+.bars span{position:absolute;inset:0;display:flex;justify-content:space-between;align-items:center;padding:0 18px}
+.bars .cut{color:var(--g)}
+
+/* Turn */
+.turn{padding:14px 14px 20px;gap:10px}
+.turn header{display:flex;align-items:center;gap:10px}
+.turn header .guy{width:82px;flex:none;margin:-8px 0 -8px -6px}
+.turn header h1{font-size:44px}
+.turn header p{font-size:16px}
+.turn header button{align-self:flex-start;margin-left:auto;padding:0 8px;min-height:44px}
+.tip{font-size:18px;padding-left:4px}
+.board{flex:1;min-height:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(7,minmax(0,1fr));gap:7px}
+.c{border-radius:18px;background:color-mix(in srgb,var(--g),#fff 20%);line-height:1.06;padding:2px 6px;letter-spacing:-.02em;transition:background .18s,opacity .18s,transform .12s}
+.c.out{background:none;text-decoration:line-through;text-decoration-thickness:2px;color:color-mix(in srgb,var(--i),var(--g) 30%)}
+.turn.aim .c:not(.out){background:var(--i);color:var(--g)}
+.turn .btn{min-height:58px}
+
+/* Winner */
+.over .guy.win{animation:hop .9s cubic-bezier(.3,0,.4,1) 3}
+@keyframes hop{0%,100%{transform:scale(1.05,.94)}45%{transform:translateY(-22px) scale(.97,1.04)}}
+.over .guy{transform-origin:50% 90%}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:18px 0 22px}
+.cards div{border-radius:22px;padding:12px 14px;font-size:15px;background:var(--g);color:var(--i);box-shadow:0 0 0 3px var(--e)}
+.cards b{display:block;font-size:20px;line-height:1.05;letter-spacing:-.03em;margin-top:4px}
+#say{position:absolute;left:22px;right:22px;top:22px;z-index:9;background:#fff;color:#1b0a28;border-radius:24px;padding:14px 20px;transform:translateY(-140%);transition:transform .25s;visibility:hidden}
+#say.on{transform:none;visibility:visible}
+@media(max-height:640px){.board{--f:13.5px}.c{line-height:1}.btn{min-height:54px}.sl{padding-bottom:168px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main id="app"><div id="say" role="status"></div></main>
+<script src="categories.js"></script>
+<script>
+{
+const app = document.getElementById('app'), say = document.getElementById('say');
+/* Turned so that Dog Breeds opens as in the first picture: an orange diamond, with blue next. */
+const turned = (list, by) => [...list.slice(-by), ...list.slice(0, -by)];
+/* ground, soft, ink. Neighbors contrast: each category sits next to its opponent's color. */
+const COLORS = turned([
+  ['#ff6b2c', '#ffb87c', '#2a0a3d'], ['#3f55f5', '#a9b9ff', '#ffffff'], ['#ffc928', '#fff1b8', '#3b1500'], ['#ff8cc3', '#ffd6ea', '#47052f'],
+  ['#1fbd74', '#aaf0cc', '#05261c'], ['#b18bff', '#e6dbff', '#23094f'], ['#ff5148', '#ffb9ae', '#32030d'], ['#5cc8f7', '#d8f3ff', '#04294a'],
+], 5);
+/* Bodies from DiceBear "Gaze", CC0 1.0. */
+const BODIES = turned([
+  '<path d="M39.39 21.61Q50 11 60.61 21.61l17.78 17.78Q89 50 78.39 60.61L60.61 78.39Q50 89 39.39 78.39L21.61 60.61Q11 50 21.61 39.39Z" transform="rotate(-7 50 50)"/>',
+  '<rect x="11" y="25" width="78" height="50" rx="25" transform="rotate(-5 50 50)"/>',
+  '<path d="M18 84V46c0-18 14-32 32-32s32 14 32 32v38c0 2.2-1.8 4-4 4H22c-2.2 0-4-1.8-4-4"/>',
+  '<circle cx="50" cy="50" r="36"/>',
+  '<path d="M39.48 21.64Q50 14 60.52 21.64l15.1 10.98q10.52 7.64 6.5 20l-5.77 17.76q-4.01 12.36-17.01 12.36H40.66q-13 0-17.01-12.36l-5.77-17.76q-4.02-12.36 6.5-20Z" transform="rotate(6 50 50)"/>',
+  '<path d="M50 13c19 0 29 19 29 37 0 22-13 36-29 36S21 72 21 50c0-18 10-37 29-37"/>',
+  '<path d="M16 31q0-15 15-15h38q15 0 15 15v38q0 15-15 15H31q-15 0-15-15Z" transform="rotate(8 50 50)"/>',
+  '<path d="M43.51 19.27Q50 8 56.49 19.27l27.02 46.46Q90 80 77 80H23q-13 0-6.51-14.27Z"/>',
+  '<path d="M39.61 19Q50 13 60.39 19l11.26 6.5q10.39 6 10.39 18v13q0 12-10.39 18L60.39 81Q50 87 39.61 81l-11.26-6.5q-10.39-6-10.39-18v-13q0-12 10.39-18Z" transform="rotate(12 50 50)"/>',
+], 4);
+const LOW = 2; // the triangle's eyes sit lower
+const EYES = {
+  open: [(x, y) => `<ellipse cx="${x}" cy="${y}" rx="5.6" ry="4.1"/>`, (x, y) => `<ellipse cx="${x}" cy="${y}" rx="4.2" ry="6"/>`, (x, y) => `<circle cx="${x}" cy="${y}" r="5"/>`],
+  shut: (x, y) => `<path d="M${x - 5} ${y - 1}q5 5 10 0" fill="none" stroke="var(--k)" stroke-width="2.8" stroke-linecap="round"/>`,
+  glad: (x, y) => `<path d="M${x - 5.5} ${y + 2}q5.5-8 11 0" fill="none" stroke="var(--k)" stroke-width="3.2" stroke-linecap="round"/>`,
+};
+const hue = (n) => { const [g, s, i] = COLORS[n % COLORS.length]; return `--g:${g};--s:${s};--i:${i};--k:${i === '#ffffff' ? '#12195e' : i}`; };
+const guy = (n, eyes = 'open', cls = '') => {
+  const b = n % BODIES.length, y = b === LOW ? 58 : 50, e = eyes === 'open' ? EYES.open[(n + 2) % 3] : EYES[eyes];
+  return `<svg class="guy ${cls}" viewBox="8 8 84 84" aria-hidden="true"><g fill="var(--s)">${BODIES[b]}</g><g class="eyes" fill="var(--k)"><g class="lid" style="animation-delay:-${(n * 1.7) % 4}s">${e(40, y)}${e(60, y - 1)}</g></g></svg>`;
+};
+const esc = (t) => String(t).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+const many = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
+
+let S = { at: 'home', cat: Math.max(0, CATEGORIES.findIndex(([n]) => /dog/i.test(n))), names: ['Priya', 'Bo'] };
+const items = () => CATEGORIES[S.cat][1];
+const left = (p) => items().length - S.out[p].length;
+const color = (p) => S.cat + p; // player one plays in the category's color, player two in the next one
+const nm = (p) => esc(S.names[p]);
+
+const quit = '<button data-do="home">Quit</button>';
+const VIEWS = {
+  home: () => `<section class="scr home"><i class="pan"></i>
+    <div class="top"><span class="logo">hunzle</span><button data-do="all">See all</button></div>
+    <div class="row" tabindex="0" aria-label="Categories">${CATEGORIES.map(([n], k) => `<div class="sl" style="${hue(k)};color:var(--i)">${guy(k)}<h2 class="fit" data-max="104" data-tall=".3">${esc(n)}</h2></div>`).join('')}</div>
+    <button class="next" data-do="next" aria-label="Next category"></button>
+    <div class="foot"><button class="btn on" data-do="setup">One phone</button><button class="btn" data-do="online">Online</button></div></section>`,
+  all: () => `<section class="scr all" style="${hue(S.cat)}"><div class="top"><span class="logo">Pick one</span><button data-do="home">Close</button></div>
+    ${CATEGORIES.map(([n], k) => `<button class="it big" style="${hue(k)}" data-do="pick" data-n="${k}"><span>${esc(n)}</span>${guy(k)}</button>`).join('')}</section>`,
+  setup: () => `<section class="scr setup" style="${hue(S.cat)}"><div class="top"><span class="logo">${esc(CATEGORIES[S.cat][0])}</span><button data-do="home">Back</button></div>
+    ${[0, 1].map((p) => `<div class="half" style="${hue(color(p))};${p ? 'padding-bottom:70px' : 'padding-top:50px'}">${guy(color(p))}<label>Player ${p + 1}<input id="name${p}" data-p="${p}" maxlength="10" autocomplete="off" value="${nm(p)}"></label></div>`).join('')}
+    <div class="foot" style="${hue(color(1))}"><button class="btn on" data-do="deal">Deal the secrets</button></div></section>`,
+  hand: () => `<section class="scr mid" style="${hue(color(S.p))}"><div class="top"><span style="margin-right:auto">Secret ${S.p + 1} of 2</span>${quit}</div>
+    ${guy(color(S.p), 'shut')}<h1 class="fit" data-max="120" data-tall=".3"><small>Hand it to</small>${nm(S.p)}</h1><p class="note">${nm(1 - S.p)}, look away.</p>
+    <div class="foot"><button class="btn on" data-do="secret">Show my secret</button></div></section>`,
+  secret: () => `<section class="scr secret" style="${hue(color(S.p))}"><div class="top" style="gap:8px"><div style="width:58px">${guy(color(S.p))}</div><span style="font-size:20px">${nm(S.p)}’s secret</span></div>
+    <div class="mid2"><h1 class="fit" data-max="120" data-tall=".5">${esc(items()[S.secret[S.p]])}</h1></div><p class="note">Remember it. ${nm(1 - S.p)} will ask you about it.</p>
+    <div class="foot"><button class="btn on" data-do="hide">Hide it</button></div></section>`,
+  pass: () => `<section class="scr mid" style="${hue(color(S.p))}"><div class="top"><span style="margin-right:auto">Turn ${S.turn}</span>${quit}</div>
+    ${S.note ? `<p class="note" style="margin:6px 0 0;font-size:21px">${S.note}</p>` : ''}${guy(color(S.p), 'shut')}
+    <h1 class="fit" data-max="110" data-tall=".26"><small>Pass to</small>${nm(S.p)}</h1>
+    <div class="bars">${[S.p, 1 - S.p].map((q) => { const w = (left(q) / items().length) * 100, t = `<b>${q === S.p ? 'You' : nm(q)}</b><b>${left(q)} left</b>`; return `<div><span>${t}</span><i style="width:${w}%"></i><span class="cut" style="clip-path:inset(0 ${100 - w}% 0 0)" aria-hidden="true">${t}</span></div>`; }).join('')}</div>
+    <div class="foot"><button class="btn on" data-do="turn">Start my turn</button></div></section>`,
+  turn: () => `<section class="scr turn" style="${hue(color(S.p))}"><header>${guy(color(S.p))}<div><h1>${nm(S.p)}</h1><p id="left"></p></div>${quit}</header><p class="tip" id="tip"></p>
+    <div class="board">${items().map((n, k) => { const w = Math.max(...n.split(/[\s-]/).map((x) => x.length)); return `<button class="c" data-do="card" data-n="${k}" style="font-size:min(var(--f,16px),calc((33.3cqw - 26px)/${(w * 0.56).toFixed(2)}))">${esc(n)}</button>`; }).join('')}</div>
+    <div class="foot two"><button class="btn" data-do="aim" id="aim"></button><button class="btn on" data-do="end">End turn</button></div></section>`,
+  sure: () => `<section class="scr mid" style="${hue(color(1 - S.p))}"><div class="top"></div>${guy(color(1 - S.p))}
+    <h1 class="fit" data-max="96" data-tall=".34"><small>Does ${nm(1 - S.p)} have</small>${esc(items()[S.pick])}?</h1><p class="note">${left(S.p) === 1 ? 'It’s your last card. Wrong, and you lose.' : 'Right, and you win. Wrong, and your turn ends.'}</p>
+    <div class="foot two"><button class="btn" data-do="back">Not yet</button><button class="btn on" data-do="guess">Guess it</button></div></section>`,
+  over: () => `<section class="scr mid over" style="${hue(color(S.won))}">${guy(color(S.won), 'glad', 'win')}
+    <h1 class="fit" data-max="120" data-tall=".32">${nm(S.won)} wins!</h1><p class="note" style="margin-bottom:0">${S.note}</p>
+    <div class="cards">${[0, 1].map((p) => `<div style="${hue(color(p))};--e:${COLORS[color(S.won) % 8][2]}">${nm(p)} had<b>${esc(items()[S.secret[p]])}</b></div>`).join('')}</div>
+    <div class="foot two"><button class="btn" data-do="home">Home</button><button class="btn on" data-do="deal">Rematch</button></div></section>`,
+};
+
+/* Biggest size at which every word fits the width and the block fits its share of the height. */
+const fit = (root) => root.querySelectorAll('.fit').forEach((h) => {
+  const tall = app.clientHeight * h.dataset.tall;
+  let n = +h.dataset.max;
+  for (; n > 22; n -= 2) { h.style.fontSize = `${n}px`; if (h.scrollWidth <= h.clientWidth && h.offsetHeight <= tall) break; }
+});
+
+let live = null;
+const show = (at, from) => {
+  S.at = at;
+  const old = live;
+  app.insertAdjacentHTML('beforeend', VIEWS[at]());
+  live = app.lastElementChild;
+  fit(live);
+  if (at === 'home') home(live);
+  if (at === 'turn') board();
+  if (!old) return;
+  if (from) {
+    const r = app.getBoundingClientRect(), b = from.getBoundingClientRect();
+    live.style.setProperty('--x', `${b.left + b.width / 2 - r.left}px`);
+    live.style.setProperty('--y', `${b.top + b.height / 2 - r.top}px`);
+  }
+  old.inert = true;
+  live.classList.add('in');
+  /* The old screen may hold a secret, so it goes even if the animation never ends. */
+  setTimeout(() => old.remove(), matchMedia('(prefers-reduced-motion:reduce)').matches ? 0 : 520);
+};
+
+/* The next category's color waits at the right edge and floods in as you swipe. */
+const home = (el) => {
+  const row = el.querySelector('.row'), pan = el.querySelector('.pan'), next = el.querySelector('.next');
+  const paint = () => {
+    const w = row.clientWidth, at = Math.max(0, Math.min(CATEGORIES.length - 1, row.scrollLeft / w)), k = Math.floor(at + 0.001), f = Math.max(0, at - k);
+    S.cat = Math.round(at);
+    el.style.cssText = hue(k);
+    const last = k === CATEGORIES.length - 1, e = Math.min(1, f * 2.2);
+    pan.style.cssText = last ? 'display:none' : `background:${COLORS[(k + 1) % 8][0]};width:${22 + f * (w - 22)}px;top:${15 * (1 - e)}%;height:${55 + 45 * e}%;border-radius:${26 * (1 - f)}px 0 0 ${26 * (1 - f)}px`;
+    next.hidden = last;
+    /* Words and buttons over the seam take the color of whichever side holds most of them. */
+    el.querySelectorAll(':scope>.top,:scope>.foot').forEach((x) => { x.style.cssText = `${hue(S.cat)};color:var(--i)`; });
+  };
+  row.scrollLeft = S.cat * row.clientWidth;
+  row.onscroll = paint;
+  paint();
+};
+const swipe = (d) => { const row = live.querySelector('.row'); row.scrollTo({ left: (S.cat + d) * row.clientWidth, behavior: 'smooth' }); };
+
+const board = () => {
+  live.classList.toggle('aim', S.aim);
+  live.querySelectorAll('.c').forEach((c, k) => { const o = S.out[S.p].includes(k); c.classList.toggle('out', o); c.setAttribute('aria-pressed', o); });
+  live.querySelector('#left').textContent = `${left(S.p)} left, turn ${S.turn}`;
+  live.querySelector('#tip').textContent = S.aim ? `Tap the card you think ${S.names[1 - S.p]} has.` : `Ask ${S.names[1 - S.p]} a yes/no question.`;
+  live.querySelector('#aim').textContent = S.aim ? 'Cancel' : 'Guess';
+  live.querySelector('[data-do=end]').disabled = S.aim;
+  live.querySelector('[data-do=end]').style.opacity = S.aim ? 0.35 : 1;
+};
+
+let hush;
+const tell = (t) => { say.textContent = t; say.classList.add('on'); clearTimeout(hush); hush = setTimeout(() => say.classList.remove('on'), 2200); };
+const pass = (note, b) => { S.note = note; S.p = 1 - S.p; S.turn += 1; show('pass', b); };
+
+const DO = {
+  home: (b) => show('home', b),
+  all: (b) => { show('all', b); live.scrollTop = Math.max(0, S.cat * 84 - 200); },
+  pick: (b) => { S.cat = +b.dataset.n; show('home', b); },
+  next: () => swipe(1),
+  online: () => tell('Online isn’t in this prototype. Try One phone.'),
+  setup: (b) => show('setup', b),
+  deal: (b) => {
+    S.names = S.names.map((n, p) => n.trim() || `Player ${p + 1}`);
+    const n = items().length, a = Math.floor(Math.random() * n);
+    Object.assign(S, { secret: [a, (a + 1 + Math.floor(Math.random() * (n - 1))) % n], out: [[], []], p: 0, turn: 1, note: '', aim: false });
+    show('hand', b);
+  },
+  secret: (b) => show('secret', b),
+  hide: (b) => { if (S.p) { S.p = 0; show('pass', b); } else { S.p = 1; show('hand', b); } },
+  turn: (b) => { S.aim = false; S.was = left(S.p); show('turn', b); },
+  aim: () => { S.aim = !S.aim; board(); },
+  card: (b) => {
+    const k = +b.dataset.n, o = S.out[S.p];
+    if (S.aim) { if (!o.includes(k)) { S.pick = k; show('sure', b); } return; }
+    if (o.includes(k)) S.out[S.p] = o.filter((x) => x !== k);
+    else if (left(S.p) > 1) o.push(k);
+    else tell('That’s your last card. Tap Guess.');
+    board();
+  },
+  back: (b) => { S.aim = false; show('turn', b); },
+  end: (b) => { const n = Math.max(0, S.was - left(S.p)); pass(n ? `${nm(S.p)} ruled out ${many(n, 'card')}.` : `${nm(S.p)} ruled nothing out.`, b); },
+  guess: (b) => {
+    const it = esc(items()[S.pick]), me = S.p;
+    S.aim = false;
+    if (S.pick === S.secret[1 - me]) { S.won = me; S.note = `${nm(me)} guessed ${it}.`; show('over', b); return; }
+    S.out[me].push(S.pick);
+    if (!left(me)) { S.won = 1 - me; S.note = `${nm(me)} guessed ${it}. Wrong, and out of cards.`; show('over', b); return; }
+    pass(`${nm(me)} guessed ${it}. Wrong!`, b);
+  },
+};
+app.addEventListener('click', (e) => { const b = e.target.closest('[data-do]'); if (b && live.contains(b) && !b.disabled) DO[b.dataset.do](b); });
+app.addEventListener('input', (e) => { if (e.target.dataset.p) S.names[e.target.dataset.p] = e.target.value; });
+addEventListener('keydown', (e) => { if (S.at === 'home' && /^Arrow(Left|Right)$/.test(e.key)) { e.preventDefault(); swipe(e.key === 'ArrowRight' ? 1 : -1); } });
+/* Eyes follow the finger. */
+const look = (e) => { const r = app.getBoundingClientRect(); app.style.setProperty('--ex', `${((e.clientX - r.left) / r.width - 0.5) * 9}px`); app.style.setProperty('--ey', `${((e.clientY - r.top) / r.height - 0.4) * 9}px`); };
+addEventListener('pointermove', look); addEventListener('pointerdown', look);
+
+let wide = 0;
+const ro = new ResizeObserver(() => { if (live && app.clientWidth !== wide) { wide = app.clientWidth; fit(live); const row = live.querySelector('.row'); if (row) row.scrollLeft = S.cat * row.clientWidth; } });
+const hot = window.claude?.hot;
+hot?.snapshot?.(() => S);
+const start = (d) => {
+  if (d?.at) S = { ...S, ...d };
+  /* Never come back to an open secret. */
+  if (S.at === 'secret') S.at = 'hand';
+  show(S.at); ro.observe(app);
+  document.fonts?.ready.then(() => { fit(live); });
+};
+if (hot?.ready) hot.ready(start); else start(hot?.data);
+}
+</script>
+</body>
+</html>
