@@ -1,4 +1,5 @@
 /* The game's 40 categories, copied from src/data for the prototype. */
+// eslint-disable-next-line no-unused-vars -- index.html reads it
 const CATEGORIES = [
   ["Actors",["Tom Hanks","Leonardo DiCaprio","Brad Pitt","Denzel Washington","Robert De Niro","Morgan Freeman","Will Smith","Johnny Depp","Tom Cruise","Dwayne Johnson","Ryan Reynolds","Keanu Reeves","Margot Robbie","Scarlett Johansson","Zendaya","Jennifer Lawrence","Meryl Streep","Emma Stone","Chris Hemsworth","Robert Downey Jr.","Julia Roberts"]],
   ["Anime Characters",["Naruto Uzumaki","Goku","Monkey D. Luffy","Vegeta","Light Yagami","L","Ichigo Kurosaki","Edward Elric","Eren Yeager","Mikasa Ackerman","Levi Ackerman","Tanjiro Kamado","Nezuko Kamado","Izuku Midoriya","All Might","Saitama","Sailor Moon","Spike Spiegel","Gon Freecss","Anya Forger","Astro Boy"]],
