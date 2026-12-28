@@ -95,10 +95,14 @@ Only in the pictures `node looks/draw.mjs <folder>` makes. None of it is in the 
 
 | Asset | Author | License | Commercial | Credit | Status | Source |
 | --- | --- | --- | --- | --- | --- | --- |
-| Bricolage Grotesque, Chango, Rubik, Rubik Mono One, Bagel Fat One, Fredoka, Pixelify Sans, Gaegu, Limelight, Darumadrop One, Courier Prime, Tilt Neon, Unbounded | Each font's Project Authors | OFL 1.1 | Yes | License text | Pictures | npm `@fontsource/…`, `@fontsource-variable/…`. Not yet checked against every letter in the categories: Bagel Fat One and Chango have no ć |
+| Bricolage Grotesque, Chango, Rubik, Rubik Mono One, Bagel Fat One, Fredoka, Pixelify Sans, Gaegu, Limelight, Darumadrop One, Courier Prime, Tilt Neon, Unbounded, Boogaloo, Righteous, Gasoek One, Skranji, Shrikhand, Mystery Quest, Rye, Saira Condensed | Each font's Project Authors | OFL 1.1 | Yes | License text | Pictures | npm `@fontsource/…`, `@fontsource-variable/…`. Not yet checked against every letter in the categories: Bagel Fat One and Chango have no ć |
 | Gaze, Cameo, Patchwork, Open Peeps, Bears, Sprouts, Landscape, Planets, Voxel bot, Clay, Lorelei (by Lisa Wischofsky), Shadows, Pixelbot, Marbles, Thumbs | DiceBear; Open Peeps by Pablo Stanley | CC0 1.0 | Yes | No | Pictures | npm `@dicebear/styles` 11.2.1, `LICENSE.md` |
 | Fluent Emoji (color, flat, high contrast) | Microsoft | MIT | Yes | License text | Pictures | npm `@iconify-json/fluent-emoji…` |
 | Fish Pack, Tiny Dungeon, Shape Characters (some, in `looks/art`) | Kenney | CC0 1.0 | Yes | No | Pictures | GitHub mirror `shorepine/kenney`; original kenney.nl |
+| Chewy | Sideshow | Apache-2.0 | Yes | License text | Pictures | npm `@fontsource/chewy` |
+| Shooting Gallery (some, in `looks/art`) | Kenney | CC0 1.0 | Yes | No | Pictures | GitHub mirror `shorepine/kenney`; original kenney.nl |
+| 3D models: Cube Pets, Food, Train, Furniture, Pirate, Nature. Only our photographs of them are kept, in `looks/art/*-home.png` and `*-turn.png` | Kenney | CC0 1.0 | Yes | No | Pictures | GitHub mirror `shorepine/kenney`; original kenney.nl |
+| three.js (draws the 3D models) | three.js authors | MIT | Yes | License text | Pictures | npm `three` |
 | Rough.js (hand-drawn lines) | Preet Shihn | MIT | Yes | License text | Pictures | npm `roughjs` |
 
 ## Rejected or on hold
