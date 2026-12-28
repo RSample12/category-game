@@ -57,6 +57,7 @@ src/assets/               the game's Critters, sun rays and recorded sounds
 public/                   licenses, share pictures, icon. About and privacy are in src/components/Info.jsx
 share-previews.js         the words and picture chat apps show for each kind of link; src/lib/site.js makes the links
 asset-lab.html, asset-lab/  the asset library page. Dev and Vercel previews only.
+looks/                    experiments with other looks, drawn as pictures by looks/draw.mjs. Not part of the game or the lab
 tests/e2e/play.js         plays the game by its buttons. Update it when button labels change.
 offline-worker.js         keeps a copy of the game on the phone, for playing without signal. offline.js puts it in the build as sw.js, src/lib/offline.js starts it. A new page address must be added to its PAGES. It stays on players' phones: to switch it off, ship an sw.js that deletes its copies and unregisters, don't just remove it
 trim-icons.js             leaves unused icon weights out of the build. A new `weight=` has to be listed there; a test checks

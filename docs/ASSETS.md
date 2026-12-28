@@ -89,6 +89,18 @@ kenney.nl is blocked here, so files came from GitHub copies that carry Kenney's 
 | Firebase Auth (library), with idb and tslib | Google, Jake Archibald, Microsoft | Apache-2.0, ISC, 0BSD | Yes | License text | Live | npm `firebase` |
 | Google "G" mark on the sign-in button | Google | Trademark, allowed for sign-in buttons under Google's sign-in branding guidelines | Yes | No | Live | `src/components/Account.jsx` |
 
+## Experiments with the look
+
+Only in the pictures `node looks/draw.mjs <folder>` makes. None of it is in the game or on the lab page. Checked December 28, 2026.
+
+| Asset | Author | License | Commercial | Credit | Status | Source |
+| --- | --- | --- | --- | --- | --- | --- |
+| Bricolage Grotesque, Chango, Rubik, Rubik Mono One, Bagel Fat One, Fredoka, Pixelify Sans, Gaegu, Limelight, Darumadrop One | Each font's Project Authors | OFL 1.1 | Yes | License text | Pictures | npm `@fontsource/…`, `@fontsource-variable/…`. Not yet checked against every letter in the categories: Bagel Fat One and Chango have no ć |
+| Gaze, Cameo, Patchwork, Open Peeps, Bears, Sprouts, Landscape, Planets, Voxel bot | DiceBear; Open Peeps by Pablo Stanley | CC0 1.0 | Yes | No | Pictures | npm `@dicebear/styles` 11.2.1, `LICENSE.md` |
+| Fluent Emoji (color, flat, high contrast) | Microsoft | MIT | Yes | License text | Pictures | npm `@iconify-json/fluent-emoji…` |
+| Fish Pack, Tiny Dungeon, Shape Characters (some, in `looks/art`) | Kenney | CC0 1.0 | Yes | No | Pictures | GitHub mirror `shorepine/kenney`; original kenney.nl |
+| Rough.js (hand-drawn lines) | Preet Shihn | MIT | Yes | License text | Pictures | npm `roughjs` |
+
 ## Rejected or on hold
 
 | Asset | Why |
