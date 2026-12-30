@@ -30,7 +30,7 @@
 .x-shelf{background:var(--night)}.x-decks{display:grid;grid-template-columns:1fr 1fr;gap:0 16px;padding:12px 16px 24px}
 .x-decks button{padding:14px 0 16px;border-bottom:12px solid var(--panel);box-shadow:0 5px 0 var(--shadow);margin-bottom:8px}.x-decks button:nth-child(odd){margin-left:-16px;padding-left:16px;margin-right:-8px;padding-right:8px}.x-decks button:nth-child(even){margin-right:-16px;padding-right:16px;margin-left:-8px;padding-left:8px}
 .x-cover{position:relative;display:block;height:216px;overflow:hidden;border:7px solid #fff;border-radius:18px;background:var(--c);color:var(--night);box-shadow:0 4px 0 #cfc4f5,0 8px 0 #fff,0 12px 0 #cfc4f5;transition:transform .25s cubic-bezier(.3,1.7,.5,1)}
-.x-cover b{position:absolute;z-index:2;inset:12px 8px auto;font:400 19px/24px var(--display);text-align:center}.x-cover .long{font-size:17px;line-height:21px}.x-cover .icon{position:absolute;left:50%;bottom:22px;width:104px;height:104px;translate:-50% 0}
+.x-cover b{position:absolute;z-index:2;inset:12px 3px auto;font:400 19px/24px var(--display);text-align:center}.x-cover .long{font-size:17px;line-height:21px}.x-cover .icon{position:absolute;left:50%;bottom:22px;width:104px;height:104px;translate:-50% 0}
 .x-cover .critter{position:absolute;right:-20px;bottom:-14px;width:92px;rotate:-10deg}.x-cover:has(.critter) .icon{left:40%}
 .x-decks [aria-pressed=true] .x-cover{transform:translateY(-8px) rotate(-3deg) scale(1.03)}
 /* 16 */
