@@ -59,3 +59,4 @@
 @media (prefers-reduced-motion:reduce){.y-full,.y-tray{animation:none!important}}
 /* each body is exactly as wide as its monster */
 .y-neck{--in:14%}.y-n1{--in:10%}.y-n2{--in:13%}.y-n3{--in:12%}
+.y-halves .hero{position:relative;z-index:2;padding-bottom:6px;color:var(--night)}
