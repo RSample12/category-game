@@ -1,6 +1,6 @@
 /**
- * Ten ideas for a simpler Home. Each picks a category in its own way, and the monsters do the showing.
- * With the dev server running: /looks/homes/?n=1 to 10 (add &still to hide the row of numbers).
+ * Sixteen ideas for a simpler Home. Each picks a category in its own way, and the monsters do the showing.
+ * With the dev server running: /looks/homes/?n=1 to 16 (add &still to hide the row of numbers).
  */
 import { useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
@@ -10,6 +10,8 @@ import '../../src/styles/app.css';
 import './homes.css';
 import './more.css';
 import { Ask, Bungee, Everything, Parade, Wheel } from './more.jsx';
+import './others.css';
+import { Cards, Code, Decks, Demo, Moon, Who } from './others.jsx';
 import { All, Card, N, START, Top, Ways, nth } from './parts.jsx';
 import Critter from '../../src/components/Critter.jsx';
 import Icon from '../../src/components/Icon.jsx';
@@ -155,7 +157,7 @@ function First() {
   );
 }
 
-const IDEAS = [Sign, Reel, Pile, Four, First, Ask, Wheel, Everything, Parade, Bungee];
+const IDEAS = [Sign, Reel, Pile, Four, First, Ask, Wheel, Everything, Parade, Bungee, Moon, Demo, Who, Code, Decks, Cards];
 const q = new URLSearchParams(location.search);
 
 function Homes() {
@@ -165,7 +167,7 @@ function Homes() {
     <>
       {!q.has('still') && (
         <nav className="pick" aria-label="Ideas">
-          {IDEAS.map((_, i) => <button key={i} type="button" aria-pressed={n === i + 1} onClick={() => setN(i + 1)}>{i + 1}</button>)}
+          {IDEAS.map((_, i) => <button key={i} type="button" aria-pressed={n === i + 1} ref={(el) => el && n === i + 1 && el.scrollIntoView({ inline: 'center', block: 'nearest' })} onClick={() => setN(i + 1)}>{i + 1}</button>)}
         </nav>
       )}
       <Idea key={n} />
